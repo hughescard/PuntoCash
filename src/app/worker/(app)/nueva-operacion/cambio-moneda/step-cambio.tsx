@@ -23,7 +23,9 @@ import {
   type FieldSpec,
 } from "@/components/ui";
 import { CurrencyFlag } from "@/components/patterns/currency-flag";
-import { formatAmount, parseAmountInput } from "@/lib/format";
+import { formatAmount, formatMoney, parseAmountInput } from "@/lib/format";
+import type { Cotizacion } from "@/features/exchange/cotizacion";
+import { cn } from "@/lib/utils";
 import { findCurrency, type ExchangeQuote } from "@/features/exchange/quote";
 import { ExchangeSummaryCard, formatAppliedRate } from "./exchange-summary";
 import type { ModoDeCambio } from "./flow-state";
@@ -63,6 +65,23 @@ function listar(monedas: readonly string[]): string {
   return `${monedas.slice(0, -1).join(", ")} y ${monedas[monedas.length - 1]}`;
 }
 
+/**
+ * «Recibir un importe» cuando lo que tendría que entregar el cliente no se
+ * cobra en billetes: la cifra exacta, la moneda más pequeña y las cifras
+ * cercanas que la caja puede servir, calculadas por el servidor (PUNTOCASH-328).
+ */
+export interface AjusteParaRecibir {
+  exacto: Cotizacion;
+  paso: number;
+  estado:
+    | { tipo: "cargando" }
+    | { tipo: "error" }
+    | { tipo: "listo"; opciones: readonly { lado: "arriba" | "abajo"; cotizacion: Cotizacion; servible: boolean }[] };
+  /** El importe de origen de la opción elegida, o null. */
+  elegida: number | null;
+  onElegir: (sourceAmount: number) => void;
+}
+
 export interface StepCambioProps {
   /**
    * Monedas habilitadas en la caja que este servicio **no** puede cambiar,
@@ -87,6 +106,8 @@ export interface StepCambioProps {
   modo: ModoDeCambio;
   onModoChange: (modo: ModoDeCambio) => void;
   quote: ExchangeQuote | null;
+  /** Solo en «Recibir un importe» cuando hay que elegir una cifra cobrable. */
+  ajuste?: AjusteParaRecibir;
   amountError: string | undefined;
   onSourceCurrencyChange: (currency: string) => void;
   onDestinationCurrencyChange: (currency: string) => void;
@@ -101,6 +122,7 @@ export function StepCambio({
   modo,
   onModoChange,
   quote,
+  ajuste,
   amountError,
   monedasSinTasa,
   monedasCambiables,
@@ -274,6 +296,7 @@ export function StepCambio({
                 </span>
               </p>
             </div>
+            {ajuste ? <ElegirCifra ajuste={ajuste} /> : null}
           </CardContent>
         </Card>
 
@@ -299,5 +322,79 @@ function SideHeading({ icon: Icon, label }: { icon: typeof ArrowDownToLine; labe
       </span>
       <h2 className="text-card-title text-text-primary">{label}</h2>
     </div>
+  );
+}
+
+/**
+ * El aviso de «Recibir un importe» que no se cobra exacto, con las cifras
+ * cercanas que la caja puede servir. Hasta elegir una no se puede continuar.
+ */
+function ElegirCifra({ ajuste }: { ajuste: AjusteParaRecibir }) {
+  const { exacto, paso, estado, elegida, onElegir } = ajuste;
+  const origen = exacto.sourceCurrency;
+  const destino = exacto.destinationCurrency;
+  const titulo = `No se pueden cobrar ${formatMoney({ amount: exacto.sourceAmount, currency: origen })} exactos`;
+  const porQue = `La moneda más pequeña de ${origen} es de ${formatMoney({ amount: paso, currency: origen })}.`;
+
+  if (estado.tipo === "cargando") {
+    return (
+      <Alert variant="warning" title={titulo} className="mt-6">
+        <p className="text-body-sm">{porQue} Buscando las cifras que la caja puede servir…</p>
+      </Alert>
+    );
+  }
+  if (estado.tipo === "error") {
+    return (
+      <Alert variant="error" title={titulo} className="mt-6">
+        <p className="text-body-sm">{porQue} No se pudo comprobar qué cifras puede servir la caja. Vuelve a escribir el importe para intentarlo de nuevo.</p>
+      </Alert>
+    );
+  }
+  const servibles = estado.opciones.filter((o) => o.servible);
+  if (servibles.length === 0) {
+    const cifras = estado.opciones.map((o) => formatMoney({ amount: o.cotizacion.sourceAmount, currency: origen })).join(" ni ");
+    return (
+      <Alert variant="error" title="La caja no puede servir este cambio" className="mt-6">
+        <p className="text-body-sm">
+          {porQue} {cifras ? `Con el efectivo que hay ahora no se puede pagar ni ${cifras}.` : "No hay ninguna cifra cercana que se pueda cobrar."} No se registra nada: prueba
+          con otro importe.
+        </p>
+      </Alert>
+    );
+  }
+  return (
+    <Alert variant="warning" title={titulo} className="mt-6">
+      <p className="text-body-sm">{porQue} Elige con el cliente una de estas cifras:</p>
+      <div role="radiogroup" aria-label="Cifra que entrega el cliente" className="mt-3 flex flex-col gap-2 sm:flex-row">
+        {servibles.map((o) => {
+          const activa = elegida === o.cotizacion.sourceAmount;
+          const pedido = exacto.destinationAmount;
+          const diferencia = Math.abs(o.cotizacion.destinationAmount - pedido);
+          return (
+            <button
+              key={o.lado}
+              type="button"
+              role="radio"
+              aria-checked={activa}
+              onClick={() => onElegir(o.cotizacion.sourceAmount)}
+              className={cn(
+                "flex min-h-11 flex-1 flex-col items-start gap-0.5 rounded-control border px-4 py-2.5 text-left outline-none transition-colors duration-(--duration-fast) ease-(--ease-standard) focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary",
+                activa ? "border-border-navy bg-primary-subtle" : "border-border bg-surface hover:border-border-navy",
+              )}
+            >
+              <span className="pc-numeric text-body font-semibold text-text-primary">
+                Entrega {formatMoney({ amount: o.cotizacion.sourceAmount, currency: origen })} y recibe{" "}
+                {formatMoney({ amount: o.cotizacion.destinationAmount, currency: destino })}
+              </span>
+              <span className="text-caption text-text-secondary">
+                {diferencia < 0.005
+                  ? "Justo lo que pidió"
+                  : `${formatMoney({ amount: diferencia, currency: destino })} ${o.lado === "arriba" ? "más" : "menos"} de lo que pidió`}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </Alert>
   );
 }

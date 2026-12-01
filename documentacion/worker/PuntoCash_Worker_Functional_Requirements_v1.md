@@ -1,5 +1,5 @@
 # PuntoCash — Aplicación Worker
-## Documento de Requisitos Funcionales (FRD) · v2.6
+## Documento de Requisitos Funcionales (FRD) · v2.7
 
 **Alcance:** la aplicación del trabajador de caja, `/worker`. No cubre el kiosco de autoservicio ni las consolas de administración.
 
@@ -29,6 +29,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.7 | 01/12/2026 | **Cambio de moneda, «Recibir un importe» que no se cobra exacto.** Si lo que tendría que entregar el cliente no es múltiplo de la moneda más pequeña de la moneda de origen, la pantalla da la cifra exacta, dice por qué no se cobra y ofrece las cifras cobrables más cercanas por arriba y por abajo **que la caja puede servir**, calculadas por el servidor con el efectivo de la caja; el cajero elige una con el cliente antes de continuar. Si la caja no puede servir ninguna, se dice desde el principio y no se continúa (**FR-CM-1**; **FR-CM-22**, nuevo). Antes se subía sola a la cifra de arriba sin avisar |
 | 2.6 | 26/11/2026 | **Vinculación del equipo de caja.** El código de la pantalla de vinculación lo genera el propio equipo: **seis caracteres hexadecimales** («492 14C»), sin cuenta atrás y sin renovarse, porque es el de ese equipo. Al vincularlo, el servidor le da su identificador, `CA-` y ocho caracteres hexadecimales (**FR-DEV-2**, **FR-DEV-7**; FRD de Admin de sede **FR-AD-FMT-2**) |
 | 2.5 | 25/11/2026 | **Firma de quien cobra.** Además de las dos fotos del carné, el beneficiario firma con el dedo en el móvil del trabajador, debajo de una frase con lo que recibe; sin firma no se confirma la entrega (§6.8, **FR-CARNE-11 a 13**, nuevos; **FR-CARNE-1, 2, 3, 5, 7, 8, 9**; **FR-RM-12**, **FR-GC-12**). Código `falta-firma` y mensajes de la firma en el móvil (Apéndice C) |
 | 2.4 | 24/11/2026 | **Tarifas vigentes en Inicio.** Bloque nuevo, entre Tasas vigentes y Accesos rápidos, con la tarifa de giros de las monedas de la caja, para contestar al cliente que pregunta cuánto cobran (**FR-HOME-5**, **FR-HOME-7**, nuevo). Va **por servicio**: un servicio nuevo con tarifa es un grupo más. No es una pantalla (como Tasas, que tampoco la tiene) y no cambia ninguna regla de Enviar giro |
@@ -698,7 +699,7 @@ Pasos: **Cambio → Cliente → Efectivo → Revisión**, y el resultado. Exige 
 | Modo | Qué escribe | Qué calcula el sistema |
 | --- | --- | --- |
 | **Cambiar un importe** | Monto a entregar, en la moneda de origen | Lo que recibe, a la baja al céntimo |
-| **Recibir un importe** | Monto a recibir, en la moneda de destino | **El menor monto a entregar** —múltiplo de la denominación más pequeña de la moneda de origen— que llega a lo pedido. El cliente puede recibir unos céntimos más. El campo de lo que entrega no se edita |
+| **Recibir un importe** | Monto a recibir, en la moneda de destino | **Lo que tendría que entregar** para recibir justo lo pedido. Si se puede cobrar en billetes (es múltiplo de la denominación más pequeña de la moneda de origen), es esa cifra. Si no, el cajero elige con el cliente una cifra cercana (**FR-CM-22**). El campo de lo que entrega no se edita |
 
 **FR-CM-2 · Monedas.** Origen y destino se eligen entre las monedas **habilitadas en la caja que se pueden cotizar** con las tasas **en vigor** de la sede. Las monedas de la caja que no se pueden cambiar no aparecen en los selectores y la pantalla dice cuáles son y que se siguen usando en remesas y giros.
 
@@ -712,6 +713,15 @@ Pasos: **Cambio → Cliente → Efectivo → Revisión**, y el resultado. Exige 
 | Misma moneda | No se cotiza |
 
 **FR-CM-4 · Importe.** Acepta las dos convenciones de separadores. Vacío, no interpretable, cero o negativo, y no múltiplo de la denominación más pequeña (**FR-EF-13**) se rechazan con su mensaje. Se cotiza mientras se escribe; la cotización es la única fuente de importes y tasa.
+
+**FR-CM-22 · «Recibir un importe» que no se cobra exacto.** Cuando lo que tendría que entregar el cliente para recibir justo lo pedido no es múltiplo de la denominación más pequeña de la moneda de origen (1.000 CUP a 316,46 son 3,16 USD, y la moneda más pequeña de USD es de 0,25):
+
+- La pantalla da **la cifra exacta** y **por qué no se cobra** («No se pueden cobrar 3,16 USD exactos · La moneda más pequeña de USD es de 0,25 USD»).
+- Ofrece **las cifras cobrables más cercanas**, por arriba (entrega 3,25 USD y recibe algo más de lo pedido) y por abajo (entrega 3,00 USD y recibe algo menos), cada una con lo que entrega, lo que recibe y cuánto se aparta de lo pedido.
+- **Las calcula el servidor contando con el efectivo de la caja**: solo se ofrecen las que la caja puede pagar ahora (entera, o con el resto en CUP según **FR-EF-11**). Al cliente no se le ofrece una cifra que luego la caja no puede servir. La pantalla sigue a ciegas: sabe qué cifras se pueden, no cuánto hay (§1.6).
+- **Hasta elegir una no se continúa.** La elegida fija la cotización (**FR-CM-6**): la revisión, la caja, el resultado y el comprobante usan esa cifra.
+- Si la caja **no puede servir ninguna**, se dice desde el principio («La caja no puede servir este cambio») y no se continúa; el trabajador puede probar con otro importe.
+- Si la cifra exacta ya se cobra en billetes, no hay aviso ni nada que elegir.
 
 **FR-CM-6 · Cotización fijada.** Continuar fija la cotización para los pasos siguientes. **Al confirmar, el servidor vuelve a cotizar** con las tasas en vigor: si la tasa cambió, no se registra nada y se pide volver al primer paso (`sin-tasa`) **[R9]**.
 
@@ -760,6 +770,7 @@ Pasos: **Cambio → Cliente → Efectivo → Revisión**, y el resultado. Exige 
 - Cambio justo: entregar 150 USD y marcar un billete de 100 y uno de 50.
 - Vuelto: entregar 150 USD y marcar dos billetes de 100.
 - Recibir un importe: «Recibir un importe», USD → CUP, pedir 31.800.
+- Recibir un importe que no se cobra exacto: «Recibir un importe», CUP → USD, pedir 2,14 USD (son 697,64 CUP): se ofrecen 698 CUP → 2,14 USD y 697 CUP → 2,13 USD.
 - Entre divisas: EUR → USD.
 - Redondeo: entregar 100,01 USD → CUP.
 

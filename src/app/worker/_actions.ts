@@ -23,6 +23,7 @@ import {
   habilitarMoneda,
   explicarRecuento,
   proponerCambio,
+  opcionesParaRecibir,
   proponerCambioDeBilletes,
   proponerCobro,
   proponerPago,
@@ -36,6 +37,7 @@ import {
   type EfectivoRegistrado,
   type FondosPorRegistrar,
   type PropuestaDeCambio,
+  type OpcionesParaRecibir,
   type PropuestaDeCobro,
   type PropuestaDePago,
   type RecuentoRegistrado,
@@ -400,6 +402,17 @@ export async function proponerCambioAction(input: {
   const ctx = await getContextoDeTrabajo();
   if (!ctx) return { ok: false, reason: "sin-sesion" };
   return proponerCambio(ctx, input);
+}
+
+/** «Recibir un importe» que no se cobra exacto: las cifras cercanas y si la caja puede servirlas. */
+export async function opcionesParaRecibirAction(input: {
+  sourceCurrency: string;
+  destinationCurrency: string;
+  recibir: number;
+}): Promise<AccionDeCaja<OpcionesParaRecibir>> {
+  const ctx = await getContextoDeTrabajo();
+  if (!ctx) return { ok: false, reason: "sin-sesion" };
+  return opcionesParaRecibir(ctx, input);
 }
 
 /** Qué billetes dar de vuelto a un cliente que paga de más. */

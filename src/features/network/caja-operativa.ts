@@ -30,7 +30,7 @@
  *     quede efectivo en una caja abierta sin salida (decisión del 5/11/2026).
  */
 
-import { cotizar, type Cotizacion, type TasaVigente } from "@/features/exchange/cotizacion";
+import { cotizar, cotizarParaRecibir, type Cotizacion, type TasaVigente } from "@/features/exchange/cotizacion";
 import type {
   OperationAmount,
   OperationClienteSnapshot,
@@ -1736,6 +1736,71 @@ export function proponerCambio(
   const pago = planearPago(ctx, j, input.destinationCurrency, q.value.destinationAmount, { lado: "venta", now, completarEnCup: input.sourceCurrency !== "CUP" });
   const otroImporte = pago.tipo === "sin-salida" ? buscarOtroImporte(ctx, j, { ...input, paga: paga.value }, now) : undefined;
   return { ok: true, value: { cotizacion: q.value, vuelto: vuelto.value, pago, ...(otroImporte ? { otroImporte } : {}) } };
+}
+
+/** Una cifra cobrable cercana a la que pidió el cliente en «Recibir un importe». */
+export interface OpcionParaRecibir {
+  /** «arriba»: entrega algo más y recibe algo más de lo pedido; «abajo»: algo menos. */
+  lado: "arriba" | "abajo";
+  cotizacion: Cotizacion;
+  /** Si la caja puede pagarla ahora (entera, o con el resto en CUP). */
+  servible: boolean;
+}
+
+export interface OpcionesParaRecibir {
+  /** Lo que tendría que entregar el cliente para recibir justo lo pedido, al céntimo. */
+  exacto: Cotizacion;
+  /** La moneda más pequeña de la moneda de origen. */
+  paso: number;
+  /** Si `exacto` ya se puede cobrar en billetes: entonces no hace falta elegir. */
+  cobrable: boolean;
+  /** Las cifras cobrables más cercanas, por arriba y por abajo, con si la caja puede servirlas. */
+  opciones: readonly OpcionParaRecibir[];
+}
+
+/**
+ * «Recibir un importe» cuando lo que tendría que entregar el cliente no se
+ * puede cobrar en billetes (3,16 USD con la moneda más pequeña de 0,25): las
+ * cifras cobrables más cercanas por arriba (3,25) y por abajo (3,00), y si la
+ * caja puede servir cada una con lo que tiene ahora. Así al cliente solo se le
+ * ofrece lo que de verdad se puede hacer (decisión del 1/12/2026, PUNTOCASH-328).
+ * No registra nada.
+ */
+export function opcionesParaRecibir(
+  ctx: ContextoDeCaja,
+  input: { sourceCurrency: string; destinationCurrency: string; recibir: number },
+  now = new Date(),
+): CajaResult<OpcionesParaRecibir> {
+  const ok = comprobarOperar(ctx, "Cambio de moneda");
+  if (!ok.ok) return ok as CajaResult<OpcionesParaRecibir>;
+  const j = ok.value;
+  const habilitadas = monedasHabilitadas(ctx.register.id);
+  for (const c of [input.sourceCurrency, input.destinationCurrency]) if (!habilitadas.has(c)) return no("moneda-no-habilitada", c);
+  if (denominacionesDe(input.destinationCurrency).length === 0) return no("sin-denominaciones", input.destinationCurrency);
+  const paso = denominacionMinima(denominacionesDe(input.sourceCurrency));
+  if (!Number.isFinite(paso)) return no("sin-denominaciones", input.sourceCurrency);
+  const tasas = tasasVigentes(ctx.sede.id);
+  const exacto = cotizarParaRecibir(tasas, input.sourceCurrency, input.destinationCurrency, input.recibir, 0.01);
+  if (!exacto.ok) return no("sin-tasa");
+  const cobrableYa = cobrable(input.sourceCurrency, exacto.value.sourceAmount);
+
+  const candidatas: { lado: OpcionParaRecibir["lado"]; cotizacion: Cotizacion }[] = [];
+  const arriba = cotizarParaRecibir(tasas, input.sourceCurrency, input.destinationCurrency, input.recibir, paso);
+  if (arriba.ok) candidatas.push({ lado: "arriba", cotizacion: arriba.value });
+  if (!cobrableYa) {
+    const n = redondearALaBaja(exacto.value.sourceAmount, paso);
+    const abajo = n > 0 ? cotizar(tasas, input.sourceCurrency, input.destinationCurrency, n) : null;
+    if (abajo?.ok && abajo.value.destinationAmount > 0) candidatas.push({ lado: "abajo", cotizacion: abajo.value });
+  }
+  const opciones = candidatas.map(({ lado, cotizacion }) => {
+    const pago = planearPago(ctx, j, input.destinationCurrency, cotizacion.destinationAmount, {
+      lado: "venta",
+      now,
+      completarEnCup: input.sourceCurrency !== "CUP",
+    });
+    return { lado, cotizacion, servible: pago.tipo !== "sin-salida" };
+  });
+  return { ok: true, value: { exacto: exacto.value, paso, cobrable: cobrableYa, opciones } };
 }
 
 /** Lo que se entregó y recibió de verdad, billete a billete. */
