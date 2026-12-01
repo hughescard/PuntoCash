@@ -128,7 +128,6 @@ export function EfectivoDeOperacion({
   const [pago, setPago] = React.useState<PropuestaDePago | null>(null);
   const [otro, setOtro] = React.useState<PropuestaDeCambio["otroImporte"] | undefined>();
   const [error, setError] = React.useState<string | null>(null);
-  const [pensando, setPensando] = React.useState(false);
 
   const pagaCur = cobro?.currency ?? "";
   const { conteos: cp, errores: errPaga } = aBilletes(pagaCur ? [pagaCur] : [], paga);
@@ -137,18 +136,27 @@ export function EfectivoDeOperacion({
   const pagaKey = JSON.stringify(pagaBilletes);
   const alcanza = !cobro || (!errPaga[pagaCur] && pagaTotal + REDONDEO >= cobro.importe && pagaTotal > 0);
   const clavePropuesta = `${pagaKey}|${JSON.stringify(entrada)}|${recargar}`;
+  const [pensando, setPensando] = React.useState(alcanza);
+
+  /* Cuando cambia lo que decide la propuesta, se olvida la anterior durante el render (no en el efecto). */
+  const [claveVista, setClaveVista] = React.useState(clavePropuesta);
+  if (claveVista !== clavePropuesta) {
+    setClaveVista(clavePropuesta);
+    setError(null);
+    if (alcanza) {
+      setPensando(true);
+    } else {
+      setPensando(false);
+      setVuelto(null);
+      setPago(null);
+      setOtro(undefined);
+    }
+  }
 
   /* Pide la propuesta cuando el cliente ya paga lo suficiente (o enseguida, si solo se le paga). */
   React.useEffect(() => {
     let viva = true;
-    setError(null);
-    if (!alcanza) {
-      setVuelto(null);
-      setPago(null);
-      setOtro(undefined);
-      return;
-    }
-    setPensando(true);
+    if (!alcanza) return;
     const t = setTimeout(async () => {
       let r: AccionDeCaja<unknown>;
       if (entrada.modo === "cambio") {
@@ -221,25 +229,24 @@ export function EfectivoDeOperacion({
       (pago.tipo !== "con-cup" || (!errCup["CUP"] && cuadra(totalDe(cupBilletes), pago.cup.importe))));
   const listo = !error && !pensando && alcanza && vueltoOk && entregaOk;
 
-  const estado = React.useMemo<EstadoDeEfectivo>(() => {
-    if (!listo) return { listo: false, efectivo: null };
-    return {
-      listo: true,
-      efectivo: {
+  /* El estado que sale hacia el flujo cambia solo si cambia lo que contiene, no cada render. */
+  const firmaDeEstado = listo
+    ? JSON.stringify({
         ...(cobro ? { paga: pagaBilletes } : {}),
         ...(cobro && vueltoEsperado > REDONDEO ? { vuelto: vueltoBilletes } : {}),
         ...(destino ? { entrega: entregaBilletes } : {}),
         ...(pago?.tipo === "con-cup" ? { entregaCup: cupBilletes } : {}),
-      },
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [listo, JSON.stringify(pagaBilletes), JSON.stringify(vueltoBilletes), JSON.stringify(entregaBilletes), JSON.stringify(cupBilletes), vueltoEsperado]);
-
+      })
+    : null;
   const onChangeRef = React.useRef(onChange);
-  onChangeRef.current = onChange;
   React.useEffect(() => {
+    onChangeRef.current = onChange;
+  });
+  React.useEffect(() => {
+    const estado: EstadoDeEfectivo =
+      firmaDeEstado === null ? { listo: false, efectivo: null } : { listo: true, efectivo: JSON.parse(firmaDeEstado) };
     onChangeRef.current(estado);
-  }, [estado]);
+  }, [firmaDeEstado]);
 
   const editar = (set: React.Dispatch<React.SetStateAction<Unidades>>) => (c: string, k: string, v: string) =>
     set((prev) => ({ ...prev, [c]: { ...prev[c], [k]: v } }));
