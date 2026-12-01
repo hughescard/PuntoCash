@@ -28,7 +28,7 @@ import { RecuentoDeMoneda } from "../../caja/recuento-de-moneda";
 import { EfectivoDeOperacion } from "../efectivo-de-operacion";
 import { useCaja } from "@/features/caja/use-caja";
 import { useVistaDeCaja } from "@/features/worker/caja-context";
-import { registrarCambioAction, type AccionDeCaja } from "../../../_actions";
+import { opcionesParaRecibirAction, registrarCambioAction, type AccionDeCaja } from "../../../_actions";
 import {
   customerFullName,
   documentTypeShortLabel,
@@ -43,7 +43,7 @@ import {
   stepIndex,
   type CompletedOperation,
 } from "./flow-state";
-import { StepCambio } from "./step-cambio";
+import { StepCambio, type AjusteParaRecibir } from "./step-cambio";
 import { StepCliente } from "./step-cliente";
 import { clearPendingWorkerHandoff } from "@/features/kiosk/self-service-request";
 import { StepRevision } from "./step-revision";
@@ -160,10 +160,57 @@ function CambioMonedaOperation(): React.JSX.Element {
   /* La denominación más pequeña de la moneda que paga el cliente: el importe se cobra en billetes. */
   const pasoDeOrigen = denominacionMinima(vista.denominaciones[state.sourceCurrency] ?? []);
 
+  /* «Recibir un importe»: lo que entregaría el cliente para recibir justo lo
+     pedido. Si no se puede cobrar en billetes (3,16 USD con la moneda más
+     pequeña de 0,25), el cajero elige con el cliente una de las cifras
+     cercanas que el servidor confirma que la caja puede servir (PUNTOCASH-328). */
+  const exactoParaRecibir = React.useMemo(() => {
+    if (state.modo !== "recibir" || parsedAmount === null || parsedAmount <= 0) return null;
+    const r = cotizarParaRecibir(vista.tasas, state.sourceCurrency, state.destinationCurrency, parsedAmount, 0.01);
+    return r.ok ? r.value : null;
+  }, [state.modo, parsedAmount, state.sourceCurrency, state.destinationCurrency, vista.tasas]);
+  const hayQueElegir =
+    exactoParaRecibir !== null &&
+    Number.isFinite(pasoDeOrigen) &&
+    Math.round(exactoParaRecibir.sourceAmount * 100) % Math.round(pasoDeOrigen * 100) !== 0;
+  const claveAjuste = hayQueElegir ? `${state.sourceCurrency}|${state.destinationCurrency}|${parsedAmount}` : null;
+  const [ajuste, setAjuste] = React.useState<{
+    clave: string;
+    resultado: Awaited<ReturnType<typeof opcionesParaRecibirAction>> | null;
+    elegida: number | null;
+  } | null>(null);
+  React.useEffect(() => {
+    /* Sin setState síncrono: mientras no llega la respuesta de esta clave, la
+       anterior no vale (ver `ajusteVigente`) y se muestra «buscando». */
+    if (!claveAjuste || parsedAmount === null) return;
+    let vigente = true;
+    const t = window.setTimeout(() => {
+      void opcionesParaRecibirAction({
+        sourceCurrency: state.sourceCurrency,
+        destinationCurrency: state.destinationCurrency,
+        recibir: parsedAmount,
+      }).then((resultado) => {
+        if (vigente) setAjuste({ clave: claveAjuste, resultado, elegida: null });
+      });
+    }, 300);
+    return () => {
+      vigente = false;
+      window.clearTimeout(t);
+    };
+  }, [claveAjuste, parsedAmount, state.sourceCurrency, state.destinationCurrency]);
+  const ajusteVigente = ajuste && ajuste.clave === claveAjuste ? ajuste : null;
+  const opcionElegida =
+    ajusteVigente?.resultado?.ok && ajusteVigente.elegida !== null
+      ? ajusteVigente.resultado.value.opciones.find((o) => o.servible && o.cotizacion.sourceAmount === ajusteVigente.elegida) ?? null
+      : null;
+
   const liveQuote = React.useMemo(() => {
     if (parsedAmount === null || parsedAmount <= 0) return null;
-    const result =
-      state.modo === "recibir"
+    const result = hayQueElegir
+      ? opcionElegida
+        ? ({ ok: true, value: opcionElegida.cotizacion } as const)
+        : ({ ok: false } as const)
+      : state.modo === "recibir"
         ? cotizarParaRecibir(vista.tasas, state.sourceCurrency, state.destinationCurrency, parsedAmount, pasoDeOrigen)
         : cotizar(vista.tasas, state.sourceCurrency, state.destinationCurrency, parsedAmount);
     if (!result.ok) return null;
@@ -178,7 +225,22 @@ function CambioMonedaOperation(): React.JSX.Element {
       quotedAt: new Date().toISOString(),
     };
     return q;
-  }, [parsedAmount, state.modo, pasoDeOrigen, state.sourceCurrency, state.destinationCurrency, vista.tasas]);
+  }, [parsedAmount, state.modo, pasoDeOrigen, state.sourceCurrency, state.destinationCurrency, vista.tasas, hayQueElegir, opcionElegida]);
+
+  const ajusteParaRecibir: AjusteParaRecibir | undefined =
+    hayQueElegir && exactoParaRecibir
+      ? {
+          exacto: exactoParaRecibir,
+          paso: pasoDeOrigen,
+          estado: !ajusteVigente?.resultado
+            ? { tipo: "cargando" }
+            : ajusteVigente.resultado.ok
+              ? { tipo: "listo", opciones: ajusteVigente.resultado.value.opciones }
+              : { tipo: "error" },
+          elegida: ajusteVigente?.elegida ?? null,
+          onElegir: (sourceAmount) => setAjuste((a) => (a && a.clave === claveAjuste ? { ...a, elegida: sourceAmount } : a)),
+        }
+      : undefined;
 
   const amountError = React.useMemo(() => {
     if (state.amountInput.trim() === "") return state.modo === "recibir" ? "Introduce el monto a recibir." : "Introduce el monto a entregar.";
@@ -375,6 +437,7 @@ function CambioMonedaOperation(): React.JSX.Element {
             modo={state.modo}
             onModoChange={(modo) => dispatch({ type: "set-modo", modo })}
             quote={liveQuote}
+            {...(ajusteParaRecibir ? { ajuste: ajusteParaRecibir } : {})}
             amountError={state.touched ? amountError : undefined}
             onSourceCurrencyChange={(currency) =>
               dispatch({ type: "set-source-currency", currency })
