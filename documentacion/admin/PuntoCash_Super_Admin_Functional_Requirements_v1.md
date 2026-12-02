@@ -1,5 +1,5 @@
 # PuntoCash — Super administración
-## Documento de Requisitos Funcionales (FRD) · v7.3
+## Documento de Requisitos Funcionales (FRD) · v7.4
 
 **Alcance:** la consola de PuntoCash sobre su red, `/super-admin`. No cubre la consola del mercante (`/admin`).
 
@@ -31,6 +31,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 7.4 | 02/12/2026 | **Tarjetas a todo el ancho.** En los listados de tarjetas a dos columnas, una tarjeta que queda sola en su fila —la única, o la última de un número impar— ocupa las dos columnas, para que no quede media pantalla vacía (**FR-SA-SHELL-8**) |
 | 7.3 | 26/11/2026 | **Operador que se quedó sin sedes.** El pendiente «Operador sin sedes» distingue al operador al que nunca se le entregó una sede del que las tuvo y se le retiraron: este último dice cuál fue la última que se le retiró y cuándo, en lugar de «todavía no se le ha entregado ninguna» (**FR-SA-HOME-3**) |
 | 7.2 | 25/11/2026 | **Firma de quien cobra.** En una remesa entregada o un giro pagado, el detalle de la operación muestra también la firma del beneficiario con la frase que firmó, como en Admin (**FR-SA-OPS-2**; FRD de Admin **FR-AD-OPS-11**) |
 | 7.1 | 24/11/2026 | **Quién resuelve una diferencia sin dueño.** PuntoCash resuelve una diferencia pendiente solo cuando **nadie del operador que la originó** puede resolverla: la sede no tenía operador al abrirse la jornada, la sede ya no es de ese operador, o el operador sigue con ella pero está suspendido o dado de baja, o no le queda ningún administrador activo en la sede. Antes solo se contemplaba el traspaso de la sede. Con el administrador principal desactivado y otros activos, la resuelven ellos. El detalle dice cuál de los tres casos es (**FR-SA-APR-1**, **APR-3**, **APR-4**) |
@@ -92,7 +93,7 @@
 
 **FR-SA-SHELL-7 · Sin flujos por pasos.** Ninguna pantalla usa un asistente por pasos. Las altas son formularios por secciones.
 
-**FR-SA-SHELL-8 · Tablas y tarjetas.** Los listados son tablas desde 1280px y tarjetas por debajo (a dos columnas desde 768px). En la tabla, los nombres largos se recortan con el valor entero disponible al pasar por encima; en las tarjetas no se recorta nada. Ninguna tabla crece con su contenido hasta salirse de la pantalla.
+**FR-SA-SHELL-8 · Tablas y tarjetas.** Los listados son tablas desde 1280px y tarjetas por debajo (a dos columnas desde 768px). Una tarjeta que queda sola en su fila —la única, o la última de un número impar— ocupa las dos columnas: las tarjetas siempre llegan al borde derecho y no queda media pantalla vacía. En la tabla, los nombres largos se recortan con el valor entero disponible al pasar por encima; en las tarjetas no se recorta nada. Ninguna tabla crece con su contenido hasta salirse de la pantalla.
 
 **FR-SA-SHELL-9 · Acciones de fila.** Cuando una fila tiene más de una acción, van en un menú «⋯» accesible, que se abre hacia arriba si no cabe debajo y nunca queda fuera de la pantalla.
 
