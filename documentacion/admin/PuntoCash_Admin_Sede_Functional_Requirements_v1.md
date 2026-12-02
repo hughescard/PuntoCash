@@ -1,5 +1,5 @@
 # PuntoCash — Administración de sede
-## Documento de Requisitos Funcionales (FRD) · v9.5
+## Documento de Requisitos Funcionales (FRD) · v9.6
 
 **Alcance:** la consola de administración de sede, `/admin`. No cubre la consola de PuntoCash (`/super-admin`).
 
@@ -29,6 +29,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 9.6 | 02/12/2026 | **Quién resuelve una solicitud sin nadie de su empresa.** Con la sede todavía asignada, solo pasa a PuntoCash si el operador está suspendido: uno dado de baja ya no tiene sedes, y ninguno se queda sin administradores activos (**FR-AD-USR-13**; FRD de Super Admin **FR-SA-APR-1**) |
 | 9.5 | 26/11/2026 | **Vinculación de equipos: código fijo del equipo e identificador que da el servidor.** El código que muestra un equipo sin vincular lo genera el propio equipo, tiene **seis caracteres hexadecimales** (cifras y letras de la A a la F, «492 14C») y **no caduca**: es el de ese equipo. Al vincularlo, el servidor le da su **identificador**: `CA-` y ocho caracteres hexadecimales una caja, `KI-` y ocho un kiosco, únicos entre cajas y kioscos y nuevos en cada vinculación; desvincular lo retira (**FR-AD-FMT-2**, **FR-AD-EQ-17**, **-18**, **-22** a **-24**, **FR-AD-DOM-4**). Salen los rechazos `codigo-caducado` y `codigo-caducado-al-vincular` (Apéndice C). El concepto «Reto de vinculación» pasa a «Código de vinculación» (Apéndice A) |
 | 9.4 | 25/11/2026 | **Firma de quien cobra.** El bloque del detalle de una remesa entregada o un giro pagado pasa a «Carné y firma de quien cobró»: además de las dos fotos, la firma del beneficiario con la frase que firmó y cuándo (**FR-AD-OPS-11**; FRD de Worker §6.8) |
 | 9.3 | 24/11/2026 | **Tarifas de giros: la administración de sede las ve.** Sección nueva **§21 Tarifas** (`/admin/tarifas`, `/admin/tarifas/giros`, **FR-AD-TAR-1** a **TAR-9**), de solo lectura y con las monedas en que las sedes del alcance envían giros; **PuntoCash avisa a las sedes cuando define, cambia o retira una tarifa**, en Tarifas y en el panel de atención de Inicio (fila 12, **FR-AD-HOME-2**), hasta que alguien de la empresa pulsa «Entendido» (**FR-AD-TAR-5** a **TAR-7**). Menú: Tarifas, tras Tasas (**FR-AD-SHELL-2**: quince destinos para el administrador principal, catorce para los demás). La fila «Sede en horario sin ninguna caja abierta» de Inicio pasa de 12 a 13. Código nuevo en el Apéndice C. Lo que leen los clientes y el trabajador está en los FRD de Autoservicio **2.1**, Pantalla **2.1** y Worker **2.4** |
@@ -2895,7 +2896,7 @@ Datos de cada solicitud:
 | --- | --- |
 | El supervisor nombrado es administrador activo de la empresa que opera la sede | **Solo él**. Los demás administradores lo ven con «Solo {nombre} puede confirmarlo», sin botones. Él ve «El trabajador dice que fuiste tú quien trajo el efectivo» (o «se llevó», o «cambió los billetes») |
 | El supervisor nombrado ya no es administrador activo | **Cualquier administrador de la sede**, y la solicitud lo dice: «{nombre} ya no es administrador activo» |
-| Nadie de la empresa que originó la solicitud puede resolverla: la sede no tenía operador, cambió de operador, o el operador está suspendido, dado de baja o sin administradores activos | PuntoCash (**FR-SA-APR-1**) |
+| Nadie de la empresa que originó la solicitud puede resolverla: la sede no tenía operador, cambió de operador, o el operador está suspendido | PuntoCash (**FR-SA-APR-1**) |
 
 El servidor rechaza la resolución de otro administrador con `solo-el-supervisor`. Las demás solicitudes las resuelve cualquier administrador de la sede, como hasta ahora.
 

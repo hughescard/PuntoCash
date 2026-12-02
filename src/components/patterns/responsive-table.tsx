@@ -106,7 +106,10 @@ export interface ResponsiveTableProps<T> {
   /**
    * Tarjetas en dos columnas desde 768px. En una tableta una lista larga de
    * tarjetas a todo lo ancho deja media pantalla vacía en cada una y obliga a
-   * desplazarse el doble; en el teléfono siguen siendo una columna.
+   * desplazarse el doble; en el teléfono siguen siendo una columna. Una
+   * tarjeta que queda sola en su fila (la única, o la última de un número
+   * impar) ocupa las dos columnas: si no, la mitad derecha queda vacía y la
+   * pantalla parece rota o a medio cargar.
    */
   tarjetasEnDosColumnas?: boolean;
   className?: string;
@@ -146,7 +149,7 @@ export function ResponsiveTable<T>({
     <div className={className}>
       {/* Teléfono y tableta. */}
       <ul className={cn(tarjetasEnDosColumnas ? "grid gap-3 md:grid-cols-2" : "flex flex-col gap-3", tablaDesde === "xl" ? "xl:hidden" : "lg:hidden")}>
-        {rows.map((row) => {
+        {rows.map((row, indice) => {
           // Un subtítulo vacío no debe dejar un párrafo en blanco: hay filas
           // que lo tienen (una caja retirada) y filas que no.
           const subtitle = cardSubtitle?.(row);
@@ -154,7 +157,10 @@ export function ResponsiveTable<T>({
           const menu = rowActions?.(row);
 
           return (
-          <li key={rowKey(row)}>
+          <li
+            key={rowKey(row)}
+            className={cn(tarjetasEnDosColumnas && indice === rows.length - 1 && rows.length % 2 === 1 && "md:col-span-2")}
+          >
             <article
               className={cn(
                 "rounded-card border border-border bg-surface p-5 shadow-card",

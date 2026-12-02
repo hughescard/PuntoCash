@@ -1,5 +1,5 @@
 # PuntoCash — Super administración
-## Documento de Requisitos Funcionales (FRD) · v7.3
+## Documento de Requisitos Funcionales (FRD) · v7.5
 
 **Alcance:** la consola de PuntoCash sobre su red, `/super-admin`. No cubre la consola del mercante (`/admin`).
 
@@ -31,6 +31,8 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 7.5 | 02/12/2026 | **El tercer caso de una diferencia sin dueño es solo el operador suspendido.** «Dado de baja» y «sin administradores activos» no pueden darse con la sede todavía asignada: para dar de baja a un operador hay que retirarle antes todas sus sedes (`tiene-sedes`), y entonces es un cambio de operador; y un operador nunca se queda sin administradores activos, porque al principal no lo desactiva nadie (**FR-AD-USR-13**). El caso pasa a llamarse «Operador suspendido», y el detalle lo dice así (**FR-SA-APR-1**, **APR-3**, **APR-4**, Apéndice C) |
+| 7.4 | 02/12/2026 | **Tarjetas a todo el ancho.** En los listados de tarjetas a dos columnas, una tarjeta que queda sola en su fila —la única, o la última de un número impar— ocupa las dos columnas, para que no quede media pantalla vacía (**FR-SA-SHELL-8**) |
 | 7.3 | 26/11/2026 | **Operador que se quedó sin sedes.** El pendiente «Operador sin sedes» distingue al operador al que nunca se le entregó una sede del que las tuvo y se le retiraron: este último dice cuál fue la última que se le retiró y cuándo, en lugar de «todavía no se le ha entregado ninguna» (**FR-SA-HOME-3**) |
 | 7.2 | 25/11/2026 | **Firma de quien cobra.** En una remesa entregada o un giro pagado, el detalle de la operación muestra también la firma del beneficiario con la frase que firmó, como en Admin (**FR-SA-OPS-2**; FRD de Admin **FR-AD-OPS-11**) |
 | 7.1 | 24/11/2026 | **Quién resuelve una diferencia sin dueño.** PuntoCash resuelve una diferencia pendiente solo cuando **nadie del operador que la originó** puede resolverla: la sede no tenía operador al abrirse la jornada, la sede ya no es de ese operador, o el operador sigue con ella pero está suspendido o dado de baja, o no le queda ningún administrador activo en la sede. Antes solo se contemplaba el traspaso de la sede. Con el administrador principal desactivado y otros activos, la resuelven ellos. El detalle dice cuál de los tres casos es (**FR-SA-APR-1**, **APR-3**, **APR-4**) |
@@ -92,7 +94,7 @@
 
 **FR-SA-SHELL-7 · Sin flujos por pasos.** Ninguna pantalla usa un asistente por pasos. Las altas son formularios por secciones.
 
-**FR-SA-SHELL-8 · Tablas y tarjetas.** Los listados son tablas desde 1280px y tarjetas por debajo (a dos columnas desde 768px). En la tabla, los nombres largos se recortan con el valor entero disponible al pasar por encima; en las tarjetas no se recorta nada. Ninguna tabla crece con su contenido hasta salirse de la pantalla.
+**FR-SA-SHELL-8 · Tablas y tarjetas.** Los listados son tablas desde 1280px y tarjetas por debajo (a dos columnas desde 768px). Una tarjeta que queda sola en su fila —la única, o la última de un número impar— ocupa las dos columnas: las tarjetas siempre llegan al borde derecho y no queda media pantalla vacía. En la tabla, los nombres largos se recortan con el valor entero disponible al pasar por encima; en las tarjetas no se recorta nada. Ninguna tabla crece con su contenido hasta salirse de la pantalla.
 
 **FR-SA-SHELL-9 · Acciones de fila.** Cuando una fila tiene más de una acción, van en un menú «⋯» accesible, que se abre hacia arriba si no cabe debajo y nunca queda fuera de la pantalla.
 
@@ -1077,15 +1079,15 @@ El formulario conserva lo escrito ante un rechazo e incluye la vista previa de l
 | --- | --- |
 | Sin operador | La jornada se abrió cuando la sede no tenía operador |
 | Cambio de operador | La sede ya no es de ese operador: quedó sin asignar o pasó a otro, que solo ve su propia etapa (**FR-AD-SCOPE-7**) |
-| Operador inactivo | El operador sigue con la sede, pero está **suspendido** o **dado de baja**, o **no le queda ningún administrador activo** en ella. Con el administrador principal desactivado y otros administradores activos, la resuelven ellos |
+| Operador suspendido | El operador sigue con la sede, pero está **suspendido**: nadie de él puede entrar. No hay más casos con la sede todavía asignada: un operador solo se da de baja sin sedes (`tiene-sedes`), y nunca se queda sin administradores activos, porque al principal no lo desactiva nadie (**FR-AD-USR-13**) |
 
-Las resuelve **PuntoCash** (decisiones del 03/11/2026 y del 24/11/2026). Se comprueba en cada lectura, no se guarda: si la sede vuelve a ese operador, o el operador se reactiva o vuelve a tener un administrador activo, la diferencia vuelve a ser suya. Un movimiento de fondos cuyo supervisor ya no es administrador activo no pasa a PuntoCash: lo resuelve cualquier otro administrador de la sede (**FR-AD-APR-17**). Las demás son de cada mercante y aquí no aparecen.
+Las resuelve **PuntoCash** (decisiones del 03/11/2026 y del 24/11/2026). Se comprueba en cada lectura, no se guarda: si la sede vuelve a ese operador, o el operador se reactiva, la diferencia vuelve a ser suya. Un movimiento de fondos cuyo supervisor ya no es administrador activo no pasa a PuntoCash: lo resuelve cualquier otro administrador de la sede (**FR-AD-APR-17**). Las demás son de cada mercante y aquí no aparecen.
 
 **FR-SA-APR-2 · Lista.** «Pendientes», de la más antigua: tipo y diferencia con su signo y el motivo del trabajador; sede, caja y trabajador; operador de entonces y operador de hoy; fecha y antigüedad. Debajo, «Resueltas por PuntoCash», con la fecha y quién. Sin pendientes, la pantalla lo dice. Una diferencia que no es de esta lista responde como inexistente.
 
-**FR-SA-APR-3 · Resolver.** El detalle dice por qué la resuelve PuntoCash —cuál de los tres casos de **FR-SA-APR-1** es, nombrando al operador de entonces y, si cambió, al de hoy—, muestra lo que registró el trabajador (la **referencia** según el tipo —«Dejado al cierre anterior» al abrir, «Saldo esperado» al cerrar o en composición, «Antes del movimiento» en un movimiento de fondos, «Saldo en libros» en un recuento—; lo contado, o «Después del movimiento» en un movimiento de fondos; diferencia, motivo, **los billetes** por denominación, observaciones, jornada) y ofrece **Aprobar** y **Rechazar**, con un motivo de al menos 10 caracteres que se añade al del trabajador. Como en Admin (**FR-AD-APR-***): resolver **deja constancia, no cambia la caja** ni el movimiento registrado; rechazar la marca para revisarla fuera del sistema.
+**FR-SA-APR-3 · Resolver.** El detalle dice por qué la resuelve PuntoCash —cuál de los tres casos de **FR-SA-APR-1** es, nombrando al operador de entonces y, si cambió, al de hoy; en el tercero, que ese operador está suspendido—, muestra lo que registró el trabajador (la **referencia** según el tipo —«Dejado al cierre anterior» al abrir, «Saldo esperado» al cerrar o en composición, «Antes del movimiento» en un movimiento de fondos, «Saldo en libros» en un recuento—; lo contado, o «Después del movimiento» en un movimiento de fondos; diferencia, motivo, **los billetes** por denominación, observaciones, jornada) y ofrece **Aprobar** y **Rechazar**, con un motivo de al menos 10 caracteres que se añade al del trabajador. Como en Admin (**FR-AD-APR-***): resolver **deja constancia, no cambia la caja** ni el movimiento registrado; rechazar la marca para revisarla fuera del sistema.
 
-**FR-SA-APR-4 · Revalidación.** Al confirmar, el servidor comprueba que siga pendiente (`ya-resuelta`) y sin quien la resuelva (`no-es-huerfana`: por ejemplo, la sede volvió a la empresa de entonces, o esa empresa se reactivó o volvió a tener un administrador activo). En los dos casos no se guarda nada y la pantalla lo explica.
+**FR-SA-APR-4 · Revalidación.** Al confirmar, el servidor comprueba que siga pendiente (`ya-resuelta`) y sin quien la resuelva (`no-es-huerfana`: la sede volvió a la empresa de entonces, o esa empresa se reactivó). En los dos casos no se guarda nada y la pantalla lo explica.
 
 **FR-SA-APR-5 · Auditoría.** `solicitud.aprobada` o `solicitud.rechazada`, con la persona de PuntoCash como autor, la sede, el **operador de entonces** y el motivo. La resolución queda marcada como de PuntoCash y guarda **la cuenta** que la resolvió, no solo su nombre.
 
@@ -1456,7 +1458,7 @@ La demostración trabaja **en memoria**: los cambios duran hasta reiniciar el se
 | `no-coinciden` | Las dos contraseñas no son iguales. |
 | `motivo-corto` | Escribe el motivo, con al menos 10 caracteres. |
 | `ya-resuelta` | Esta solicitud ya fue resuelta. |
-| `no-es-huerfana` | Ya la puede resolver su mercante: la sede volvió a la empresa que la tenía ese día, o esa empresa se reactivó o volvió a tener un administrador activo. |
+| `no-es-huerfana` | Ya la puede resolver su mercante: la sede volvió a la empresa que la tenía ese día, o esa empresa se reactivó. |
 
 **Denominaciones (§9.7).** Usan los mismos códigos que el catálogo de monedas con su propio mensaje:
 

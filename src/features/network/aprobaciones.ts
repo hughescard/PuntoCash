@@ -338,22 +338,24 @@ export function operadorDeLaSolicitud(s: Solicitud): string | null {
  * - `sin-operador`: la jornada se abrió cuando la sede no tenía operador;
  * - `cambio-de-operador`: la sede ya no es de esa empresa (sin asignar o de
  *   otra, que solo ve su propia etapa);
- * - `operador-inactivo`: la empresa sigue con la sede, pero está suspendida o
- *   dada de baja, o no le queda ningún administrador activo.
+ * - `operador-inactivo`: la empresa sigue con la sede, pero está suspendida.
+ *   No hay más casos: una empresa solo se da de baja sin sedes
+ *   (`tiene-sedes`), y nunca se queda sin administradores activos, porque al
+ *   principal no lo desactiva nadie (**FR-AD-USR-13**). Decisión del 2/12/2026.
  */
 export type MotivoDePuntoCash = "sin-operador" | "cambio-de-operador" | "operador-inactivo";
 
 /**
  * `null` cuando la resuelve la empresa que la originó; si no, por qué la
  * resuelve PuntoCash. Se calcula en cada lectura: si la sede vuelve a esa
- * empresa, o la empresa se reactiva o vuelve a tener un administrador activo,
+ * empresa, o la empresa se reactiva,
  * la solicitud vuelve a ser suya.
  */
 export function motivoDePuntoCash(s: Solicitud): MotivoDePuntoCash | null {
   const entonces = operadorDeLaSolicitud(s);
   if (!entonces) return "sin-operador";
   if (operadorVigente(s.sedeId) !== entonces) return "cambio-de-operador";
-  if (findOperatorById(entonces)?.status !== "activo" || activeAdminUsersOf(entonces).length === 0) {
+  if (findOperatorById(entonces)?.status !== "activo") {
     return "operador-inactivo";
   }
   return null;

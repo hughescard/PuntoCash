@@ -148,8 +148,8 @@ function textoDePendiente(p: PendienteDePuntoCash): Texto {
             : `${p.total} diferencias de efectivo no tienen quien las resuelva`,
         detail:
           p.total === 1
-            ? `Nadie del operador que la originó puede resolverla (${p.sedes.join(", ")}): la sede no tenía operador, cambió de manos o su operador está suspendido, dado de baja o sin administradores activos. La resuelve PuntoCash.`
-            : `Nadie del operador que las originó puede resolverlas (${p.sedes.join(", ")}): la sede no tenía operador, cambió de manos o su operador está suspendido, dado de baja o sin administradores activos. Las resuelve PuntoCash.`,
+            ? `Nadie del operador que la originó puede resolverla (${p.sedes.join(", ")}): la sede no tenía operador, cambió de manos o su operador está suspendido. La resuelve PuntoCash.`
+            : `Nadie del operador que las originó puede resolverlas (${p.sedes.join(", ")}): la sede no tenía operador, cambió de manos o su operador está suspendido. Las resuelve PuntoCash.`,
         href: "/super-admin/aprobaciones",
         action: "Resolverlas",
       };

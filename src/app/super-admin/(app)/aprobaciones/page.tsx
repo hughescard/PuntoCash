@@ -110,7 +110,7 @@ export default async function SuperAdminAprobacionesPage() {
     <>
       <PageHeader
         title="Aprobaciones"
-        description="Las diferencias de efectivo que nadie del operador puede resolver: la sede no tenía operador, cambió de manos o su operador está suspendido, dado de baja o sin administradores activos. Las demás las resuelve cada mercante."
+        description="Las diferencias de efectivo que nadie del operador puede resolver: la sede no tenía operador, cambió de manos o su operador está suspendido. Las demás las resuelve cada mercante."
       />
 
       <Section

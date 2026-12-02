@@ -51,23 +51,14 @@ function porQue(
   motivo: MotivoDePuntoCash | null,
   entonces: string | null,
   hoy: string | null,
-  entoncesId: string | null,
 ): string {
   switch (motivo) {
     case "sin-operador":
       return "Se registró cuando la sede no tenía operador: no hay ninguna empresa que pueda resolverla.";
     case "cambio-de-operador":
       return `Se registró cuando la sede era de ${entonces}. Hoy ${hoy ? `la administra ${hoy}` : "no tiene operador"}, que no ve lo anterior a su etapa, y ${entonces} ya no la tiene.`;
-    case "operador-inactivo": {
-      const estado = entoncesId ? findOperatorById(entoncesId)?.status : undefined;
-      const situacion =
-        estado === "suspendido"
-          ? "está suspendido"
-          : estado === "baja"
-            ? "está dado de baja"
-            : "no le queda ningún administrador activo";
-      return `Se registró cuando la sede era de ${entonces}, que sigue con ella pero ${situacion}: nadie de esa empresa puede entrar a resolverla.`;
-    }
+    case "operador-inactivo":
+      return `Se registró cuando la sede era de ${entonces}, que sigue con ella pero está suspendido: nadie de esa empresa puede entrar a resolverla. Si PuntoCash lo reactiva, vuelve a ser suya.`;
     default:
       return `La resolvió PuntoCash cuando nadie de ${entonces ?? "la empresa de entonces"} podía hacerlo.`;
   }
@@ -132,12 +123,12 @@ export default async function SuperAdminSolicitudPage({
       ) : null}
       {aviso.yaTieneQuien === "1" ? (
         <Alert variant="info" title="Ya la puede resolver su mercante" className="mb-8">
-          La empresa que la originó vuelve a poder resolverla: la sede volvió a ella, o se reactivó, o volvió a tener un
-          administrador activo. Tu decisión no se ha guardado.
+          La empresa que la originó vuelve a poder resolverla: la sede volvió a ella, o se reactivó. Tu decisión no se ha
+          guardado.
         </Alert>
       ) : null}
 
-      <Section title="Por qué la resuelve PuntoCash" description={porQue(motivoDePuntoCash(s), nombre(entonces), nombre(hoy), entonces)}>
+      <Section title="Por qué la resuelve PuntoCash" description={porQue(motivoDePuntoCash(s), nombre(entonces), nombre(hoy))}>
         <Card>
           <CardContent className="pt-6">
             <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
