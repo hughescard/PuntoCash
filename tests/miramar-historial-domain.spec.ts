@@ -90,11 +90,12 @@ test("las diferencias que quedaron pendientes al traspasar Miramar las resuelve 
 });
 
 /**
- * **FR-SA-APR-1** (decisión del 24/11/2026): una diferencia pasa a PuntoCash
- * solo si nadie del operador que la originó puede resolverla. Si el operador
- * sigue con la sede, eso es que está suspendido o dado de baja, o que no le
- * queda ningún administrador activo; con el principal desactivado y otros
- * activos, la resuelven ellos.
+ * **FR-SA-APR-1** (decisiones del 24/11 y del 2/12/2026): una diferencia pasa
+ * a PuntoCash solo si nadie del operador que la originó puede resolverla. Con
+ * la sede todavía asignada, eso solo ocurre si el operador está suspendido:
+ * uno dado de baja ya no tiene sedes, y ninguno se queda sin administradores
+ * activos. Con el principal desactivado —un estado que la consola no deja
+ * alcanzar— la seguirían resolviendo los demás.
  */
 test("una diferencia pasa a PuntoCash solo si nadie de su operador puede resolverla", () => {
   const s = solicitudesPendientesDeOperadorActivo().find((x) => activeAdminUsersOf(operadorDeLaSolicitud(x)!).length >= 2);
@@ -118,15 +119,9 @@ test("una diferencia pasa a PuntoCash solo si nadie de su operador puede resolve
   const principal = admins.find((u) => u.isPrincipal) ?? admins[0]!;
   principal.status = "desactivado";
   try {
-    expect(activeAdminUsersOf(op).length).toBeGreaterThan(0);
     expect(motivoDePuntoCash(s!)).toBeNull();
-
-    /* Ningún administrador activo: pasa a PuntoCash. */
-    for (const u of admins) u.status = "desactivado";
-    expect(motivoDePuntoCash(s!)).toBe("operador-inactivo");
-    expect(esHuerfana(s!)).toBe(true);
   } finally {
-    for (const u of admins) u.status = "activo";
+    principal.status = "activo";
   }
   expect(esHuerfana(s!)).toBe(false);
 });
