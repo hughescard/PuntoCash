@@ -39,6 +39,8 @@ import {
   customerFullName,
   customerInitials,
   documentTypeShortLabel,
+  nationalityText,
+  SIN_DATO,
   findCustomerByDocument,
   type Customer,
   type DocumentType,
@@ -370,9 +372,11 @@ function FoundCustomer({
                 <p className="pc-numeric mt-0.5 text-body-sm text-text-secondary">
                   {documentTypeShortLabel(customer.documentType)} · {customer.documentNumber}
                 </p>
-                <p className="text-body-sm text-text-secondary">
-                  Nacionalidad: {customer.nationality}
-                </p>
+                {customer.nationality ? (
+                  <p className="text-body-sm text-text-secondary">
+                    Nacionalidad: {customer.nationality}
+                  </p>
+                ) : null}
               </div>
             </div>
 
@@ -381,9 +385,9 @@ function FoundCustomer({
               <DetailRow
                 icon={Calendar}
                 label="Fecha de nacimiento"
-                value={formatIsoDate(customer.birthDate)}
+                value={customer.birthDate ? formatIsoDate(customer.birthDate) : SIN_DATO}
               />
-              <DetailRow icon={IdCard} label="Nacionalidad" value={customer.nationality} />
+              <DetailRow icon={IdCard} label="Nacionalidad" value={nationalityText(customer.nationality)} />
             </dl>
 
             <p className="mt-4 flex items-start gap-2 rounded-control border border-success-border bg-success-subtle px-3 py-2.5">
@@ -498,9 +502,10 @@ const KYC_FIELDS = {
   firstName: { id: "reg-nombre", label: "Nombre", required: true },
   firstSurname: { id: "reg-primer-apellido", label: "Primer apellido", required: true },
   secondSurname: { id: "reg-segundo-apellido", label: "Segundo apellido", required: true },
-  birthDate: { id: "reg-fecha-nacimiento", label: "Fecha de nacimiento", required: true },
+  // No obligatorias desde el 09/12/2026: se piden, pero se puede registrar sin ellas.
+  birthDate: { id: "reg-fecha-nacimiento", label: "Fecha de nacimiento", required: false },
   phone: { id: "reg-telefono", label: "Teléfono", required: true },
-  nationality: { id: "reg-nacionalidad", label: "Nacionalidad", required: true },
+  nationality: { id: "reg-nacionalidad", label: "Nacionalidad", required: false },
 } as const satisfies Record<string, FieldSpec>;
 
 type KycKey = keyof typeof KYC_FIELDS;
@@ -539,7 +544,7 @@ function RegisterCustomer({
 
     const nextErrors: Partial<Record<KycKey, string>> = {};
     for (const key of Object.keys(KYC_FIELDS) as KycKey[]) {
-      if (!values[key].trim()) nextErrors[key] = "Este dato es obligatorio.";
+      if (KYC_FIELDS[key].required && !values[key].trim()) nextErrors[key] = "Este dato es obligatorio.";
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return enfocarPrimerError(event.currentTarget);

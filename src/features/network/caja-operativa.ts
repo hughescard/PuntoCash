@@ -38,7 +38,7 @@ import type {
   OperationServiceName,
 } from "@/features/operations/operations-history";
 
-import { desglosarDeMayorAMenor, proponerEntrega, restar, sumar, totalDe, type Billetes, type Denominacion } from "@/features/caja/billetes";
+import { desglosarDeMayorAMenor, negar, proponerEntrega, restar, sumar, totalDe, type Billetes, type Denominacion } from "@/features/caja/billetes";
 import {
   denominacionMinima,
   desglosarExacto,
@@ -1200,8 +1200,13 @@ function revisarSalida(ctx: ContextoDeCaja, currency: string, b: Billetes | unde
 
 type Liquidado = { tramos: Tramo[]; liquidacion?: OperacionDeRed["liquidacion"] };
 
-/** Un cobro: paga el cliente y, si pagó de más, se le da el vuelto. */
-function liquidarCobro(ctx: ContextoDeCaja, t: Tramo, e: EfectivoRegistrado): CajaResult<Liquidado> {
+/**
+ * Un cobro: paga el cliente y, si pagó de más, se le da el vuelto. Si la caja
+ * no tiene billetes para darlo entero en su moneda, el resto va en CUP
+ * (decisión del 8/12/2026): entonces se recalcula aquí para comprobar que lo
+ * que trae la pantalla es lo que toca.
+ */
+function liquidarCobro(ctx: ContextoDeCaja, j: Jornada, t: Tramo, e: EfectivoRegistrado, now: Date): CajaResult<Liquidado> {
   if (!cobrable(t.currency, t.delta)) return no("importe-no-pagable", t.currency);
   const paga = revisarPaga(ctx, t.currency, e.paga);
   if (!paga.ok) return paga as CajaResult<Liquidado>;
@@ -1209,14 +1214,54 @@ function liquidarCobro(ctx: ContextoDeCaja, t: Tramo, e: EfectivoRegistrado): Ca
   if (!vuelto.ok) return vuelto as CajaResult<Liquidado>;
   const esperado = aCien(totalDe(paga.value) - t.delta);
   if (esperado < -0.005) return no("cobro-insuficiente", t.currency);
-  if (Math.abs(totalDe(vuelto.value) - esperado) >= 0.005) return no("propuesta-vencida", t.currency);
+
+  if (vacio(e.vueltoCup)) {
+    if (Math.abs(totalDe(vuelto.value) - esperado) >= 0.005) return no("propuesta-vencida", t.currency);
+    return {
+      ok: true,
+      value: {
+        tramos: [{ ...t, billetes: netoDeCobro(paga.value, vuelto.value) }],
+        ...(esperado > 0.005 ? { liquidacion: { vuelto: { currency: t.currency, importe: esperado } } } : {}),
+      },
+    };
+  }
+
+  const plan = planearVuelto(ctx, j, t.currency, paga.value, t.delta, now);
+  if (!plan.ok) return plan as CajaResult<Liquidado>;
+  const enCup = plan.value.enCup;
+  if (!enCup) return no("propuesta-vencida", t.currency);
+  const cup = revisarSalida(ctx, "CUP", e.vueltoCup);
+  if (!cup.ok) return cup as CajaResult<Liquidado>;
+  const enMoneda = aCien(esperado - enCup.equivale);
+  if (Math.abs(totalDe(vuelto.value) - enMoneda) >= 0.005) return no("propuesta-vencida", t.currency);
+  if (Math.abs(totalDe(cup.value) - enCup.importe) >= 0.005) return no("propuesta-vencida", "CUP");
+  const liquidacion: NonNullable<OperacionDeRed["liquidacion"]> = {
+    ...(enMoneda > 0.005 ? { vuelto: { currency: t.currency, importe: enMoneda } } : {}),
+    vueltoEnCup: { importe: enCup.importe, equivale: { currency: t.currency, importe: enCup.equivale } },
+    ...(enCup.redondeo > 0.004 ? { aFavorDeLaCasa: [{ currency: "CUP", importe: enCup.redondeo, motivo: "redondeo" as const, de: "vuelto" as const }] } : {}),
+  };
   return {
     ok: true,
     value: {
-      tramos: [{ ...t, billetes: netoDeCobro(paga.value, vuelto.value) }],
-      ...(esperado > 0.005 ? { liquidacion: { vuelto: { currency: t.currency, importe: esperado } } } : {}),
+      tramos: [
+        /* En la moneda del cliente queda lo que dio menos el vuelto que se le dio en ella: lo cobrado más lo que se le devolvió en CUP. */
+        { ...t, delta: aCien(t.delta + enCup.equivale), billetes: netoDeCobro(paga.value, vuelto.value) },
+        { currency: "CUP", delta: -enCup.importe, concepto: `Vuelto en CUP por falta de billetes de ${t.currency}`, billetes: salida(cup.value) },
+      ],
+      liquidacion,
     },
   };
+}
+
+/** Junta la liquidación del cobro y la del pago de un cambio: el redondeo a favor de la casa puede venir de los dos. */
+function juntarLiquidaciones(
+  a: OperacionDeRed["liquidacion"],
+  b: OperacionDeRed["liquidacion"],
+): OperacionDeRed["liquidacion"] {
+  if (!a) return b;
+  if (!b) return a;
+  const aFavor = [...(a.aFavorDeLaCasa ?? []), ...(b.aFavorDeLaCasa ?? [])];
+  return { ...a, ...b, ...(aFavor.length > 0 ? { aFavorDeLaCasa: aFavor } : {}) };
 }
 
 /**
@@ -1313,7 +1358,7 @@ function prepararOperacionSimple(
   let tramos: Tramo[] = [op.tramo];
   let liquidacion: OperacionDeRed["liquidacion"];
   if (op.efectivo) {
-    const l = op.tramo.delta >= 0 ? liquidarCobro(ctx, op.tramo, op.efectivo) : liquidarPago(ctx, j, op.tramo, op.efectivo, now);
+    const l = op.tramo.delta >= 0 ? liquidarCobro(ctx, j, op.tramo, op.efectivo, now) : liquidarPago(ctx, j, op.tramo, op.efectivo, now);
     if (!l.ok) return l as CajaResult<never>;
     tramos = l.value.tramos;
     liquidacion = l.value.liquidacion;
@@ -1418,14 +1463,25 @@ export function registrarCambio(
     { currency: D, delta: -destinationAmount, concepto: D === "CUP" ? `Pago por compra de ${S}` : `Venta de ${D}` },
   ];
   let liquidacion: OperacionDeRed["liquidacion"];
+  /* El tramo que paga lo que recibe el cliente: con vuelto en CUP puede haber otro tramo de CUP antes. */
+  let tramoPagadoD: Tramo | undefined = tramos[1];
   if (input.efectivo) {
-    const cobro = liquidarCobro(ctx, tramos[0]!, input.efectivo);
+    const cobro = liquidarCobro(ctx, j, tramos[0]!, input.efectivo, now);
     if (!cobro.ok) return cobro as CajaResult<OperacionDeRed>;
-    const plan = planearPago(ctx, j, D, destinationAmount, { lado: "venta", now, completarEnCup: S !== "CUP" });
+    const plan = planearPago(ctx, j, D, destinationAmount, {
+      lado: "venta",
+      now,
+      completarEnCup: S !== "CUP",
+      menosCup: input.efectivo.vueltoCup,
+    });
     const pago = liquidarEntrega(ctx, plan, input.efectivo, `Pago en CUP por falta de billetes de ${D}`);
     if (!pago.ok) return pago as CajaResult<OperacionDeRed>;
-    tramos = [...cobro.value.tramos, ...pago.value.tramos.map((x) => (x.currency === D ? { ...x, concepto: tramos[1]!.concepto } : x))];
-    liquidacion = { ...cobro.value.liquidacion, ...pago.value.liquidacion };
+    const conceptoD = tramos[1]!.concepto;
+    const deCobro = cobro.value.tramos;
+    const dePago = pago.value.tramos.map((x) => (x.currency === D ? { ...x, concepto: conceptoD } : x));
+    tramoPagadoD = dePago.find((x) => x.currency === D);
+    tramos = [...deCobro, ...dePago];
+    liquidacion = juntarLiquidaciones(cobro.value.liquidacion, pago.value.liquidacion);
   }
   const t = comprobarTramos(ctx, j, tramos);
   if (!t.ok) return t as CajaResult<OperacionDeRed>;
@@ -1447,7 +1503,7 @@ export function registrarCambio(
       ...(tr.billetes ? { billetes: tr.billetes } : {}),
     });
   }
-  const pagadoD = -(tramos.find((x) => x.currency === D)?.delta ?? 0);
+  const pagadoD = -(tramoPagadoD?.delta ?? 0);
   const registro: OperacionDeRed = {
     ...b,
     servicio: "Cambio de moneda",
@@ -1566,12 +1622,21 @@ function planearPago(
   j: Jornada,
   currency: string,
   importe: number,
-  opts: { extra?: Billetes; lado: "venta" | "compra"; now: Date; /** Si el resto se puede completar en CUP (no tiene sentido si el cliente acaba de pagar en CUP). */ completarEnCup?: boolean },
+  opts: {
+    extra?: Billetes;
+    lado: "venta" | "compra";
+    now: Date;
+    /** Si el resto se puede completar en CUP (no tiene sentido si el cliente acaba de pagar en CUP). */
+    completarEnCup?: boolean;
+    /** CUP que ya salen en la misma operación (el vuelto en CUP de un cambio): no se pueden volver a usar. */
+    menosCup?: Billetes;
+  },
 ): PropuestaDePago {
   const paso = denominacionMinima(denominacionesDe(currency));
   const aPagar = redondearALaBaja(importe, paso);
   const redondeo = aCien(importe - aPagar);
-  const existencias = existenciasPara(j, currency, opts.extra);
+  const sinLosQueYaSalen = negar(opts.menosCup);
+  const existencias = existenciasPara(j, currency, currency === "CUP" ? sumar(opts.extra, sinLosQueYaSalen) : opts.extra);
   const plan = planDeSalida(aPagar, existencias, costeDeReserva(ctx.sede.id, currency, existencias, opts.now));
   if (plan.tipo === "completo") return { tipo: "completo", currency, billetes: plan.billetes, importe: aPagar, redondeo };
 
@@ -1582,7 +1647,7 @@ function planearPago(
       const exactoEnCup = aLaBajaAlCentimo(plan.resto * (opts.lado === "venta" ? tasa.venta : tasa.compra));
       const cup = redondearALaBaja(exactoEnCup, denominacionMinima(denominacionesDe("CUP")));
       if (cup > 0) {
-        const enCaja = existenciasPara(j, "CUP");
+        const enCaja = existenciasPara(j, "CUP", sinLosQueYaSalen);
         const planCup = planDeSalida(cup, enCaja, costeDeReserva(ctx.sede.id, "CUP", enCaja, opts.now));
         if (planCup.tipo === "completo") {
           return {
@@ -1600,7 +1665,31 @@ function planearPago(
   return { tipo: "sin-salida", currency, billetes: plan.billetes, importe: plan.pagado, sinPagar: plan.resto, redondeo, intentoEnCup: completarEnCup };
 }
 
-/** El vuelto de un cobro: lo que el cliente da menos lo que se le cobra, con billetes de la caja y de lo que acaba de dar. */
+/** La parte del vuelto que se da en CUP porque la caja no tiene billetes de la moneda del cliente (decisión del 8/12/2026). */
+export interface VueltoEnCup {
+  billetes: Billetes;
+  /** Los CUP que se le dan, ya bajados a la denominación más pequeña del CUP. */
+  importe: number;
+  /** Lo que valen en la moneda del cliente: la parte del vuelto que no se le pudo dar en ella. */
+  equivale: number;
+  /** Lo que el CUP pierde al bajar a su denominación más pequeña; queda a favor de la casa y consta. */
+  redondeo: number;
+}
+
+export interface PlanDeVuelto {
+  /** El vuelto en la moneda del cliente: entero o, si no hay billetes, lo máximo posible. */
+  billetes: Billetes;
+  /** El resto, en CUP, cuando no se pudo dar entero en la moneda del cliente. */
+  enCup?: VueltoEnCup;
+}
+
+/**
+ * El vuelto de un cobro: lo que el cliente da menos lo que se le cobra, con
+ * billetes de la caja y de lo que acaba de dar. Si no se puede dar entero en
+ * su moneda, se da lo máximo en ella y el resto en CUP a la tasa de compra
+ * —la casa se queda con divisa del cliente y le paga en pesos—, con los CUP
+ * también exactos. Solo si ni así se puede, `sin-vuelto`.
+ */
 function planearVuelto(
   ctx: ContextoDeCaja,
   j: Jornada,
@@ -1608,13 +1697,34 @@ function planearVuelto(
   paga: Billetes,
   aCobrar: number,
   now: Date,
-): CajaResult<Billetes> {
+): CajaResult<PlanDeVuelto> {
   const v = aCien(totalDe(paga) - aCobrar);
   if (v < -0.005) return no("cobro-insuficiente", currency);
-  if (v < 0.005) return { ok: true, value: {} };
+  if (v < 0.005) return { ok: true, value: { billetes: {} } };
   const existencias = existenciasPara(j, currency, paga);
-  const b = proponerEntrega(v, existencias, costeDeReserva(ctx.sede.id, currency, existencias, now)) ?? desglosarExacto(v, existencias);
-  return b ? { ok: true, value: b } : no("sin-vuelto", currency);
+  const coste = costeDeReserva(ctx.sede.id, currency, existencias, now);
+  const b = proponerEntrega(v, existencias, coste) ?? desglosarExacto(v, existencias);
+  if (b) return { ok: true, value: { billetes: b } };
+  if (currency === "CUP") return no("sin-vuelto", currency);
+
+  const tasa = tasasVigentes(ctx.sede.id).find((t) => t.code === currency);
+  if (!tasa) return no("sin-vuelto", currency);
+  const plan = planDeSalida(v, existencias, coste);
+  const resto = plan.tipo === "parcial" ? plan.resto : 0;
+  if (resto <= 0) return no("sin-vuelto", currency);
+  const exactoEnCup = aLaBajaAlCentimo(resto * tasa.compra);
+  const cup = redondearALaBaja(exactoEnCup, denominacionMinima(denominacionesDe("CUP")));
+  if (cup <= 0) return no("sin-vuelto", currency);
+  const enCaja = existenciasPara(j, "CUP");
+  const planCup = planDeSalida(cup, enCaja, costeDeReserva(ctx.sede.id, "CUP", enCaja, now));
+  if (planCup.tipo !== "completo") return no("sin-vuelto", currency);
+  return {
+    ok: true,
+    value: {
+      billetes: plan.billetes,
+      enCup: { billetes: planCup.billetes, importe: cup, equivale: resto, redondeo: aCien(exactoEnCup - cup) },
+    },
+  };
 }
 
 /** Lo que se puede cobrar en billetes: un múltiplo de la denominación más pequeña. */
@@ -1631,6 +1741,8 @@ function revisarPaga(ctx: ContextoDeCaja, currency: string, paga: Billetes | und
 export interface PropuestaDeCobro {
   /** El vuelto, en la moneda del cobro; vacío si el cliente pagó justo. */
   vuelto: Billetes;
+  /** La parte del vuelto que va en CUP porque la caja no tiene billetes para darlo entero en su moneda. */
+  vueltoCup?: VueltoEnCup;
 }
 
 /**
@@ -1649,7 +1761,9 @@ export function proponerCobro(
   const paga = revisarPaga(ctx, input.currency, input.paga);
   if (!paga.ok) return paga as CajaResult<PropuestaDeCobro>;
   const v = planearVuelto(ctx, propia.value, input.currency, paga.value, input.importe, now);
-  return v.ok ? { ok: true, value: { vuelto: v.value } } : (v as CajaResult<PropuestaDeCobro>);
+  return v.ok
+    ? { ok: true, value: { vuelto: v.value.billetes, ...(v.value.enCup ? { vueltoCup: v.value.enCup } : {}) } }
+    : (v as CajaResult<PropuestaDeCobro>);
 }
 
 /** Propuesta de billetes para pagar un importe a un cliente (remesa pagada, giro cobrado). */
@@ -1668,12 +1782,14 @@ export function proponerPago(
 export interface PropuestaDeCambio {
   cotizacion: Cotizacion;
   vuelto: Billetes;
+  /** La parte del vuelto que va en CUP porque la caja no tiene billetes para darlo entero en la moneda del cliente. */
+  vueltoCup?: VueltoEnCup;
   pago: PropuestaDePago;
   /**
    * (a) Cuando no se puede pagar: el importe más cercano, por debajo, que sí
    * se paga entero, con el vuelto que le tocaría al cliente.
    */
-  otroImporte?: { cotizacion: Cotizacion; vuelto: Billetes; pago: PropuestaDePago };
+  otroImporte?: { cotizacion: Cotizacion; vuelto: Billetes; vueltoCup?: VueltoEnCup; pago: PropuestaDePago };
 }
 
 /** Una cotización por el importe de origen que se paga entero, o null. */
@@ -1703,9 +1819,14 @@ function buscarOtroImporte(
     if (!q.ok || Math.abs(redondearALaBaja(q.value.destinationAmount, pasoDestino) - dest) > 0.004) continue;
     const vuelto = planearVuelto(ctx, j, input.sourceCurrency, input.paga, n, now);
     if (!vuelto.ok) continue;
-    const pago = planearPago(ctx, j, input.destinationCurrency, q.value.destinationAmount, { lado: "venta", now, completarEnCup: false });
+    const pago = planearPago(ctx, j, input.destinationCurrency, q.value.destinationAmount, {
+      lado: "venta",
+      now,
+      completarEnCup: false,
+      menosCup: vuelto.value.enCup?.billetes,
+    });
     if (pago.tipo !== "completo") continue;
-    return { cotizacion: q.value, vuelto: vuelto.value, pago };
+    return { cotizacion: q.value, vuelto: vuelto.value.billetes, ...(vuelto.value.enCup ? { vueltoCup: vuelto.value.enCup } : {}), pago };
   }
   return undefined;
 }
@@ -1733,9 +1854,23 @@ export function proponerCambio(
   if (!q.ok) return no("sin-tasa");
   const vuelto = planearVuelto(ctx, j, input.sourceCurrency, paga.value, input.sourceAmount, now);
   if (!vuelto.ok) return vuelto as CajaResult<PropuestaDeCambio>;
-  const pago = planearPago(ctx, j, input.destinationCurrency, q.value.destinationAmount, { lado: "venta", now, completarEnCup: input.sourceCurrency !== "CUP" });
+  const pago = planearPago(ctx, j, input.destinationCurrency, q.value.destinationAmount, {
+    lado: "venta",
+    now,
+    completarEnCup: input.sourceCurrency !== "CUP",
+    menosCup: vuelto.value.enCup?.billetes,
+  });
   const otroImporte = pago.tipo === "sin-salida" ? buscarOtroImporte(ctx, j, { ...input, paga: paga.value }, now) : undefined;
-  return { ok: true, value: { cotizacion: q.value, vuelto: vuelto.value, pago, ...(otroImporte ? { otroImporte } : {}) } };
+  return {
+    ok: true,
+    value: {
+      cotizacion: q.value,
+      vuelto: vuelto.value.billetes,
+      ...(vuelto.value.enCup ? { vueltoCup: vuelto.value.enCup } : {}),
+      pago,
+      ...(otroImporte ? { otroImporte } : {}),
+    },
+  };
 }
 
 /** Una cifra cobrable cercana a la que pidió el cliente en «Recibir un importe». */
@@ -1809,6 +1944,8 @@ export interface EfectivoRegistrado {
   paga?: Billetes;
   /** El vuelto, en esa misma moneda. */
   vuelto?: Billetes;
+  /** La parte del vuelto que se le dio en CUP por falta de billetes de esa moneda. */
+  vueltoCup?: Billetes;
   /** Lo que se le entregó, en la moneda del servicio. */
   entrega?: Billetes;
   /** Lo que se le entregó en CUP por falta de billetes de esa moneda. */

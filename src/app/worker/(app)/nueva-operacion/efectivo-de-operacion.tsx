@@ -13,7 +13,7 @@ import {
   proponerPagoAction,
   type AccionDeCaja,
 } from "../../_actions";
-import type { EfectivoRegistrado, PropuestaDeCambio, PropuestaDePago } from "@/features/network/caja-operativa";
+import type { EfectivoRegistrado, PropuestaDeCambio, PropuestaDePago, VueltoEnCup } from "@/features/network/caja-operativa";
 import { aBilletes, aUnidades, ConteoPorBilletes, type Unidades } from "../caja/conteo-por-billetes";
 
 /**
@@ -49,7 +49,7 @@ const cuadra = (a: number, b: number) => Math.abs(a - b) < REDONDEO;
 
 /** Por qué no hay propuesta, en palabras del trabajador. */
 const MENSAJES: Readonly<Record<string, string>> = {
-  "sin-vuelto": "La caja no tiene billetes para darle ese vuelto. Pídele al cliente que pague con otros billetes o con el importe justo.",
+  "sin-vuelto": "La caja no tiene billetes para darle ese vuelto, ni completándolo en CUP. Pídele al cliente que pague con otros billetes o con el importe justo.",
   "importe-no-pagable": "Ese importe tiene fracciones menores que el billete más pequeño: no se puede cobrar en billetes. Cámbialo.",
   "sin-denominaciones": "Esta moneda no tiene billetes en el catálogo. Avisa al supervisor.",
   "moneda-no-habilitada": "Esa moneda no está habilitada en esta caja.",
@@ -122,6 +122,8 @@ export function EfectivoDeOperacion({
     cobro && inicial && Object.keys(inicial).length > 0 ? aUnidades({ [cobro.currency]: inicial }) : {},
   );
   const [vueltoU, setVueltoU] = React.useState<Unidades>({});
+  const [vueltoCupU, setVueltoCupU] = React.useState<Unidades>({});
+  const [vueltoCup, setVueltoCup] = React.useState<VueltoEnCup | null>(null);
   const [entregaU, setEntregaU] = React.useState<Unidades>({});
   const [cupU, setCupU] = React.useState<Unidades>({});
   const [vuelto, setVuelto] = React.useState<Billetes | null>(null);
@@ -148,6 +150,7 @@ export function EfectivoDeOperacion({
     } else {
       setPensando(false);
       setVuelto(null);
+      setVueltoCup(null);
       setPago(null);
       setOtro(undefined);
     }
@@ -175,6 +178,7 @@ export function EfectivoDeOperacion({
       setPensando(false);
       if (!r.ok) {
         setVuelto(null);
+        setVueltoCup(null);
         setPago(null);
         setOtro(undefined);
         setError(MENSAJES[r.reason] ?? "No se pudo proponer. Vuelve a Caja y comprueba su estado.");
@@ -183,19 +187,24 @@ export function EfectivoDeOperacion({
       if (entrada.modo === "cambio") {
         const v = r.value as PropuestaDeCambio;
         setVuelto(v.vuelto);
+        setVueltoCup(v.vueltoCup ?? null);
         setPago(v.pago);
         setOtro(v.otroImporte);
         setVueltoU(aUnidades({ [entrada.sourceCurrency]: v.vuelto }));
+        setVueltoCupU(v.vueltoCup ? aUnidades({ CUP: v.vueltoCup.billetes }) : {});
         setEntregaU(aUnidades({ [entrada.destinationCurrency]: v.pago.billetes }));
         setCupU(v.pago.tipo === "con-cup" ? aUnidades({ CUP: v.pago.cup.billetes }) : {});
       } else if (entrada.modo === "cobro") {
-        const v = r.value as { vuelto: Billetes };
+        const v = r.value as { vuelto: Billetes; vueltoCup?: VueltoEnCup };
         setVuelto(v.vuelto);
+        setVueltoCup(v.vueltoCup ?? null);
         setPago(null);
         setVueltoU(aUnidades({ [entrada.currency]: v.vuelto }));
+        setVueltoCupU(v.vueltoCup ? aUnidades({ CUP: v.vueltoCup.billetes }) : {});
       } else {
         const v = r.value as PropuestaDePago;
         setVuelto(null);
+        setVueltoCup(null);
         setPago(v);
         setEntregaU(aUnidades({ [entrada.currency]: v.billetes }));
         setCupU(v.tipo === "con-cup" ? aUnidades({ CUP: v.cup.billetes }) : {});
@@ -213,12 +222,22 @@ export function EfectivoDeOperacion({
   const vueltoEsperado = cobro ? Math.round((pagaTotal - cobro.importe) * 100) / 100 : 0;
   const { conteos: cv, errores: errVuelto } = aBilletes(pagaCur ? [pagaCur] : [], vueltoU);
   const vueltoBilletes: Billetes = vuelto && vueltoEsperado > 0 ? (cv[0]?.billetes ?? {}) : {};
+  /* Si no hay billetes para darlo entero en la moneda del cliente, una parte va en CUP (decisión del 8/12/2026). */
+  const vueltoEnMoneda = vueltoCup ? Math.round((vueltoEsperado - vueltoCup.equivale) * 100) / 100 : vueltoEsperado;
+  const { conteos: cvc, errores: errVueltoCup } = aBilletes(vueltoCup ? ["CUP"] : [], vueltoCupU);
+  const vueltoCupBilletes: Billetes = cvc[0]?.billetes ?? {};
   const { conteos: ce, errores: errEntrega } = aBilletes(destino ? [destino] : [], entregaU);
   const entregaBilletes: Billetes = ce[0]?.billetes ?? {};
   const { conteos: cc, errores: errCup } = aBilletes(pago?.tipo === "con-cup" ? ["CUP"] : [], cupU);
   const cupBilletes: Billetes = cc[0]?.billetes ?? {};
 
-  const vueltoOk = !cobro || (vuelto !== null && (vueltoEsperado <= REDONDEO || (!errVuelto[pagaCur] && cuadra(totalDe(vueltoBilletes), vueltoEsperado))));
+  const vueltoOk =
+    !cobro ||
+    (vuelto !== null &&
+      (vueltoEsperado <= REDONDEO ||
+        (!errVuelto[pagaCur] &&
+          cuadra(totalDe(vueltoBilletes), vueltoEnMoneda) &&
+          (!vueltoCup || (!errVueltoCup["CUP"] && cuadra(totalDe(vueltoCupBilletes), vueltoCup.importe))))));
   const entregaImporte = pago ? pago.importe : 0;
   const entregaOk =
     !destino ||
@@ -234,6 +253,7 @@ export function EfectivoDeOperacion({
     ? JSON.stringify({
         ...(cobro ? { paga: pagaBilletes } : {}),
         ...(cobro && vueltoEsperado > REDONDEO ? { vuelto: vueltoBilletes } : {}),
+        ...(cobro && vueltoCup ? { vueltoCup: vueltoCupBilletes } : {}),
         ...(destino ? { entrega: entregaBilletes } : {}),
         ...(pago?.tipo === "con-cup" ? { entregaCup: cupBilletes } : {}),
       })
@@ -293,22 +313,59 @@ export function EfectivoDeOperacion({
             <CardTitle>Vuelto para el cliente</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 pt-0">
+            {vueltoCup ? (
+              <Alert variant="info" title={vueltoEnMoneda > REDONDEO ? "Parte del vuelto va en CUP" : "El vuelto va en CUP"}>
+                <p className="text-body-sm">
+                  Le tocan {formatMoney({ amount: vueltoEsperado, currency: cobro.currency })} de vuelto, pero la caja no tiene billetes de {cobro.currency} para
+                  dárselo entero: {formatMoney({ amount: vueltoCup.equivale, currency: cobro.currency })} van en CUP. Si el cliente no quiere CUP, pídele que
+                  pague con otros billetes o con el importe justo.
+                </p>
+              </Alert>
+            ) : null}
             <p className="text-body-sm text-text-secondary">
-              Vuelto: {formatMoney({ amount: vueltoEsperado, currency: cobro.currency })}. Es la propuesta de la caja; puedes cambiar los billetes mientras sumen
-              lo mismo.
+              {vueltoCup
+                ? vueltoEnMoneda > REDONDEO
+                  ? `Dale ${formatMoney({ amount: vueltoEnMoneda, currency: cobro.currency })} y ${formatMoney({ amount: vueltoCup.importe, currency: "CUP" })} de vuelto.`
+                  : `Dale ${formatMoney({ amount: vueltoCup.importe, currency: "CUP" })} de vuelto.`
+                : `Vuelto: ${formatMoney({ amount: vueltoEsperado, currency: cobro.currency })}.`}{" "}
+              Es la propuesta de la caja; puedes cambiar los billetes mientras sumen lo mismo.
             </p>
-            <ConteoPorBilletes
-              monedas={[cobro.currency]}
-              denominaciones={dens}
-              unidades={vueltoU}
-              errores={errVuelto}
-              onChange={editar(setVueltoU)}
-              nombre="Vuelto"
-            />
-            {!cuadra(totalDe(vueltoBilletes), vueltoEsperado) ? (
+            {vueltoEnMoneda > REDONDEO ? (
+              <ConteoPorBilletes
+                monedas={[cobro.currency]}
+                denominaciones={dens}
+                unidades={vueltoU}
+                errores={errVuelto}
+                onChange={editar(setVueltoU)}
+                nombre="Vuelto"
+              />
+            ) : null}
+            {vueltoEnMoneda > REDONDEO && !cuadra(totalDe(vueltoBilletes), vueltoEnMoneda) ? (
               <p className="text-caption text-error-foreground">
-                Tiene que sumar {formatMoney({ amount: vueltoEsperado, currency: cobro.currency })}.
+                Tiene que sumar {formatMoney({ amount: vueltoEnMoneda, currency: cobro.currency })}.
               </p>
+            ) : null}
+            {vueltoCup ? (
+              <>
+                <ConteoPorBilletes
+                  monedas={["CUP"]}
+                  denominaciones={dens}
+                  unidades={vueltoCupU}
+                  errores={errVueltoCup}
+                  onChange={editar(setVueltoCupU)}
+                  nombre="Vuelto en CUP"
+                />
+                {!cuadra(totalDe(vueltoCupBilletes), vueltoCup.importe) ? (
+                  <p className="text-caption text-error-foreground">Tiene que sumar {formatMoney({ amount: vueltoCup.importe, currency: "CUP" })}.</p>
+                ) : null}
+                {vueltoCup.redondeo > 0.004 ? (
+                  <p className="flex items-start gap-2 text-body-sm text-text-secondary">
+                    <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    Redondeo a favor de la casa en CUP: {formatMoney({ amount: vueltoCup.redondeo, currency: "CUP" })}, de{" "}
+                    {formatMoney({ amount: vueltoCup.importe + vueltoCup.redondeo, currency: "CUP" })} que había que dar en CUP.
+                  </p>
+                ) : null}
+              </>
             ) : null}
           </CardContent>
         </Card>

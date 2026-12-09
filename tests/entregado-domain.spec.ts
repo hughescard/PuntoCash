@@ -32,6 +32,12 @@ test.describe("Lo entregado al cliente", () => {
     ]);
   });
 
+  test("el redondeo del vuelto en CUP no se resta de lo que se le entrega", () => {
+    const debido = { amount: 31_803, currency: "CUP" };
+    const l = { aFavorDeLaCasa: [{ currency: "CUP", importe: 0.98, motivo: "redondeo" as const, de: "vuelto" as const }] };
+    expect(entregadoAlCliente(debido, l)).toEqual([debido]);
+  });
+
   test("el vuelto no cambia lo que se entrega", () => {
     const debido = { amount: 47_700, currency: "CUP" };
     expect(entregadoAlCliente(debido, { vuelto: { currency: "USD", importe: 50 } })).toEqual([debido]);

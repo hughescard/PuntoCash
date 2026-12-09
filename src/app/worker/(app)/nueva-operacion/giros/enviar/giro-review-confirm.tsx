@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, CircleCheck, ClipboardList, CreditCard, Send, Us
 import { Alert, Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 import { CurrencyFlag } from "@/components/patterns/currency-flag";
 import { formatIsoDate, formatMoney } from "@/lib/format";
-import { documentTypeShortLabel } from "@/features/customers/customers";
+import { documentTypeShortLabel, nationalityText, SIN_DATO } from "@/features/customers/customers";
 import { findCajaCurrency } from "@/features/caja/caja-data";
 import { senderFullName, type GiroDraft } from "./giro-types";
 import { municipalityLabel, provinceLabel } from "./giro-validation";
@@ -98,9 +98,9 @@ export function GiroReview({
             rows={[
               ["Nombre completo", senderFullName(draft.sender)],
               ["Documento", `${documentTypeShortLabel(draft.sender.documentType)} · ${draft.sender.documentNumber}`],
-              ["Fecha de nacimiento", formatIsoDate(draft.sender.birthDate)],
+              ["Fecha de nacimiento", draft.sender.birthDate ? formatIsoDate(draft.sender.birthDate) : SIN_DATO],
               ["Teléfono", draft.sender.phone],
-              ["Nacionalidad", draft.sender.nationality],
+              ["Nacionalidad", nationalityText(draft.sender.nationality)],
             ]}
           />
         </SectionCard>
@@ -231,6 +231,15 @@ export function GiroConfirmation({
               nombre={`${draft.senderCurrency} que entran`}
               leyenda="En positivo lo que da el cliente; en negativo el vuelto."
             />
+            {efectivo.vueltoCup ? (
+              <BilletesDelMovimiento
+                billetes={restar({}, efectivo.vueltoCup)}
+                currency="CUP"
+                tipos={tipos["CUP"] ?? []}
+                nombre="CUP que salen como vuelto"
+                leyenda="Parte del vuelto va en CUP porque la caja no tiene billetes para darlo entero."
+              />
+            ) : null}
           </CardContent>
         </Card>
       ) : null}

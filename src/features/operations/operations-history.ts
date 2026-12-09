@@ -120,7 +120,13 @@ export type OperationAmount =
 export interface OperationLiquidation {
   vuelto?: { currency: string; importe: number };
   enCup?: { importe: number; equivale: { currency: string; importe: number } };
-  aFavorDeLaCasa?: readonly { currency: string; importe: number; motivo: "redondeo" }[];
+  /** La parte del vuelto que se dio en CUP por falta de billetes de la moneda del cliente (decisión del 8/12/2026). */
+  vueltoEnCup?: { importe: number; equivale: { currency: string; importe: number } };
+  /**
+   * Lo que quedó a favor de la casa: solo el redondeo. `de: "vuelto"` si es el
+   * del CUP de un vuelto, no el de lo que se le entregó al cliente.
+   */
+  aFavorDeLaCasa?: readonly { currency: string; importe: number; motivo: "redondeo"; de?: "vuelto" }[];
 }
 
 export interface OperationRecord {

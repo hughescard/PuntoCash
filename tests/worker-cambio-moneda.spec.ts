@@ -307,6 +307,24 @@ test.describe("step 2 · cliente", () => {
     await expect(page.getByText("Ana Torres Lima").first()).toBeVisible();
   });
 
+  test("registra un cliente sin fecha de nacimiento ni nacionalidad (09/12/2026)", async ({ page }) => {
+    await page.getByLabel("Número de documento").fill("99887766555");
+    await page.getByRole("button", { name: "Buscar cliente" }).click();
+    await page.getByRole("button", { name: "Registrar nuevo cliente" }).click();
+
+    await page.getByLabel("Nombre").fill("Ana");
+    await page.getByLabel("Primer apellido").fill("Torres");
+    await page.getByLabel("Segundo apellido").fill("Lima");
+    await page.getByLabel("Fecha de nacimiento").fill("");
+    await page.getByLabel("Teléfono").fill("+53 5 999 0001");
+    await page.getByLabel("Nacionalidad").fill("");
+    await page.getByRole("button", { name: "Registrar y continuar" }).click();
+
+    await expect(page.getByText("Este dato es obligatorio.")).toBeHidden();
+    await pasarPorBilletes(page);
+    await expect(page.getByText("Ana Torres Lima").first()).toBeVisible();
+  });
+
   test("the simulated scan locates a registered document", async ({ page }) => {
     await page.getByRole("button", { name: /Escanear QR/ }).click();
     // The UI must not pretend a real scan happened (§11).

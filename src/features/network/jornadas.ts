@@ -355,7 +355,7 @@ function sembrar(now: Date, o: OpcionesDeSiembra = {}): Jornada[] {
             concepto: "Fondeo inicial",
             currency: f.currency,
             amount: f.amount,
-            billetes: billetesDeApertura(f.currency, f.amount, heredado?.get(f.currency)),
+            billetes: billetesDeApertura(f.currency, f.amount, heredado?.get(f.currency), soloBilletesEn(caja.id, f.currency)),
           });
         }
 
@@ -648,13 +648,26 @@ function sembrar(now: Date, o: OpcionesDeSiembra = {}): Jornada[] {
  * —ajustados si alguien repuso o retiró entre medias— o, en la primera, un
  * fondo repartido entre todas las denominaciones.
  */
-function billetesDeApertura(currency: string, contado: number, dejados: Billetes | undefined): Billetes | undefined {
-  const denominaciones = denominacionesDe(currency);
+function billetesDeApertura(currency: string, contado: number, dejados: Billetes | undefined, soloBilletes = false): Billetes | undefined {
+  const todas = denominacionesDe(currency);
+  const denominaciones = soloBilletes ? todas.filter((d) => d.tipo === "billete") : todas;
   if (!dejados) return desglosarFondo(contado, denominaciones).billetes;
   const delta = Math.round((contado - totalDe(dejados)) * 100) / 100;
   if (delta === 0) return dejados;
   if (delta > 0) return sumar(dejados, desglosarDeMayorAMenor(delta, denominaciones).billetes);
   return restar(dejados, proponerEntrega(-delta, dejados) ?? entregarHasta(-delta, dejados));
+}
+
+/**
+ * La Caja 01 de PuntoCash Vedado tiene libras solo en billetes, sin monedas:
+ * es el caso de la demostración del vuelto en CUP (decisión del 8/12/2026).
+ * Cambiar 12,99 GBP pagando con un billete de 20 deja un vuelto de 7,01 GBP
+ * que la caja no puede dar entero en libras: 5 GBP en billete y el resto en
+ * CUP. Las operaciones sembradas en libras son de múltiplos de 10, así que la
+ * caja no llega a tener monedas en toda la semana.
+ */
+function soloBilletesEn(registerId: string, currency: string): boolean {
+  return registerId === "sede-vedado:caja-01" && currency === "GBP";
 }
 
 function sembrarApertura(

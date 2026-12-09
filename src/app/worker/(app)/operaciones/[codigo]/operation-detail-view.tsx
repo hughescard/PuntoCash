@@ -20,6 +20,7 @@ import { OperationCashCard, ServiceDetail } from "./service-detail";
 import { RemittanceDetail } from "./remittance-detail";
 import { GiroDetail } from "./giro-detail";
 import { LiquidacionCard } from "./liquidacion-card";
+import { nationalityText } from "@/features/customers/customers";
 
 /**
  * Operation detail.
@@ -183,7 +184,7 @@ function ClientSnapshotCard({ operation }: { operation: OperationRecord }) {
         <DetailRow label="Nombre" value={cliente.nombre} />
         <DetailRow label="Documento" value={operationDocumentLabel(operation)} numeric />
         <DetailRow label="Teléfono" value={cliente.telefono} numeric />
-        <DetailRow label="Nacionalidad" value={cliente.nacionalidad} />
+        <DetailRow label="Nacionalidad" value={nationalityText(cliente.nacionalidad)} />
       </DetailList>
     </DetailCard>
   );

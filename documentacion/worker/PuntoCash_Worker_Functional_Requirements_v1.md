@@ -1,5 +1,5 @@
 # PuntoCash — Aplicación Worker
-## Documento de Requisitos Funcionales (FRD) · v2.7
+## Documento de Requisitos Funcionales (FRD) · v2.9
 
 **Alcance:** la aplicación del trabajador de caja, `/worker`. No cubre el kiosco de autoservicio ni las consolas de administración.
 
@@ -29,6 +29,8 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.9 | 09/12/2026 | **Fecha de nacimiento y nacionalidad del cliente, no obligatorias.** Se piden al registrar un cliente, pero se puede registrar sin ellas; donde no constan se muestra «—». Así el beneficiario de una remesa o de un giro queda como cliente con lo que trae la remesa o el giro, que no las incluye (**FR-CM-9**, **FR-GE-2**, **FR-GE-3**, **FR-RM-12**, **FR-GC-14**). Decidido con backend y Remmitte |
+| 2.8 | 08/12/2026 | **Vuelto en CUP cuando faltan billetes.** Si la caja no puede dar el vuelto entero en la moneda con la que pagó el cliente, da lo máximo en esa moneda y el resto en CUP, a la tasa de compra de la sede, como ya se hacía con lo que se entrega en remesas y giros. Los CUP se dan exactos y su redondeo consta a favor de la casa. `sin-vuelto` queda solo para cuando no se puede ni así (**FR-EF-5**, **FR-EF-7**, **FR-EF-19**, **FR-EF-21**, **FR-OPD-12**, **FR-CM-13**; Apéndice C) |
 | 2.7 | 01/12/2026 | **Cambio de moneda, «Recibir un importe» que no se cobra exacto.** Si lo que tendría que entregar el cliente no es múltiplo de la moneda más pequeña de la moneda de origen, la pantalla da la cifra exacta, dice por qué no se cobra y ofrece las cifras cobrables más cercanas por arriba y por abajo **que la caja puede servir**, calculadas por el servidor con el efectivo de la caja; el cajero elige una con el cliente antes de continuar. Si la caja no puede servir ninguna, se dice desde el principio y no se continúa (**FR-CM-1**; **FR-CM-22**, nuevo). Antes se subía sola a la cifra de arriba sin avisar |
 | 2.6 | 26/11/2026 | **Vinculación del equipo de caja.** El código de la pantalla de vinculación lo genera el propio equipo: **seis caracteres hexadecimales** («492 14C»), sin cuenta atrás y sin renovarse, porque es el de ese equipo. Al vincularlo, el servidor le da su identificador, `CA-` y ocho caracteres hexadecimales (**FR-DEV-2**, **FR-DEV-7**; FRD de Admin de sede **FR-AD-FMT-2**) |
 | 2.5 | 25/11/2026 | **Firma de quien cobra.** Además de las dos fotos del carné, el beneficiario firma con el dedo en el móvil del trabajador, debajo de una frase con lo que recibe; sin firma no se confirma la entrega (§6.8, **FR-CARNE-11 a 13**, nuevos; **FR-CARNE-1, 2, 3, 5, 7, 8, 9**; **FR-RM-12**, **FR-GC-12**). Código `falta-firma` y mensajes de la firma en el móvil (Apéndice C) |
@@ -577,9 +579,18 @@ Común a Cambio de moneda, Cobrar remesa, Enviar giro y Cobrar giro: **una opera
 
 **FR-EF-5** Si el cliente da más de lo que se cobra, la caja propone el **vuelto**, en la **misma moneda** que dio el cliente. Para formarlo cuentan también los billetes que el cliente acaba de dar.
 
+**FR-EF-5a · Vuelto en CUP.** Si la caja no tiene billetes para dar el vuelto entero en esa moneda, da **lo máximo en la moneda** y **el resto en CUP**, con la tasa de **compra** de la sede (la casa se queda la divisa y la paga en pesos). Los CUP también tienen que poder darse exactos: se bajan a la denominación más pequeña del CUP, y lo que se baja consta como «A favor de la casa (redondeo del vuelto en CUP)». No hay nada que completar si el cliente pagó en CUP.
+
+| Dónde | Qué se ve |
+| --- | --- |
+| Efectivo | Aviso «Parte del vuelto va en CUP», «Dale {moneda} y {CUP} de vuelto», los billetes del vuelto en la moneda (si queda algo en ella) y los del vuelto en CUP, que se pueden cambiar mientras sumen lo mismo (**FR-EF-6**), y el redondeo en CUP si lo hay |
+| Revisión y confirmación | Los CUP que salen como vuelto |
+| Resultado y comprobante | La liquidación (**FR-EF-19**) |
+| Detalle de la operación | Las filas de la cuenta del efectivo (**FR-OPD-12**) |
+
 **FR-EF-6** El vuelto propuesto se puede **cambiar** por otros billetes mientras sume lo mismo; si no suma, no se puede continuar.
 
-**FR-EF-7** Si la caja no tiene billetes para el vuelto, se dice que pida otros billetes o el importe justo, y no se puede continuar (`sin-vuelto`). No se registra nada.
+**FR-EF-7** Si la caja no puede dar el vuelto **ni completándolo en CUP**, se dice que pida otros billetes o el importe justo, y no se puede continuar (`sin-vuelto`). No se registra nada.
 
 ### 6.3 Lo que se entrega
 
@@ -634,12 +645,13 @@ Si el cliente no acepta, no se registra nada.
 | Línea | Cuándo |
 | --- | --- |
 | Vuelto al cliente | Dio más de lo que se cobraba |
+| Vuelto en CUP por falta de billetes | Parte del vuelto se dio en CUP (**FR-EF-5a**): los CUP y lo que equivalen en la moneda del cliente («920,00 CUP por 2,70 EUR») |
 | Pagado en CUP | Parte del pago se completó en CUP (§6.4, paso 2), con su equivalencia |
-| A favor de la casa (redondeo) | Hubo redondeo a la denominación más pequeña, en la moneda o en el CUP del resto |
+| A favor de la casa (redondeo) | Hubo redondeo a la denominación más pequeña, en la moneda, en el CUP del resto o en el CUP del vuelto («redondeo del vuelto en CUP») |
 
 **FR-EF-20 · Dónde se ve.** En el resultado, en el comprobante (**FR-PRINT-1**) y en el detalle de la operación, como filas de su cuenta del efectivo (**FR-OPD-12**). La administración la ve en el detalle de la operación (**FR-AD-OPS-***).
 
-**FR-EF-21 · Lo entregado.** «Cliente recibe», «Importe entregado» y «Salió de caja» dicen **lo que el cliente se llevó**: lo debido menos el redondeo, con la parte en CUP aparte. Si no coincide con lo que daba la tasa o con el importe de la remesa o el giro, se dice también ese importe.
+**FR-EF-21 · Lo entregado.** «Cliente recibe», «Importe entregado» y «Salió de caja» dicen **lo que el cliente se llevó**: lo debido menos el redondeo, con la parte en CUP aparte. El redondeo del vuelto en CUP no toca lo entregado: sale de lo que se le devolvía. Si no coincide con lo que daba la tasa o con el importe de la remesa o el giro, se dice también ese importe.
 
 ---
 
@@ -731,7 +743,17 @@ Pasos: **Cambio → Cliente → Efectivo → Revisión**, y el resultado. Exige 
 
 **FR-CM-8** Un cliente encontrado se muestra para confirmarlo, con vía para rechazar la coincidencia.
 
-**FR-CM-9** Sin resultado, se ofrece registrar un cliente nuevo con los datos que exige la operación.
+**FR-CM-9** Sin resultado, se ofrece registrar un cliente nuevo.
+
+| Dato | ¿Obligatorio? |
+| --- | --- |
+| Tipo y número de documento | Sí |
+| Nombre, primer apellido y segundo apellido | Sí |
+| Teléfono | Sí |
+| Fecha de nacimiento | No. Con carné de identidad se propone la que sale del número |
+| Nacionalidad | No. Se propone «Cubana» |
+
+**FR-CM-9a · Datos que no constan.** Donde se muestra un cliente sin fecha de nacimiento o sin nacionalidad, ese dato dice «—». Ninguna operación se bloquea porque falten.
 
 **FR-CM-10** No se avanza sin cliente.
 
@@ -759,7 +781,7 @@ Pasos: **Cambio → Cliente → Efectivo → Revisión**, y el resultado. Exige 
 | Los billetes que salen están en los libros | `recuento-necesario` (§10.7) |
 | La caja puede pagar | `sin-salida` |
 
-**FR-CM-13 · Al registrar.** Una operación `Completada` de servicio `Cambio de moneda`, con el cliente, los importes, la tasa aplicada y la liquidación; y sus movimientos de caja con los billetes de cada uno: entrada de lo que dio el cliente (menos el vuelto), salida de lo entregado, y salida en CUP si se completó en CUP. Todo o nada (**FR-EF-16**).
+**FR-CM-13 · Al registrar.** Una operación `Completada` de servicio `Cambio de moneda`, con el cliente, los importes, la tasa aplicada y la liquidación; y sus movimientos de caja con los billetes de cada uno: entrada de lo que dio el cliente (menos el vuelto), salida de lo entregado, y salida en CUP si se completó en CUP o si parte del vuelto fue en CUP. Todo o nada (**FR-EF-16**).
 
 **FR-CM-14 · Resultado.** Código de operación, importes, liquidación (**FR-EF-19**), comprobante y vía a Operaciones.
 
@@ -773,6 +795,7 @@ Pasos: **Cambio → Cliente → Efectivo → Revisión**, y el resultado. Exige 
 - Recibir un importe que no se cobra exacto: «Recibir un importe», CUP → USD, pedir 2,14 USD (son 697,64 CUP): se ofrecen 698 CUP → 2,14 USD y 697 CUP → 2,13 USD.
 - Entre divisas: EUR → USD.
 - Redondeo: entregar 100,01 USD → CUP.
+- Vuelto en CUP (**FR-EF-5a**), en Caja 01 de PuntoCash Vedado con `lgomez`, que tiene libras solo en billetes: cambiar 12,99 GBP → CUP y marcar un billete de 20 GBP. El vuelto es 7,01 GBP: 5 GBP en billete y 2,01 GBP en CUP, que a 398 son 799,98; se dan 799 CUP y 0,98 CUP quedan a favor de la casa. Verlo después en el resultado, en el detalle de la operación y en Admin → Operaciones.
 
 ---
 
@@ -810,7 +833,7 @@ Métodos: `delivery` → Entrega, `transfer` → Transferencia, `pickup` → Rec
 | --- | --- | --- |
 | Conflicto | La remesa ya no está disponible | Nada **[R2]** |
 | Fallo | No se pudo completar | Nada **[R2]** |
-| Éxito | Resultado | Salida de caja con sus billetes y operación `Completada` de servicio `Remesa`, con el beneficiario como cliente y la instantánea de la remesa **[R7] [R9]** |
+| Éxito | Resultado | Salida de caja con sus billetes y operación `Completada` de servicio `Remesa`, con el beneficiario como cliente y la instantánea de la remesa **[R7] [R9]**. Si el beneficiario no era cliente, queda registrado con lo que trae la remesa (nombre, documento, teléfono), sin fecha de nacimiento ni nacionalidad, y eso no impide confirmar (**FR-CM-9**) |
 
 **FR-RM-10** El resultado confirma el pago, con la liquidación si la hay, comprobante y vía a Operaciones.
 
@@ -830,13 +853,13 @@ Pasos: **Remitente → Registrar giro → Revisar giro → Efectivo → Confirma
 
 **FR-GE-1** Sin jornada propia abierta, estado bloqueado **[R1]**.
 
-**FR-GE-2 · Remitente.** Se identifica como el cliente de un cambio de moneda (**FR-CM-7 a CM-10**): por documento o con el escaneo; registrado, se carga; sin registrar, se registra aquí con todos sus datos. No se avanza sin remitente. Sus datos se copian al giro tal como están en el cliente: en el formulario se muestran sin editar, con «Cambiar remitente», que vuelve a este paso.
+**FR-GE-2 · Remitente.** Se identifica como el cliente de un cambio de moneda (**FR-CM-7 a CM-10**): por documento o con el escaneo; registrado, se carga; sin registrar, se registra aquí como en **FR-CM-9**. No se avanza sin remitente. Sus datos se copian al giro tal como están en el cliente: en el formulario se muestran sin editar, con «Cambiar remitente», que vuelve a este paso.
 
 **FR-GE-3 · Formulario.**
 
 | Sección | Campos |
 | --- | --- |
-| Remitente | El elegido en **FR-GE-2**, solo lectura: nombre completo, documento, fecha de nacimiento, teléfono, nacionalidad |
+| Remitente | El elegido en **FR-GE-2**, solo lectura: nombre completo, documento, fecha de nacimiento, teléfono, nacionalidad (las que no constan, «—») |
 | Beneficiario | Nombre completo, correo (opcional), teléfono, dirección, documento, provincia, municipio |
 | Datos del giro | **Qué dice el cliente** (**FR-GE-16**), moneda e importe. Método: Recogida, solo lectura |
 
@@ -899,7 +922,7 @@ Pasos: **Código → Revisar giro → Efectivo → Confirmar entrega**, y el res
 
 **FR-GC-13** Conflicto o fallo del proveedor: no se registra nada, sin reintento automático **[R2]**.
 
-**FR-GC-14** Con éxito, una salida de caja con sus billetes y una operación `Completada` de servicio `Giros`, con el beneficiario como cliente **[R7] [R9]**. Es independiente de la operación de envío que lo originó.
+**FR-GC-14** Con éxito, una salida de caja con sus billetes y una operación `Completada` de servicio `Giros`, con el beneficiario como cliente **[R7] [R9]**. Es independiente de la operación de envío que lo originó. Si el beneficiario no era cliente, queda registrado con lo que trae el giro (nombre, documento, teléfono), sin fecha de nacimiento ni nacionalidad, y eso no impide confirmar (**FR-CM-9**). Si ya era cliente, se usa ese cliente.
 
 **FR-GC-16** El resultado confirma la entrega, con la liquidación si la hay, comprobante y vía a Operaciones.
 
@@ -1249,9 +1272,9 @@ Los ve PuntoCash en su auditoría (**FR-SA-AUD-***).
 
 | Servicio | Filas |
 | --- | --- |
-| Enviar giro | Recibe el beneficiario · Tarifa (con su desglose si lleva porcentaje) · Entregó el cliente y Vuelto, si lo hubo · **Total cobrado** |
+| Enviar giro | Recibe el beneficiario · Tarifa (con su desglose si lleva porcentaje) · Entregó el cliente y Vuelto, si lo hubo; si parte del vuelto fue en CUP, «Vuelto en CUP por falta de billetes» (con los CUP que se dieron) y su redondeo · **Total cobrado** |
 | Cobrar giro, Remesa | Importe del giro (de la remesa) · si no se pagó justo: redondeo a favor de la casa, pagado en CUP por falta de billetes (con lo que se dio en CUP) · **Entregado al beneficiario**, por moneda |
-| Cambio de moneda («Movimientos de caja») | Entregó el cliente y Vuelto, si lo hubo · Cambia · **Recibe el cliente**; si no se le pagó justo, antes «Le corresponde» y las filas del pago |
+| Cambio de moneda («Movimientos de caja») | Entregó el cliente y Vuelto, si lo hubo, con el vuelto en CUP y su redondeo como en Enviar giro · Cambia · **Recibe el cliente**; si no se le pagó justo, antes «Le corresponde» y las filas del pago |
 
 Lo entregado según **FR-EF-21**.
 
@@ -1364,7 +1387,7 @@ Cada flujo dice el mensaje con las palabras de su pantalla («el cliente», «el
 | `cambio-descuadrado` | Lo que entra y lo que sale tienen que sumar lo mismo. |
 | `cambio-sin-efecto` | Entran y salen los mismos billetes: no hay nada que cambiar. |
 | `cobro-insuficiente` | El cliente da menos de lo que se le cobra. Revisa los billetes. |
-| `sin-vuelto` | La caja no tiene billetes para darle el vuelto. No se registró nada: pídele al cliente que pague con otros billetes o con el importe justo. |
+| `sin-vuelto` | La caja no tiene billetes para darle el vuelto, ni completándolo en CUP. No se registró nada: pídele al cliente que pague con otros billetes o con el importe justo. |
 | `importe-no-pagable` | Ese importe tiene fracciones menores que el billete más pequeño: no se puede cobrar en billetes. Cámbialo. |
 | `sin-salida` | La caja no puede pagar eso entero. No se registró nada: ofrécele al cliente otra salida o que vuelva más tarde. (Con la opción de otro importe en un cambio, **FR-EF-12**.) |
 | `propuesta-vencida` | Los billetes ya no cuadran con lo que toca, quizá porque cambió la caja. Revísalos. |

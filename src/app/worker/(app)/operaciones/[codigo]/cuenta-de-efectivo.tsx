@@ -125,7 +125,7 @@ export function filasDeUnPago(
   if (igual) return filas;
 
   for (const f of l?.aFavorDeLaCasa ?? []) {
-    if (f.currency !== debido.currency) continue;
+    if (f.currency !== debido.currency || f.de === "vuelto") continue;
     filas.push({ etiqueta: "Redondeo a favor de la casa", valor: `−${m({ amount: f.importe, currency: f.currency })}`, resta: true });
   }
   if (l?.enCup && l.enCup.equivale.currency === debido.currency) {
@@ -137,7 +137,7 @@ export function filasDeUnPago(
     });
   }
   for (const f of l?.aFavorDeLaCasa ?? []) {
-    if (f.currency === debido.currency || f.currency !== "CUP" || !l?.enCup) continue;
+    if (f.currency === debido.currency || f.currency !== "CUP" || !l?.enCup || f.de === "vuelto") continue;
     filas.push({ etiqueta: "Redondeo a favor de la casa en CUP", valor: m({ amount: f.importe, currency: f.currency }), detalle: "De lo que había que pagar en CUP" });
   }
   entregado.forEach((e, i) =>
@@ -155,4 +155,58 @@ export function salidasDeUnPago(debido: Money, l: OperationLiquidation | undefin
   return entregadoAlCliente(debido, l)
     .filter((e) => e.amount > 0)
     .map((money) => ({ sentido: "salida" as const, money }));
+}
+
+/**
+ * Las filas de lo que pagó el cliente (enviar un giro, lo que da el cliente en
+ * un cambio): lo que entregó y su vuelto —en su moneda y, si la caja no tenía
+ * billetes para darlo entero, la parte en CUP con su redondeo (decisión del
+ * 8/12/2026)—. Sin vuelto no hay filas. También devuelve lo que eso dejó en
+ * el libro: la entrada neta en la moneda del cliente y la salida de CUP.
+ */
+export function filasDeUnCobro(
+  cobrado: Money,
+  l: OperationLiquidation | undefined,
+): { filas: FilaDeCuenta[]; movimientos: MovimientoDelLibro[] } {
+  const m = formatMoney;
+  const vuelto = l?.vuelto?.currency === cobrado.currency ? l.vuelto.importe : 0;
+  const enCup = l?.vueltoEnCup?.equivale.currency === cobrado.currency ? l.vueltoEnCup : undefined;
+  const devuelto = vuelto + (enCup?.equivale.importe ?? 0);
+  const entra: Money = { amount: Math.round((cobrado.amount + (enCup?.equivale.importe ?? 0)) * 100) / 100, currency: cobrado.currency };
+  const movimientos: MovimientoDelLibro[] = [{ sentido: "entrada", money: entra }];
+  if (devuelto <= 0) return { filas: [], movimientos };
+
+  const filas: FilaDeCuenta[] = [
+    { etiqueta: "Entregó el cliente", valor: m({ amount: Math.round((cobrado.amount + devuelto) * 100) / 100, currency: cobrado.currency }) },
+  ];
+  if (vuelto > 0) filas.push({ etiqueta: "Vuelto", valor: `−${m({ amount: vuelto, currency: cobrado.currency })}`, resta: true });
+  if (enCup) {
+    filas.push({
+      etiqueta: "Vuelto en CUP por falta de billetes",
+      valor: `−${m({ amount: enCup.equivale.importe, currency: enCup.equivale.currency })}`,
+      detalle: `En su lugar, ${m({ amount: enCup.importe, currency: "CUP" })}`,
+      resta: true,
+    });
+    for (const f of l?.aFavorDeLaCasa ?? []) {
+      if (f.de !== "vuelto") continue;
+      filas.push({
+        etiqueta: "Redondeo a favor de la casa en CUP",
+        valor: m({ amount: f.importe, currency: f.currency }),
+        detalle: "De lo que había que dar en CUP",
+      });
+    }
+    movimientos.push({ sentido: "salida", money: { amount: enCup.importe, currency: "CUP" } });
+  }
+  return { filas, movimientos };
+}
+
+/** Junta los movimientos del libro de la misma moneda y sentido: en el libro, cada moneda va neta. */
+export function juntarMovimientos(lista: readonly MovimientoDelLibro[]): MovimientoDelLibro[] {
+  const out: MovimientoDelLibro[] = [];
+  for (const mv of lista) {
+    const igual = out.find((x) => x.sentido === mv.sentido && x.money.currency === mv.money.currency);
+    if (igual) igual.money = { ...igual.money, amount: Math.round((igual.money.amount + mv.money.amount) * 100) / 100 };
+    else out.push({ sentido: mv.sentido, money: { ...mv.money } });
+  }
+  return out;
 }

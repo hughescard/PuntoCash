@@ -23,6 +23,7 @@ import { BilletesDeLaOperacion } from "./billetes-de-la-operacion";
 import { FotosDelCarne } from "./fotos-del-carne";
 import { OperationCashCard, ServiceDetail } from "@/app/worker/(app)/operaciones/[codigo]/service-detail";
 import { EstadoBadge, fechaYHora, nombreDeJornada } from "../../jornadas/formato";
+import { nationalityText } from "@/features/customers/customers";
 
 export const metadata: Metadata = {
   title: "Administración de sede · Operación",
@@ -157,7 +158,7 @@ function DetalleDeWorker({ operacion: o }: { operacion: OperacionDeRed }): React
           <DetailRow label="Nombre" value={o.cliente.nombre} />
           <DetailRow label="Documento" value={operationDocumentLabel(o)} numeric />
           <DetailRow label="Teléfono" value={o.cliente.telefono} numeric />
-          <DetailRow label="Nacionalidad" value={o.cliente.nacionalidad} />
+          <DetailRow label="Nacionalidad" value={nationalityText(o.cliente.nacionalidad)} />
         </DetailList>
       </DetailCard>
       <ServiceDetail operation={o} />

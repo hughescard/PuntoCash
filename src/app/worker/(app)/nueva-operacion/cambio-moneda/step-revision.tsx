@@ -19,6 +19,8 @@ import {
   customerFullName,
   customerInitials,
   documentTypeShortLabel,
+  nationalityText,
+  SIN_DATO,
   type Customer,
 } from "@/features/customers/customers";
 import { formatAppliedRate } from "./exchange-summary";
@@ -86,7 +88,7 @@ export function StepRevision({
                   {customer.documentNumber}
                 </p>
                 <p className="text-body-sm text-text-secondary">
-                  Nacionalidad: {customer.nationality}
+                  Nacionalidad: {nationalityText(customer.nationality)}
                 </p>
               </div>
             </div>
@@ -101,7 +103,7 @@ export function StepRevision({
               <MetaRow
                 icon={Calendar}
                 label="Fecha de nacimiento"
-                value={formatIsoDate(customer.birthDate)}
+                value={customer.birthDate ? formatIsoDate(customer.birthDate) : SIN_DATO}
               />
             </dl>
           </CardContent>
@@ -170,18 +172,7 @@ export function StepRevision({
           <CardContent className="flex flex-col gap-3">
             <LabelledValue label="Caja" value={register} />
             <hr className="border-t border-dashed border-border" />
-            <CashLine
-              label="Entra en caja"
-              amount={quote.sourceAmount}
-              currency={quote.sourceCurrency}
-            />
-            <hr className="border-t border-dashed border-border" />
-            <CashLine
-              label="Sale de caja (entrega al cliente)"
-              amount={quote.destinationAmount}
-              currency={quote.destinationCurrency}
-              direction="out"
-            />
+            <MovimientosDeCaja quote={quote} efectivo={efectivo} />
             <p className="text-caption text-text-secondary">
               Si al confirmar la caja ya no tuviera estos billetes, se dirá y la
               operación no se registrará.
@@ -210,6 +201,17 @@ export function StepRevision({
               nombre={`${quote.sourceCurrency} que entran`}
               leyenda="En positivo lo que da el cliente; en negativo el vuelto."
             />
+            {efectivo.vueltoCup ? (
+              <>
+                <h4 className="text-body font-semibold text-text-primary">CUP que salen como vuelto</h4>
+                <BilletesDelMovimiento
+                  billetes={restar({}, efectivo.vueltoCup)}
+                  currency="CUP"
+                  tipos={denominaciones["CUP"] ?? []}
+                  nombre="CUP que salen como vuelto"
+                />
+              </>
+            ) : null}
             <h4 className="text-body font-semibold text-text-primary">
               {quote.destinationCurrency} que salen
             </h4>
@@ -290,6 +292,34 @@ function ReviewAmount({
         </span>
       </span>
     </div>
+  );
+}
+
+/**
+ * Lo que entra y sale de la caja. Con los billetes marcados, sale de ellos:
+ * lo que entra es lo que dio el cliente menos el vuelto en su moneda, y la
+ * entrega es la que se da de verdad, sin el redondeo. El vuelto en CUP y el
+ * pago en CUP salen aparte (8/12/2026).
+ */
+function MovimientosDeCaja({ quote, efectivo }: { quote: ExchangeQuote; efectivo: EfectivoRegistrado | null }) {
+  const entra = efectivo?.paga ? totalDe(restar(efectivo.paga, efectivo.vuelto ?? {})) : quote.sourceAmount;
+  const entrega = efectivo?.entrega ? totalDe(efectivo.entrega) : quote.destinationAmount;
+  const entregaCup = efectivo?.entregaCup ? totalDe(efectivo.entregaCup) : 0;
+  const vueltoCup = efectivo?.vueltoCup ? totalDe(efectivo.vueltoCup) : 0;
+  const lineas: { label: string; amount: number; currency: string }[] = [];
+  if (entrega > 0 || entregaCup === 0) lineas.push({ label: "Sale de caja (entrega al cliente)", amount: entrega, currency: quote.destinationCurrency });
+  if (entregaCup > 0) lineas.push({ label: "Sale de caja (entrega en CUP por falta de billetes)", amount: entregaCup, currency: "CUP" });
+  if (vueltoCup > 0) lineas.push({ label: "Sale de caja (vuelto en CUP)", amount: vueltoCup, currency: "CUP" });
+  return (
+    <>
+      <CashLine label="Entra en caja" amount={entra} currency={quote.sourceCurrency} />
+      {lineas.map((l) => (
+        <React.Fragment key={l.label}>
+          <hr className="border-t border-dashed border-border" />
+          <CashLine label={l.label} amount={l.amount} currency={l.currency} direction="out" />
+        </React.Fragment>
+      ))}
+    </>
   );
 }
 

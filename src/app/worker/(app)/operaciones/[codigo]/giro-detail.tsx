@@ -19,7 +19,8 @@ import {
 import { CardGlyph, DetailCard, DetailList, DetailRow } from "./detail-parts";
 import { entregadoAlCliente, difiereDeLoDebido } from "@/features/operations/entregado";
 import { desgloseDeTarifa } from "@/app/worker/(app)/nueva-operacion/giros/enviar/cotizacion-de-giro";
-import { CuentaDeEfectivo, filasDeUnPago, salidasDeUnPago, type FilaDeCuenta } from "./cuenta-de-efectivo";
+import { CuentaDeEfectivo, filasDeUnCobro, filasDeUnPago, salidasDeUnPago, type FilaDeCuenta } from "./cuenta-de-efectivo";
+import { nationalityText } from "@/features/customers/customers";
 
 /**
  * Specialized historical detail for "Giros".
@@ -99,7 +100,7 @@ function SenderCard({ operation }: { operation: OperationRecord }) {
           <DetailRow label="Fecha de nacimiento" value={birthDateLabel(sender.birthDate)} numeric />
         ) : null}
         <DetailRow label="Teléfono" value={operation.cliente.telefono} numeric />
-        <DetailRow label="Nacionalidad" value={operation.cliente.nacionalidad} />
+        <DetailRow label="Nacionalidad" value={nationalityText(operation.cliente.nacionalidad)} />
       </DetailList>
     </DetailCard>
   );
@@ -268,8 +269,9 @@ function CuentaDelEnvio({ operation }: { operation: OperationRecord }) {
   const currency = money.currency;
   const m = (amount: number) => formatMoney({ amount, currency });
   const tarifa = snapshot.tarifa;
-  const vuelto = operation.liquidacion?.vuelto?.currency === currency ? operation.liquidacion.vuelto.importe : 0;
   const total = tarifa?.total ?? money.amount;
+  /* Lo que entregó el cliente y su vuelto, con la parte en CUP si la caja no tenía billetes (8/12/2026). */
+  const cobro = filasDeUnCobro({ amount: total, currency }, operation.liquidacion);
 
   const filas: FilaDeCuenta[] = [
     ...(tarifa
@@ -282,12 +284,7 @@ function CuentaDelEnvio({ operation }: { operation: OperationRecord }) {
           },
         ]
       : []),
-    ...(vuelto > 0
-      ? [
-          { etiqueta: "Entregó el cliente", valor: m(total + vuelto) },
-          { etiqueta: "Vuelto", valor: `−${m(vuelto)}`, resta: true },
-        ]
-      : []),
+    ...cobro.filas,
     /* Cierra la cuenta: es a lo que llegan las dos sumas, giro + tarifa y entregó − vuelto. */
     { etiqueta: "Total cobrado", valor: m(total), total: true },
   ];
@@ -295,7 +292,7 @@ function CuentaDelEnvio({ operation }: { operation: OperationRecord }) {
   return (
     <CuentaDeEfectivo
       filas={filas}
-      movimientos={[{ sentido: "entrada", money }]}
+      movimientos={cobro.movimientos}
       servicio="Giro"
       pie={<PieDeLaCuenta currency={currency} codigo={operation.codigo} />}
     />
