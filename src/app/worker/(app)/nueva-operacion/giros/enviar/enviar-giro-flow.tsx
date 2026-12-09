@@ -44,7 +44,7 @@ import {
 } from "@/components/ui";
 import { CurrencyFlag } from "@/components/patterns/currency-flag";
 import { cn } from "@/lib/utils";
-import { documentTypeShortLabel, type Customer } from "@/features/customers/customers";
+import { documentTypeShortLabel, nationalityText, SIN_DATO, type Customer } from "@/features/customers/customers";
 import { useVistaDeCaja } from "@/features/worker/caja-context";
 import { PROVINCE_CATALOG, getMunicipalitiesForProvince } from "@/features/geography/cuba-provinces";
 import { findCajaCurrency } from "@/features/caja/caja-data";
@@ -651,11 +651,11 @@ function SenderSection({ sender, onChange }: { sender: GiroFormValues["sender"];
         <ReadOnlyValue label="Documento" numeric>
           {documentTypeShortLabel(sender.documentType)} · {sender.documentNumber}
         </ReadOnlyValue>
-        <ReadOnlyValue label="Fecha de nacimiento">{formatIsoDate(sender.birthDate)}</ReadOnlyValue>
+        <ReadOnlyValue label="Fecha de nacimiento">{sender.birthDate ? formatIsoDate(sender.birthDate) : SIN_DATO}</ReadOnlyValue>
         <ReadOnlyValue label="Teléfono" numeric>
           {sender.phone}
         </ReadOnlyValue>
-        <ReadOnlyValue label="Nacionalidad">{sender.nationality}</ReadOnlyValue>
+        <ReadOnlyValue label="Nacionalidad">{nationalityText(sender.nationality)}</ReadOnlyValue>
       </CardContent>
     </Card>
   );

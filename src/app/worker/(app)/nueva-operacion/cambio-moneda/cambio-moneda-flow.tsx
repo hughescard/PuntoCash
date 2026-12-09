@@ -124,7 +124,7 @@ function cashRejectionMessage(outcome: Extract<AccionDeCaja<unknown>, { ok: fals
     case "sin-esos-billetes":
       return "Contada la caja, esos billetes no están. No se registró nada: vuelve a marcar con qué billetes se entrega.";
     case "sin-vuelto":
-      return "La caja no tiene billetes para darle el vuelto. No se registró nada: pídele al cliente que pague con otros billetes o con el importe justo.";
+      return "La caja no tiene billetes para darle el vuelto, ni completándolo en CUP. No se registró nada: pídele al cliente que pague con otros billetes o con el importe justo.";
     case "sin-salida":
       return "La caja no puede pagar eso entero. No se registró nada: vuelve a los billetes y ofrécele al cliente otra salida.";
     case "propuesta-vencida":

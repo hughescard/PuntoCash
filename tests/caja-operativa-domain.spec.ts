@@ -706,6 +706,34 @@ test.describe("Operaciones con billetes y vuelto", () => {
     expect(saldo(ctx, "CUP")).toBe(6_500);
   });
 
+  test("vuelto en CUP (08/12/2026): sin billetes para el vuelto en la moneda, lo que falta se da en CUP a la tasa de compra y el redondeo queda a favor de la casa", () => {
+    /* La caja tiene un billete de 50 EUR y 2.397 CUP; el cliente paga 12,99 EUR con uno de 20. Vuelto: 7,01 EUR,
+       que a 342 son 2.397,42 CUP: se dan 2.397 y los 0,42 quedan a favor de la casa. */
+    const ctx = puesto({ EUR: 50, CUP: 2_397 });
+    const p = proponerCobro(ctx, { currency: "EUR", importe: 12.99, paga: { "2000": 1 } });
+    expect(p).toMatchObject({ ok: true, value: { vuelto: {}, vueltoCup: { importe: 2_397, equivale: 7.01, redondeo: 0.42 } } });
+    if (!p.ok || !p.value.vueltoCup) return;
+    const r = registrarOperacionSimple(ctx, {
+      servicio: "Giros",
+      cliente: CLIENTE,
+      tramo: { currency: "EUR", delta: 12.99, concepto: "Envío de giro" },
+      efectivo: { paga: { "2000": 1 }, vuelto: {}, vueltoCup: p.value.vueltoCup.billetes },
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.liquidacion).toEqual({
+      vueltoEnCup: { importe: 2_397, equivale: { currency: "EUR", importe: 7.01 } },
+      aFavorDeLaCasa: [{ currency: "CUP", importe: 0.42, motivo: "redondeo", de: "vuelto" }],
+    });
+    expect(saldo(ctx, "EUR")).toBe(70);
+    expect(saldo(ctx, "CUP")).toBe(0);
+  });
+
+  test("vuelto en CUP: si tampoco hay CUP para darlo exacto, no se registra nada", () => {
+    const ctx = puesto({ EUR: 50, CUP: 1_000 });
+    expect(proponerCobro(ctx, { currency: "EUR", importe: 12.99, paga: { "2000": 1 } })).toMatchObject({ ok: false, reason: "sin-vuelto" });
+  });
+
   test("el otro importe (salida a): si el cambio no se paga entero, se propone el más cercano que sí", () => {
     /* La caja tiene 120 USD en un billete de 100 y uno de 20; el cliente cambia 40.000 CUP, que son 122,69 USD. */
     const ctx = puesto({ USD: 120, CUP: 100_980 });

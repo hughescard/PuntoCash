@@ -8,7 +8,7 @@ import { findCurrency } from "@/features/exchange/quote";
 import type { OperationRecord } from "@/features/operations/operations-history";
 import { difiereDeLoDebido, entregadoAlCliente } from "@/features/operations/entregado";
 import { DetailCard } from "./detail-parts";
-import { CuentaDeEfectivo, filasDeUnPago, salidasDeUnPago, type FilaDeCuenta } from "./cuenta-de-efectivo";
+import { CuentaDeEfectivo, filasDeUnCobro, filasDeUnPago, juntarMovimientos, salidasDeUnPago, type FilaDeCuenta } from "./cuenta-de-efectivo";
 
 /**
  * "Detalle del servicio" — the service-specific half of the detail screen.
@@ -46,15 +46,11 @@ export function OperationCashCard({
   const { source, destination } = operation.amount;
   const l = operation.liquidacion;
   /* La cuenta (19/11/2026): lo que dio el cliente y su vuelto, lo que cambia, lo que le correspondía y cómo se le pagó. */
-  const vuelto = l?.vuelto?.currency === source.currency ? l.vuelto.importe : 0;
+  /* Con la parte del vuelto en CUP si la caja no tenía billetes de la moneda del cliente (8/12/2026). */
+  const cobro = filasDeUnCobro(source, l);
   const filasDelPago = filasDeUnPago(destination, "Le corresponde", l, "Recibe el cliente");
   const filas: FilaDeCuenta[] = [
-    ...(vuelto > 0
-      ? [
-          { etiqueta: "Entregó el cliente", valor: formatMoney({ amount: source.amount + vuelto, currency: source.currency }) },
-          { etiqueta: "Vuelto", valor: `−${formatMoney({ amount: vuelto, currency: source.currency })}`, resta: true },
-        ]
-      : []),
+    ...cobro.filas,
     { etiqueta: "Cambia", valor: formatMoney(source) },
     /* Si se le pagó justo lo que le correspondía, «le corresponde» y «recibe» son la misma cifra: basta una. */
     ...(filasDelPago.length === 1 ? [{ etiqueta: "Recibe el cliente", valor: formatMoney(destination), total: true }] : filasDelPago),
@@ -64,7 +60,7 @@ export function OperationCashCard({
     <CuentaDeEfectivo
       titulo="Movimientos de caja"
       filas={filas}
-      movimientos={[{ sentido: "entrada", money: source }, ...salidasDeUnPago(destination, l)]}
+      movimientos={juntarMovimientos([...cobro.movimientos, ...salidasDeUnPago(destination, l)])}
       servicio="Cambio"
     />
   );

@@ -19,7 +19,8 @@ const aCien = (n: number): number => Math.round(n * 100) / 100;
  */
 export function entregadoAlCliente(debido: Importe, l: OperationLiquidation | undefined): Importe[] {
   let enMoneda = debido.amount;
-  for (const f of l?.aFavorDeLaCasa ?? []) if (f.currency === debido.currency) enMoneda -= f.importe;
+  /* El redondeo del vuelto en CUP es de lo que dio el cliente, no de lo que se le entregó. */
+  for (const f of l?.aFavorDeLaCasa ?? []) if (f.currency === debido.currency && f.de !== "vuelto") enMoneda -= f.importe;
   if (l?.enCup && l.enCup.equivale.currency === debido.currency) enMoneda -= l.enCup.equivale.importe;
   enMoneda = aCien(enMoneda);
   const out: Importe[] = [];

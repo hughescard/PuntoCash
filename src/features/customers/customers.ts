@@ -36,13 +36,19 @@ export interface Customer {
   firstName: string;
   firstSurname: string;
   secondSurname: string;
-  /** ISO date (yyyy-mm-dd), formatted for display at the edge. */
+  /** ISO date (yyyy-mm-dd), formatted for display at the edge. Puede estar vacía: no es obligatoria (09/12/2026). */
   birthDate: string;
   phone: string;
+  /** Puede estar vacía: no es obligatoria (09/12/2026). */
   nationality: string;
 }
 
-/** The exact base KYC a new client must provide — no more, no less. */
+/**
+ * Lo que se guarda de un cliente nuevo. La fecha de nacimiento y la
+ * nacionalidad se piden pero no son obligatorias (09/12/2026): el beneficiario
+ * de un giro o de una remesa queda como cliente con lo que trae el giro, que no
+ * las incluye.
+ */
 export type NewCustomerInput = Omit<Customer, "id">;
 
 export function customerFullName(customer: Customer): string {
@@ -111,4 +117,12 @@ export function createCustomer(input: NewCustomerInput): Customer {
   const customer: Customer = { ...input, id: `cus-${(nextId += 1)}` };
   customers.push(customer);
   return customer;
+}
+
+/** Lo que se muestra cuando un dato del cliente no consta. */
+export const SIN_DATO = "—";
+
+/** La nacionalidad para mostrar, o «—» si no consta. */
+export function nationalityText(nationality: string | undefined): string {
+  return nationality?.trim() ? nationality : SIN_DATO;
 }

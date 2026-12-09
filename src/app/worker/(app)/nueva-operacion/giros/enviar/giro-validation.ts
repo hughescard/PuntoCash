@@ -59,9 +59,8 @@ function validateSender(sender: SenderValues): SenderErrors {
     // Second surname is required for every PuntoCash sender — an existing,
     // approved rule (§20), not something this flow invents.
     secondSurname: required(sender.secondSurname),
-    birthDate: required(sender.birthDate),
+    // Fecha de nacimiento y nacionalidad: no obligatorias desde el 09/12/2026.
     phone: required(sender.phone),
-    nationality: required(sender.nationality),
   };
 }
 
