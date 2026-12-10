@@ -8,6 +8,8 @@ import { tarifaDelTramo } from "@/components/patterns/tarifa-de-giro";
 import { WORKER_SERVICES } from "@/features/operations/services";
 import { inicioDeTramo, TARIFA_POR_SERVICIO, type TarifaDeGiro } from "@/features/network/tarifas";
 import { importe, textoDelTramo } from "@/lib/formato-de-tarifa";
+import { formatMoney } from "@/lib/format";
+import { monedaIso } from "@/features/network/iso-monedas";
 import type { VistaDeCaja } from "@/features/worker/vista";
 
 /**
@@ -26,11 +28,9 @@ import type { VistaDeCaja } from "@/features/worker/vista";
 export function TarifasVigentes({
   vista,
   glyph: Glyph,
-  desdeCuando,
 }: {
   vista: Pick<VistaDeCaja, "servicios" | "monedas" | "tarifasDeGiro" | "tarifasDesde">;
   glyph: React.ComponentType<{ icon: LucideIcon }>;
-  desdeCuando: (iso: string) => string;
 }): React.JSX.Element | null {
   const ofrecidos = WORKER_SERVICES.filter((s) => s.status === "available" && vista.servicios.includes(s.id));
   const conTarifa = ofrecidos.filter((s) => TARIFA_POR_SERVICIO[s.id]?.tipo === "por-tramos");
@@ -78,7 +78,7 @@ export function TarifasVigentes({
                       key={code}
                       code={code}
                       tarifa={porMoneda[code]!}
-                      desde={vista.tarifasDesde[code] ? desdeCuando(vista.tarifasDesde[code]!) : null}
+                      desde={vista.tarifasDesde[code] ? enVigorDesde(vista.tarifasDesde[code]!) : null}
                     />
                   ))}
                 </ul>
@@ -94,9 +94,9 @@ export function TarifasVigentes({
         })}
       </CardContent>
 
-      <CardFooter>
+      <CardFooter className="border-t-0 pt-0">
         <span className="text-caption text-text-secondary">
-          {sinTarifa.length > 0 ? `Sin tarifa: ${sinTarifa.join(", ")}. ` : ""}Las fija PuntoCash, igual en todas las sedes.
+          {sinTarifaEnFrase(sinTarifa)}Las fija PuntoCash y son iguales en todas las sedes.
         </span>
       </CardFooter>
     </Card>
@@ -112,29 +112,58 @@ function TarifaDeMoneda({
   tarifa: Pick<TarifaDeGiro, "minimo" | "tramos">;
   desde: string | null;
 }): React.JSX.Element {
+  const nombre = monedaIso(code)?.name;
   return (
-    <li className="rounded-control border border-border" aria-label={`Tarifa en ${code}`}>
-      <div className="flex items-baseline justify-between gap-3 border-b border-border px-4 py-3">
-        <span className="flex items-center gap-2 font-semibold text-text-primary">
-          <CurrencyFlag currency={code} />
-          {code}
+    <li className="flex flex-col rounded-control border border-border px-4 py-3" aria-label={`Tarifa en ${code}`}>
+      <div className="flex items-center gap-3 border-b border-border pb-3">
+        <CurrencyFlag currency={code} className="h-5 w-7" />
+        <span className="flex min-w-0 flex-col">
+          <span className="text-card-title text-text-primary">{code}</span>
+          {nombre ? <span className="text-caption text-text-secondary">{nombre}</span> : null}
         </span>
-        {desde ? <span className="text-caption text-text-secondary">Desde {desde}</span> : null}
       </div>
-      <dl className="flex flex-col gap-1.5 px-4 py-3 text-body-sm">
+
+      {/* Cuándo se puede enviar: el mínimo y desde cuándo rige la tarifa. */}
+      <dl className="flex flex-col gap-1.5 border-b border-border py-3 text-body-sm">
         <div className="flex justify-between gap-3">
           <dt className="text-text-secondary">Giro mínimo</dt>
-          <dd className="pc-numeric font-medium text-text-primary">{importe(tarifa.minimo)}</dd>
+          <dd className="pc-numeric font-semibold text-text-primary">{formatMoney({ amount: tarifa.minimo, currency: code })}</dd>
         </div>
+        {desde ? (
+          <div className="flex justify-between gap-3">
+            <dt className="text-text-secondary">En vigor desde</dt>
+            <dd className="pc-numeric text-text-primary">{desde}</dd>
+          </div>
+        ) : null}
+      </dl>
+
+      {/* Cuánto se cobra: un tramo por fila, separados. */}
+      <dl className="flex flex-col divide-y divide-border text-body-sm">
         {tarifa.tramos.map((t, i) => (
-          <div key={i} className="flex justify-between gap-3">
+          <div key={i} className="flex justify-between gap-3 py-2.5">
             <dt className="pc-numeric text-text-secondary">{tramoCorto(tarifa, i)}</dt>
-            <dd className="pc-numeric shrink-0 font-medium text-text-primary">{tarifaDelTramo(t, code)}</dd>
+            <dd className="pc-numeric shrink-0 font-semibold text-text-primary">{tarifaDelTramo(t, code)}</dd>
           </div>
         ))}
       </dl>
     </li>
   );
+}
+
+/** «4 dic 2026 · 12:00», en hora de Cuba: con el año, para que no haya duda de qué tarifa rige. */
+function enVigorDesde(iso: string): string {
+  const zona = { timeZone: "America/Havana" } as const;
+  const d = new Date(iso);
+  const dia = d.toLocaleDateString("es-ES", { ...zona, day: "numeric", month: "short", year: "numeric" }).replace(".", "");
+  const hora = d.toLocaleTimeString("es-ES", { ...zona, hour: "2-digit", minute: "2-digit" });
+  return `${dia} · ${hora}`;
+}
+
+/** «Cambio de moneda, Remesas y Cobrar giro no tienen tarifa.» */
+function sinTarifaEnFrase(servicios: string[]): string {
+  if (servicios.length === 0) return "";
+  if (servicios.length === 1) return `${servicios[0]} no tiene tarifa. `;
+  return `${servicios.slice(0, -1).join(", ")} y ${servicios[servicios.length - 1]} no tienen tarifa. `;
 }
 
 /**
