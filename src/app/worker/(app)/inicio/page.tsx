@@ -241,7 +241,7 @@ export default async function WorkerHomePage() {
         {/* Junto a las tasas: es la misma pregunta del cliente, «¿cuánto me
             cobran?». Los accesos rápidos repiten «Nueva operación», que ya
             está arriba y en el menú, así que pueden bajar. */}
-        <TarifasVigentes vista={vista} glyph={CardGlyph} desdeCuando={desdeCuando} />
+        <TarifasVigentes vista={vista} glyph={CardGlyph} />
 
         {/* ---- Accesos rápidos -------------------------------------------- */}
         <Card>

@@ -129,8 +129,12 @@ test.describe("worker home", () => {
     await expect(giro.getByText("La paga el remitente, al enviar.", { exact: false })).toBeVisible();
 
     const usd = giro.getByRole("listitem", { name: "Tarifa en USD" });
-    await expect(usd.getByText(/^Desde /)).toBeVisible();
-    /* El mínimo va arriba; cada tramo dice hasta dónde llega, incluido. */
+    await expect(usd.getByText("Dólar estadounidense")).toBeVisible();
+    await expect(usd.getByText("10,00 USD")).toBeVisible();
+    /* Desde cuándo rige, con el año, en su propia fila junto al mínimo. */
+    await expect(usd.getByText("En vigor desde")).toBeVisible();
+    await expect(usd.getByText(/^\d{1,2} [a-z]{3,4} \d{4} · \d{2}:\d{2}$/)).toBeVisible();
+    /* Debajo, cada tramo dice hasta dónde llega, incluido. */
     await expect(usd.getByText("Hasta 100,00")).toBeVisible();
     await expect(usd.getByText("3,00 USD")).toBeVisible();
     await expect(usd.getByText("Hasta 500,00")).toBeVisible();
@@ -140,7 +144,7 @@ test.describe("worker home", () => {
 
     /* La libra está en la caja, pero PuntoCash no le ha puesto tarifa de giros. */
     await expect(giro.getByText("No se envía en GBP: PuntoCash no le ha puesto tarifa.")).toBeVisible();
-    await expect(tarjeta.getByText("Sin tarifa: Cambio de moneda, Remesas, Cobrar giro.", { exact: false })).toBeVisible();
+    await expect(tarjeta.getByText("Cambio de moneda, Remesas y Cobrar giro no tienen tarifa. Las fija PuntoCash y son iguales en todas las sedes.")).toBeVisible();
   });
 
   test("los accesos rápidos son los servicios que la sede presta, más el catálogo", async ({ page }) => {
