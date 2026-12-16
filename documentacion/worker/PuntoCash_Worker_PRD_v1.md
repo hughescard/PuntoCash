@@ -1,9 +1,10 @@
 # PuntoCash — Aplicación Worker
-## Documento de Requisitos de Producto (PRD) · v1.1
+## Documento de Requisitos de Producto (PRD) · v1.2
 
 **Estado:** Línea base de entrega. Describe el producto Worker tal como está diseñado, implementado y aprobado.
 **Destinatarios:** Producto, negocio, liderazgo técnico, jefatura de proyecto y desarrollo.
 **Alcance:** Únicamente la aplicación Worker.
+**Control de cambios — v1.2 (16/12/2026):** Una remesa tiene dos códigos que la identifican igual y no se repiten: el que le da Remmitte y el que le dio la agencia que la captó. El beneficiario puede cobrar con cualquiera de los dos. Sección afectada: R4.
 **Control de cambios — v1.1 (21/09/2026):** Ninguna operación puede realizarse sin una Jornada abierta. Cambio de moneda, que en v1 podía realizarse sin Jornada, pasa a exigirla y a registrar su efecto en efectivo como movimientos de caja asociados a ella. Secciones afectadas: §4 (Jornada, Movimiento de caja), §5.2, R1 y R7.
 **Documento complementario:** `PuntoCash_Worker_Functional_Requirements_v1.md` (FRD), que especifica el comportamiento funcional pantalla por pantalla. Este documento no entra en ese nivel.
 
@@ -120,7 +121,7 @@ Reglas adoptadas por el negocio. Explican casi toda la rigidez del sistema, y el
 | **R1** | Ninguna operación puede realizarse sin una Jornada abierta. | Toda operación mueve efectivo y debe registrarse como movimiento de caja asociado a su Jornada; un cobro o una entrada fuera de una jornada declarada no puede conciliarse en el cierre. |
 | **R2** | La confirmación externa ocurre antes de cualquier registro local: si el proveedor falla o entra en conflicto, no hay operación, ni movimiento, ni cambio de saldo, ni reintento silencioso, ni asiento compensatorio. | La sucursal nunca debe quedar habiendo registrado un efectivo que el proveedor no aceptó. |
 | **R3** | Las condiciones locales —Jornada, moneda habilitada, saldo suficiente— se validan al momento de pagar y se revalidan al confirmar. | Un saldo agotado entre la revisión y la confirmación debe bloquear el pago. |
-| **R4** | La credencial de cobro es el código, y solo el código: una referencia no sirve, y todo rechazo es indistinguible de cualquier otro. | Antifraude: el personal no debe poder descubrir ni explorar transferencias ajenas, ni deducir por qué falló una búsqueda. |
+| **R4** | La credencial de cobro es el código, y solo el código, y todo rechazo es indistinguible de cualquier otro. Una remesa tiene dos, que la identifican igual y no se repiten: el que le da Remmitte y el que le dio la agencia que la captó; sirve cualquiera de los dos. | Antifraude: el personal no debe poder descubrir ni explorar transferencias ajenas, ni deducir por qué falló una búsqueda. |
 | **R5** | La identidad se verifica físicamente, por una persona. | El sistema muestra quién debería ser el beneficiario y obliga a confirmarlo; autenticar a la persona es un acto humano en el mostrador. |
 | **R6** | Solo un estado explícitamente pagable permite entregar efectivo; lo ya completado puede consultarse, nunca pagarse otra vez. | Impide la doble entrega sobre un mismo servicio externo. |
 | **R7** | Una operación, un efecto en caja: exactamente un movimiento comercial por cada tramo de efectivo —uno por operación; dos en Cambio de moneda, entrada y salida—, vinculado(s) a su código y a la Jornada, con el saldo antes y después. | Hace trazable cada cambio de saldo hasta su operación. |

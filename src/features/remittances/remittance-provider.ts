@@ -38,10 +38,12 @@ function normalize(value: string) { return value.trim().toLocaleUpperCase("es-ES
 export const remittanceProvider = {
   async findByCode(code: string): Promise<RemittanceLookup> {
     await new Promise((resolve) => setTimeout(resolve, 250));
-    // Mocking the documented endpoint's possible reference fallback lets the
-    // product boundary prove it rejects that result without revealing it.
-    const record = records.find((item) => normalize(item.code) === normalize(code) || normalize(item.reference ?? "") === normalize(code));
-    if (!record || normalize(record.code) !== normalize(code) || record.type !== "remittance") return { ok: false, reason: "not-found" };
+    // A remittance has two codes, and the beneficiary may bring either: the one Remmitte gives it
+    // and the one the agency that took it gave it (its reference). Neither repeats, so both lead to
+    // the same remittance. Remmitte tries its own code first and then the reference.
+    const wanted = normalize(code);
+    const record = records.find((item) => normalize(item.code) === wanted) ?? records.find((item) => item.reference !== undefined && normalize(item.reference) === wanted);
+    if (!wanted || !record || record.type !== "remittance") return { ok: false, reason: "not-found" };
     return { ok: true, remittance: { ...record } };
   },
   async complete(serviceId: string): Promise<RemittanceComplete> {

@@ -1,5 +1,5 @@
 # PuntoCash — Kiosco de autoservicio
-## Documento de Requisitos Funcionales (FRD) · v2.2
+## Documento de Requisitos Funcionales (FRD) · v2.3
 
 **Alcance:** el kiosco táctil de autoservicio de una sede, `/kiosk/autoservicio`. No cubre la pantalla informativa (`/kiosk/pantalla`), que tiene su propio documento, ni la caja que termina lo que el kiosco prepara, que está en el FRD de Worker.
 
@@ -27,6 +27,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.3 | 16/12/2026 | **Remesa por cualquiera de sus dos códigos**, el de Remmitte o el de la agencia que la captó, como en la caja (**FR-AS-RM-1**; FRD de Worker 2.10) |
 | 2.2 | 26/11/2026 | **Vinculación del kiosco.** El código de la pantalla de vinculación lo genera el propio kiosco: **seis caracteres hexadecimales** («492 14C»), sin cuenta atrás y sin renovarse. Al vincularlo, el servidor le da su identificador, `KI-` y ocho caracteres hexadecimales, único entre cajas y kioscos (**FR-AS-LINK-2**, **FR-AS-LINK-3**, **FR-AS-LINK-7**; FRD de Admin de sede **FR-AD-FMT-2**) |
 | 2.1 | 24/11/2026 | **Consultar tarifas.** Pantalla nueva `/kiosk/autoservicio/tarifas`, pareja de la consulta de tasas, con la tarifa de giros de la sede (**FR-AS-TAR-1** a **TAR-3**, nuevo). El inicio ofrece **dos consultas**, tasas y tarifas, aparte de los servicios (**FR-AS-HOME-1**, **HOME-2**, **HOME-4**, **FR-AS-NAV-1**). Sin cambios en los flujos |
 | 2.0 | 23/11/2026 | **Documento reescrito** en el formato de los FRD de Worker y de administración, describiendo el sistema y no la demostración. Lo que cambia de fondo: (1) **El kiosco opera sobre la red**: su vínculo, su sede, sus servicios, sus tasas y su tarifa los da el servidor en cada petición, y un cambio de la sede llega al kiosco sin tocarlo (§1.3, §2). (2) **La sede decide**: una sede que no atiende deja el kiosco «no disponible», y un servicio que la sede no ofrece no existe en el kiosco (**FR-AS-SEDE-1** a **SEDE-4**, nuevos). (3) **El kiosco no toca billetes**: prepara la operación y la caja la termina. Lo único de los billetes que comprueba es que lo que el cliente entrega se pueda pagar, y avisa de que la cifra final la confirma la caja (**FR-AS-CM-5**, **FR-AS-RM-6**, **FR-AS-GC-2**). (4) **Cambio de moneda con dos modos**, «Sé cuánto voy a entregar» y «Sé cuánto quiero recibir», con las tasas de la sede (**FR-AS-CM-1** a **CM-4**). (5) **Enviar giro con su tarifa**: el cliente ve lo que recibe el beneficiario, la tarifa y el total antes de recibir su código (**FR-AS-GE-4**, **GE-8**, **GE-9**). (6) **El servidor vuelve a cotizar** el cambio y el giro al registrar, y si la cifra ya no es la que vio el cliente no registra nada (**FR-AS-CM-8**, **FR-AS-GE-6**). (7) **Las solicitudes son de la red**: código único, vigencia con el reloj del servidor, canje en el servidor y solo en una caja de la misma sede (§9). (8) **Carné en caja**: los cobros avisan antes del código de que hay que presentar el carné (**FR-AS-RM-6**, **FR-AS-GC-2**). Sale el simulador `/kiosk/simulador-admin`: el kiosco se vincula desde la consola de la sede |
@@ -183,7 +184,7 @@ Es la misma regla que en caja (Worker **FR-CM-1**). Cambiar de modo vacía el mo
 
 Pasos: **Código → Revisar**, y la solicitud.
 
-**FR-AS-RM-1 · Solo el código.** La remesa se alcanza solo por su código exacto, con la misma búsqueda que la caja y el mismo rechazo indistinguible **[R4]**. El panel lateral explica de dónde sale el código, sin otra vía de búsqueda.
+**FR-AS-RM-1 · Solo el código.** La remesa se alcanza solo por uno de sus dos códigos exactos, el de Remmitte o el de la agencia que la captó (FRD de Worker **FR-RM-2**), con la misma búsqueda que la caja y el mismo rechazo indistinguible **[R4]**. El panel lateral explica de dónde sale el código, sin otra vía de búsqueda.
 
 **FR-AS-RM-2** Un rechazo dice «Remesa no encontrada» y conserva el código para otro intento.
 
