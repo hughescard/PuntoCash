@@ -73,6 +73,12 @@ test.describe("Remesas", () => {
     await page.getByRole("button", { name: "Confirmar entrega" }).click();
     await expect(page.getByRole("heading", { name: "Remesa completada" })).toBeVisible();
     await expect(page.getByText("María Pérez García").first()).toBeVisible();
+    // The agency's code shows once, under its own name; the operation code is there to find it later.
+    await expect(page.getByText("Código de la agencia", { exact: true }).locator("visible=true")).toBeVisible();
+    await expect(page.getByText("Referencia", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Código de operación", { exact: true })).toBeVisible();
+    await expect(page.getByText("Método de entrega", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("main").getByText("Trabajador", { exact: true }).locator("visible=true")).toBeVisible();
     await page.getByRole("link", { name: "Ir a Operaciones" }).click();
     await expect(page.getByText("Remesa", { exact: true }).locator("visible=true").first()).toBeVisible();
   });
