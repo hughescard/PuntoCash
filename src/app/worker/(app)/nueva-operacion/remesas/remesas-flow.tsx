@@ -270,6 +270,7 @@ function Review({ remittance, habilitada, onBack, onContinue }: { remittance: Re
 /** Códigos de la demostración: para probar el flujo sin saberlos de memoria. */
 const DEMO_CODES = [
   { code: "RM-7X82-9KLM", detail: "Lista para entregar · 500,00 CUP" },
+  { code: "REF-REM-500", detail: "La misma, por el código de la agencia" },
   { code: "RM-SIN-FONDOS", detail: "Importe que la caja no puede pagar" },
   { code: "RM-TRANSITO-01", detail: "Todavía en tránsito" },
   { code: "RM-COMPLETADA", detail: "Ya entregada" },

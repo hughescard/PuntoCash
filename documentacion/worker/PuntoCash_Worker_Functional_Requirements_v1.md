@@ -1,5 +1,5 @@
 # PuntoCash — Aplicación Worker
-## Documento de Requisitos Funcionales (FRD) · v2.9
+## Documento de Requisitos Funcionales (FRD) · v2.10
 
 **Alcance:** la aplicación del trabajador de caja, `/worker`. No cubre el kiosco de autoservicio ni las consolas de administración.
 
@@ -29,6 +29,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.10 | 16/12/2026 | **Una remesa se cobra con cualquiera de sus dos códigos.** El que le da Remmitte y el que le dio la agencia que la captó (su referencia) identifican la misma remesa y ninguno se repite, así que el beneficiario puede traer uno u otro. El campo acepta el código tal como viene, con cualquier formato, y busca con algo escrito; la revisión muestra los dos. Deja de rechazarse la coincidencia con la referencia (**FR-RM-2**, **FR-RM-3**, **FR-RM-5**; regla **R4** del PRD de Worker; FRD de Autoservicio **FR-AS-RM-1**) |
 | 2.9 | 09/12/2026 | **Fecha de nacimiento y nacionalidad del cliente, no obligatorias.** Se piden al registrar un cliente, pero se puede registrar sin ellas; donde no constan se muestra «—». Así el beneficiario de una remesa o de un giro queda como cliente con lo que trae la remesa o el giro, que no las incluye (**FR-CM-9**, **FR-GE-2**, **FR-GE-3**, **FR-RM-12**, **FR-GC-14**). Decidido con backend y Remmitte |
 | 2.8 | 08/12/2026 | **Vuelto en CUP cuando faltan billetes.** Si la caja no puede dar el vuelto entero en la moneda con la que pagó el cliente, da lo máximo en esa moneda y el resto en CUP, a la tasa de compra de la sede, como ya se hacía con lo que se entrega en remesas y giros. Los CUP se dan exactos y su redondeo consta a favor de la casa. `sin-vuelto` queda solo para cuando no se puede ni así (**FR-EF-5**, **FR-EF-7**, **FR-EF-19**, **FR-EF-21**, **FR-OPD-12**, **FR-CM-13**; Apéndice C) |
 | 2.7 | 01/12/2026 | **Cambio de moneda, «Recibir un importe» que no se cobra exacto.** Si lo que tendría que entregar el cliente no es múltiplo de la moneda más pequeña de la moneda de origen, la pantalla da la cifra exacta, dice por qué no se cobra y ofrece las cifras cobrables más cercanas por arriba y por abajo **que la caja puede servir**, calculadas por el servidor con el efectivo de la caja; el cajero elige una con el cliente antes de continuar. Si la caja no puede servir ninguna, se dice desde el principio y no se continúa (**FR-CM-1**; **FR-CM-22**, nuevo). Antes se subía sola a la cifra de arriba sin avisar |
@@ -805,9 +806,9 @@ Pasos: **Código → Revisar remesa → Efectivo → Confirmar entrega**, y el r
 
 **FR-RM-1** Sin jornada propia abierta, estado bloqueado con vuelta a Caja **[R1]**.
 
-**FR-RM-2** A la remesa solo se llega por su **código exacto** **[R4]**.
+**FR-RM-2** A la remesa se llega por uno de sus **dos códigos, exactos**: el que le da Remmitte o el que le dio la agencia que la captó (su referencia). Los dos identifican la misma remesa y ninguno se repite, así que el beneficiario puede traer cualquiera. El campo acepta el código tal como lo trae, con cualquier formato (sin espacios al principio ni al final), y «Buscar remesa» se activa en cuanto hay algo escrito. No hay listados ni búsqueda por otro dato **[R4]**.
 
-**FR-RM-3** Un código que no resuelve muestra «no encontrada» en la misma pantalla, conserva lo escrito y deja reintentar. Código inexistente, coincidencia solo con la referencia y código de otro servicio son indistinguibles.
+**FR-RM-3** Un código que no resuelve muestra «no encontrada» en la misma pantalla, conserva lo escrito y deja reintentar. Código inexistente y código de otro servicio son indistinguibles.
 
 **FR-RM-4** Los estados del proveedor se guardan tal como llegan y se muestran en español **[R10]**:
 
@@ -823,7 +824,7 @@ Pasos: **Código → Revisar remesa → Efectivo → Confirmar entrega**, y el r
 
 Métodos: `delivery` → Entrega, `transfer` → Transferencia, `pickup` → Recogida.
 
-**FR-RM-5** La revisión muestra la remesa (código, importe, moneda, método, referencia si existe, estado) y el beneficiario, con aviso de verificar la identidad **[R5]**. Solo continúa con estado `READY` **[R6]** y con la moneda de pago habilitada en la caja; cada caso con su mensaje.
+**FR-RM-5** La revisión muestra la remesa (código de Remmitte, importe, moneda, método, la referencia de la agencia si la tiene, estado), haya buscado el trabajador por uno u otro, y el beneficiario, con aviso de verificar la identidad **[R5]**. Solo continúa con estado `READY` **[R6]** y con la moneda de pago habilitada en la caja; cada caso con su mensaje.
 
 **FR-RM-11 · Efectivo.** La caja propone lo que se entrega (**FR-EF-8**); el trabajador lo revisa y continúa cuando cuadra. Sin salida, la remesa **queda pendiente** (**FR-EF-12**).
 

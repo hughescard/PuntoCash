@@ -45,12 +45,25 @@ test.describe("Remesas", () => {
     await expect(page.getByText("Buscar cliente")).toHaveCount(0);
   });
 
-  test("rejects a reference-only match without leaking its data", async ({ page }) => {
+  test("finds the remittance by the code the agency gave it, as well as by Remmitte's", async ({ page }) => {
     await entrarARemesas(page);
     await page.getByLabel("Código de remesa").fill("REF-REM-500");
     await page.getByRole("button", { name: "Buscar remesa" }).click();
+    await expect(page.getByRole("heading", { name: "Revisar remesa" })).toBeVisible();
+    await expect(page.getByText("RM-7X82-9KLM")).toBeVisible();
+    await expect(page.getByText("REF-REM-500")).toBeVisible();
+    await expect(page.getByText("María Pérez García").first()).toBeVisible();
+  });
+
+  test("a code with any format can be looked up: only an empty field stops the search", async ({ page }) => {
+    await entrarARemesas(page);
+    const buscar = page.getByRole("button", { name: "Buscar remesa" });
+    await expect(buscar).toBeDisabled();
+    await page.getByLabel("Código de remesa").fill("QA/REM 2026-12-16.1");
+    await expect(page.getByLabel("Código de remesa")).toHaveValue("QA/REM 2026-12-16.1");
+    await expect(buscar).toBeEnabled();
+    await buscar.click();
     await expect(page.getByText("Remesa no encontrada")).toBeVisible();
-    await expect(page.getByText("María Pérez García")).toHaveCount(0);
   });
 
   test("completes once, creates a Remesa operation and cash-out", async ({ page }) => {
