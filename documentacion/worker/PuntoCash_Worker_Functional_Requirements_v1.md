@@ -1,5 +1,5 @@
 # PuntoCash — Aplicación Worker
-## Documento de Requisitos Funcionales (FRD) · v2.10
+## Documento de Requisitos Funcionales (FRD) · v2.11
 
 **Alcance:** la aplicación del trabajador de caja, `/worker`. No cubre el kiosco de autoservicio ni las consolas de administración.
 
@@ -29,6 +29,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.11 | 18/12/2026 | **Importe máximo en el cambio de moneda.** Lo que se teclea en el paso «Cambio» no puede pasar de 10.000.000,00 si es una divisa ni de 100.000.000,00 si es CUP, en los dos modos; por encima, el campo lo dice y no se cotiza. Corta errores de tecleo que antes se cotizaban sin aviso (**FR-CM-4a**, nuevo; código `importe-maximo` en el Apéndice C) |
 | 2.10 | 16/12/2026 | **Una remesa se cobra con cualquiera de sus dos códigos.** El que le da Remmitte y el que le dio la agencia que la captó (su referencia) identifican la misma remesa y ninguno se repite, así que el beneficiario puede traer uno u otro. El campo acepta el código tal como viene, con cualquier formato, y busca con algo escrito; la revisión, el resultado y el detalle lo llaman «Código de la agencia». El resultado del cobro lleva además beneficiario, documento, código de operación y trabajador, sin método de entrega. Deja de rechazarse la coincidencia con la referencia (**FR-RM-2**, **FR-RM-3**, **FR-RM-5**, **FR-RM-10**; regla **R4** del PRD de Worker; FRD de Autoservicio **FR-AS-RM-1**) |
 | 2.9 | 09/12/2026 | **Fecha de nacimiento y nacionalidad del cliente, no obligatorias.** Se piden al registrar un cliente, pero se puede registrar sin ellas; donde no constan se muestra «—». Así el beneficiario de una remesa o de un giro queda como cliente con lo que trae la remesa o el giro, que no las incluye (**FR-CM-9**, **FR-GE-2**, **FR-GE-3**, **FR-RM-12**, **FR-GC-14**). Decidido con backend y Remmitte |
 | 2.8 | 08/12/2026 | **Vuelto en CUP cuando faltan billetes.** Si la caja no puede dar el vuelto entero en la moneda con la que pagó el cliente, da lo máximo en esa moneda y el resto en CUP, a la tasa de compra de la sede, como ya se hacía con lo que se entrega en remesas y giros. Los CUP se dan exactos y su redondeo consta a favor de la casa. `sin-vuelto` queda solo para cuando no se puede ni así (**FR-EF-5**, **FR-EF-7**, **FR-EF-19**, **FR-EF-21**, **FR-OPD-12**, **FR-CM-13**; Apéndice C) |
@@ -727,6 +728,8 @@ Pasos: **Cambio → Cliente → Efectivo → Revisión**, y el resultado. Exige 
 
 **FR-CM-4 · Importe.** Acepta las dos convenciones de separadores. Vacío, no interpretable, cero o negativo, y no múltiplo de la denominación más pequeña (**FR-EF-13**) se rechazan con su mensaje. Se cotiza mientras se escribe; la cotización es la única fuente de importes y tasa.
 
+**FR-CM-4a · Importe máximo.** Lo que se teclea no puede pasar de **10.000.000,00** si es una divisa, ni de **100.000.000,00** si es **CUP**. Vale igual en los dos modos: en «Cambiar un importe» se teclea la moneda de origen, y en «Recibir un importe», la de destino. Por encima, el campo lo dice («El importe supera el máximo permitido: 10.000.000,00 USD») y **no se cotiza** (`importe-maximo`). Es un tope contra errores de tecleo, no un límite de negocio: un cambio real de mostrador queda siempre muy por debajo. El de CUP es más alto porque, con la tasa actual, 10.000.000 CUP no es una cifra absurda.
+
 **FR-CM-22 · «Recibir un importe» que no se cobra exacto.** Cuando lo que tendría que entregar el cliente para recibir justo lo pedido no es múltiplo de la denominación más pequeña de la moneda de origen (1.000 CUP a 316,46 son 3,16 USD, y la moneda más pequeña de USD es de 0,25):
 
 - La pantalla da **la cifra exacta** y **por qué no se cobra** («No se pueden cobrar 3,16 USD exactos · La moneda más pequeña de USD es de 0,25 USD»).
@@ -1390,6 +1393,7 @@ Cada flujo dice el mensaje con las palabras de su pantalla («el cliente», «el
 | `cobro-insuficiente` | El cliente da menos de lo que se le cobra. Revisa los billetes. |
 | `sin-vuelto` | La caja no tiene billetes para darle el vuelto, ni completándolo en CUP. No se registró nada: pídele al cliente que pague con otros billetes o con el importe justo. |
 | `importe-no-pagable` | Ese importe tiene fracciones menores que el billete más pequeño: no se puede cobrar en billetes. Cámbialo. |
+| `importe-maximo` | El importe supera el máximo permitido: 10.000.000,00 <moneda>. (En CUP: 100.000.000,00 CUP.) Lo impide la pantalla. |
 | `sin-salida` | La caja no puede pagar eso entero. No se registró nada: ofrécele al cliente otra salida o que vuelva más tarde. (Con la opción de otro importe en un cambio, **FR-EF-12**.) |
 | `propuesta-vencida` | Los billetes ya no cuadran con lo que toca, quizá porque cambió la caja. Revísalos. |
 | `fondos-insuficientes` | La caja no tiene {moneda} suficiente para entregar este cambio. No se registró nada: avisa a tu supervisor o propón al cliente un importe menor. |
