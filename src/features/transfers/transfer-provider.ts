@@ -75,15 +75,33 @@ export interface TransferRecord extends TransferCreatePayload {
   status?: string;
 }
 
+/** Campos del giro que el proveedor puede rechazar (FRD de Worker FR-GE-20). */
+export type CampoDelGiro =
+  | "senderEmail"
+  | "senderAddress"
+  | "senderCountry"
+  | "senderBirthCountry"
+  | "receiverName"
+  | "receiverIdentification"
+  | "receiverPhone"
+  | "receiverEmail"
+  | "receiverAddress"
+  | "receiverProvince"
+  | "receiverMunicipality";
+
 export type TransferCreateResult =
   | { ok: true; transfer: TransferRecord }
-  | { ok: false; reason: "failed" };
+  | { ok: false; reason: "failed" }
+  /** El proveedor rechazó datos del giro, y dice cuáles. */
+  | { ok: false; reason: "datos-rechazados"; campos: readonly CampoDelGiro[] };
 
 /**
  * Deterministic mock scenarios (§61):
  *
- *   receiverName = "Falla Externa" (any case)  → external create failure
- *   anything else                              → success
+ *   receiverName = "Falla Externa" (any case)     → external create failure
+ *   receiverName = "Datos Rechazados" (any case)  → the provider rejects the
+ *                                                   beneficiary's address and email
+ *   anything else                                 → success
  *
  * Mirrors the same "trigger the scenario through an ordinary field value"
  * convention `remittanceProvider` already uses, rather than a hidden flag.
@@ -267,6 +285,9 @@ export const transferProvider = {
 
     if (payload.receiverName.trim().toLocaleUpperCase("es-ES") === "FALLA EXTERNA") {
       return { ok: false, reason: "failed" };
+    }
+    if (payload.receiverName.trim().toLocaleUpperCase("es-ES") === "DATOS RECHAZADOS") {
+      return { ok: false, reason: "datos-rechazados", campos: ["receiverEmail", "receiverAddress"] };
     }
 
     sequence += 1;

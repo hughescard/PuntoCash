@@ -45,6 +45,7 @@ import {
 import { CurrencyFlag } from "@/components/patterns/currency-flag";
 import { cn } from "@/lib/utils";
 import { documentTypeShortLabel, nationalityText, SIN_DATO, type Customer } from "@/features/customers/customers";
+import { errorDeCarneDeIdentidad } from "@/features/customers/carne-de-identidad";
 import { useVistaDeCaja } from "@/features/worker/caja-context";
 import { PROVINCE_CATALOG, getMunicipalitiesForProvince } from "@/features/geography/cuba-provinces";
 import { findCajaCurrency } from "@/features/caja/caja-data";
@@ -672,7 +673,7 @@ const BENEFICIARY_FIELDS = {
   receiverAddress: { id: "giro-beneficiario-direccion", label: "Dirección", required: true },
   receiverProvince: { id: "giro-beneficiario-provincia", label: "Provincia", required: true },
   receiverMunicipality: { id: "giro-beneficiario-municipio", label: "Municipio", required: true },
-  receiverIdentification: { id: "giro-beneficiario-documento", label: "Documento de identidad", required: true },
+  receiverIdentification: { id: "giro-beneficiario-documento", label: "Carné de identidad", required: true },
 } as const satisfies Record<string, FieldSpec>;
 
 function BeneficiarySection({
@@ -689,6 +690,16 @@ function BeneficiarySection({
   }
 
   const municipalities = getMunicipalitiesForProvince(values.receiverProvince);
+
+  /*
+   * El carné se comprueba al salir del campo, no solo al continuar: con él mal,
+   * «Continuar» está apagado, y sin el mensaje el trabajador no sabría por qué
+   * (FR-GE-3). Vacío no se avisa hasta que intente continuar.
+   */
+  const [carneTocado, setCarneTocado] = React.useState(false);
+  const errorDeCarne =
+    errors.receiverIdentification ??
+    (carneTocado && values.receiverIdentification.trim() ? errorDeCarneDeIdentidad(values.receiverIdentification) : undefined);
 
   function setProvince(code: string) {
     // Changing Province clears an incompatible Municipality (§11).
@@ -757,7 +768,14 @@ function BeneficiarySection({
           </Select>
         </Field>
 
-        <TextField spec={BENEFICIARY_FIELDS.receiverIdentification} value={values.receiverIdentification} error={errors.receiverIdentification} onChange={(v) => set("receiverIdentification", v)} />
+        <TextField
+          spec={BENEFICIARY_FIELDS.receiverIdentification}
+          value={values.receiverIdentification}
+          error={errorDeCarne}
+          onChange={(v) => set("receiverIdentification", v)}
+          onBlur={() => setCarneTocado(true)}
+          inputMode="numeric"
+        />
       </CardContent>
     </Card>
   );
@@ -953,6 +971,8 @@ function TextField({
   onChange,
   type = "text",
   className,
+  onBlur,
+  inputMode,
 }: {
   spec: FieldSpec;
   value: string;
@@ -960,6 +980,8 @@ function TextField({
   onChange: (value: string) => void;
   type?: string;
   className?: string;
+  onBlur?: () => void;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
 }) {
   return (
     <Field {...spec} error={error} className={className}>
@@ -968,6 +990,8 @@ function TextField({
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        onBlur={onBlur}
+        inputMode={inputMode}
         invalid={Boolean(error)}
         autoComplete="off"
       />

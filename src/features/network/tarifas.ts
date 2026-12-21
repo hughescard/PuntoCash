@@ -275,7 +275,11 @@ export interface AvisoDeTarifa {
 const avisos = almacen("avisos-de-tarifa", () => new Map<string, AvisoDeTarifa>());
 const claveDeAviso = (sedeId: string, moneda: string) => `${sedeId}|${moneda}`;
 
-/** Las sedes a las que les toca: abiertas, con Giros y con esa moneda en su lista. */
+/**
+ * Las sedes a las que les toca: no cerradas —activas o suspendidas—, con Giros
+ * y con esa moneda en su lista. La suspendida lo recibe para que, si la
+ * reactivan, sepa que la tarifa cambió mientras estaba parada (FR-AD-TAR-5).
+ */
 function sedesQueEnvianEn(moneda: string): readonly string[] {
   return SEDES.filter((s) => s.status !== "cerrada" && s.services.includes(SERVICIO_GIROS) && sedeManejaMoneda(s.id, moneda)).map(
     (s) => s.id,

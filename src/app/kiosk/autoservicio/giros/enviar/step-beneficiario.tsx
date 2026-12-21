@@ -22,6 +22,7 @@ import {
 import { PROVINCE_CATALOG, getMunicipalitiesForProvince } from "@/features/geography/cuba-provinces";
 import type { KioskBeneficiaryInput } from "@/features/kiosk/self-service-request";
 import { enfocarPrimerError } from "@/lib/foco";
+import { errorDeCarneDeIdentidad } from "@/features/customers/carne-de-identidad";
 
 const FIELDS = {
   receiverName: { id: "giro-beneficiario-nombre", label: "Nombre completo", required: true },
@@ -81,6 +82,9 @@ export function StepBeneficiario({
     for (const key of Object.keys(FIELDS) as FieldKey[]) {
       if (!beneficiary[key].trim()) nextErrors[key] = "Este dato es obligatorio.";
     }
+    // Carné cubano de 11 dígitos, como en la caja (FR-AS-GE-3).
+    const carne = errorDeCarneDeIdentidad(beneficiary.receiverIdentification);
+    if (carne) nextErrors.receiverIdentification = carne;
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length === 0) onContinue();
     else enfocarPrimerError(event.currentTarget);

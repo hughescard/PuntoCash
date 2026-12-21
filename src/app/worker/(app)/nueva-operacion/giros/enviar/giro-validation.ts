@@ -1,5 +1,6 @@
 import { parseAmountInput } from "@/lib/format";
 import { findMunicipality, findProvince } from "@/features/geography/cuba-provinces";
+import { errorDeCarneDeIdentidad } from "@/features/customers/carne-de-identidad";
 import type { Denominacion } from "@/features/caja/billetes";
 import type { BeneficiaryValues, GiroDraft, GiroFormValues, SenderValues } from "./giro-types";
 import { cotizarEnCaja, errorDeCotizacion, tarifaDelGiro, type CotizacionEnCaja, type Tarifas } from "./cotizacion-de-giro";
@@ -70,7 +71,8 @@ function validateBeneficiary(beneficiary: BeneficiaryValues): BeneficiaryErrors 
     receiverName: withinLength(beneficiary.receiverName, 100, "El nombre"),
     receiverPhone: withinLength(beneficiary.receiverPhone, 20, "El teléfono"),
     receiverAddress: withinLength(beneficiary.receiverAddress, 255, "La dirección"),
-    receiverIdentification: withinLength(beneficiary.receiverIdentification, 50, "El documento"),
+    // Carné cubano de 11 dígitos: el proveedor rechaza cualquier otro (FR-GE-3).
+    receiverIdentification: errorDeCarneDeIdentidad(beneficiary.receiverIdentification),
   };
 
   // Optional: only validated as an email when the worker actually enters one.

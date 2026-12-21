@@ -109,7 +109,7 @@ export function GiroReview({
           <Rows
             rows={[
               ["Nombre", draft.beneficiary.receiverName],
-              ["Documento de identidad", draft.beneficiary.receiverIdentification],
+              ["Carné de identidad", draft.beneficiary.receiverIdentification],
               ["Teléfono", draft.beneficiary.receiverPhone],
               ["Correo electrónico", draft.beneficiary.receiverEmail || "—"],
               ["Dirección", draft.beneficiary.receiverAddress],
@@ -204,7 +204,7 @@ export function GiroConfirmation({
         <CardContent className="grid grid-cols-1 gap-x-8 gap-y-0 pt-0 sm:grid-cols-2">
           <ConfirmRow label="Remitente" value={senderFullName(draft.sender)} />
           <ConfirmRow label="Beneficiario" value={draft.beneficiary.receiverName} />
-          <ConfirmRow label="Documento del beneficiario" value={draft.beneficiary.receiverIdentification} />
+          <ConfirmRow label="Carné del beneficiario" value={draft.beneficiary.receiverIdentification} />
           <ConfirmRow
             label="Provincia / Municipio"
             value={`${provinceLabel(draft.beneficiary.receiverProvince)} / ${municipalityLabel(draft.beneficiary.receiverProvince, draft.beneficiary.receiverMunicipality)}`}

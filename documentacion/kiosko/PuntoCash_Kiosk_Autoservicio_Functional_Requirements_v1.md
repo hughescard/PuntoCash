@@ -1,5 +1,5 @@
 # PuntoCash — Kiosco de autoservicio
-## Documento de Requisitos Funcionales (FRD) · v2.3
+## Documento de Requisitos Funcionales (FRD) · v2.5
 
 **Alcance:** el kiosco táctil de autoservicio de una sede, `/kiosk/autoservicio`. No cubre la pantalla informativa (`/kiosk/pantalla`), que tiene su propio documento, ni la caja que termina lo que el kiosco prepara, que está en el FRD de Worker.
 
@@ -27,6 +27,8 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.5 | 21/12/2026 | **Carné del beneficiario de un giro: 11 dígitos.** Se comprueba antes de continuar, con el mismo mensaje que la caja: «El carné de identidad tiene 11 dígitos.» (**FR-AS-GE-3**; FRD de Worker **2.12**) |
+| 2.4 | 21/12/2026 | **El kiosco es un equipo dedicado.** En el navegador del kiosco no se entra en ninguna consola ni en Worker, y el administrador lo vincula desde su propio equipo (**FR-AS-LINK-4**, **FR-AS-LINK-10**, nuevo). Las indicaciones «Ver en la demo» abren la consola en otro navegador |
 | 2.3 | 16/12/2026 | **Remesa por cualquiera de sus dos códigos**, el de Remmitte o el de la agencia que la captó, como en la caja (**FR-AS-RM-1**; FRD de Worker 2.10) |
 | 2.2 | 26/11/2026 | **Vinculación del kiosco.** El código de la pantalla de vinculación lo genera el propio kiosco: **seis caracteres hexadecimales** («492 14C»), sin cuenta atrás y sin renovarse. Al vincularlo, el servidor le da su identificador, `KI-` y ocho caracteres hexadecimales, único entre cajas y kioscos (**FR-AS-LINK-2**, **FR-AS-LINK-3**, **FR-AS-LINK-7**; FRD de Admin de sede **FR-AD-FMT-2**) |
 | 2.1 | 24/11/2026 | **Consultar tarifas.** Pantalla nueva `/kiosk/autoservicio/tarifas`, pareja de la consulta de tasas, con la tarifa de giros de la sede (**FR-AS-TAR-1** a **TAR-3**, nuevo). El inicio ofrece **dos consultas**, tasas y tarifas, aparte de los servicios (**FR-AS-HOME-1**, **HOME-2**, **HOME-4**, **FR-AS-NAV-1**). Sin cambios en los flujos |
@@ -95,7 +97,7 @@ Toda ruta muestra la pantalla de vinculación mientras el kiosco no esté vincul
 
 **FR-AS-SEDE-4 · Cambios sin tocar el kiosco.** El kiosco vuelve a preguntar a la red cada pocos segundos (en la implementación, 3 s) si sigue vinculado, si su sede atiende y qué servicios tiene, y se vuelve a pintar si algo cambió. Lo que el cliente estuviera preparando y ya no se pueda atender se descarta sin generar código. Al registrar, el servidor lo comprueba de nuevo (**FR-AS-DOM-13**).
 
-**Ver en la demo:** con el kiosco de Vedado, en otra pestaña entrar en Super Admin como `emarrero@puntocash.com` y deshabilitar Remesas en PuntoCash Vedado: en unos segundos el inicio del kiosco deja de ofrecerla. Suspender la sede: el kiosco pasa a «no disponible».
+**Ver en la demo:** con el kiosco de Vedado, en otro navegador entrar en Super Admin como `emarrero@puntocash.com` y deshabilitar Remesas en PuntoCash Vedado: en unos segundos el inicio del kiosco deja de ofrecerla. Suspender la sede: el kiosco pasa a «no disponible».
 
 ---
 
@@ -109,7 +111,7 @@ El cliente nunca se identifica, pero el equipo sí tiene sesión, y sin ella no 
 
 **FR-AS-LINK-3 · Código de vinculación.** El QR y el código son dos formas del mismo **código de vinculación**, que genera el propio kiosco la primera vez que se abre. **No caduca**: es el de ese kiosco, y sigue siendo el mismo después de desvincularlo. El código de un kiosco ya vinculado no vincula nada; el servidor lo comprueba otra vez al vincular (**FR-AD-EQ-22**).
 
-**FR-AS-LINK-4 · Quién vincula.** El **administrador de la sede**, desde **Equipos → Vincular un equipo**: escribe el código o escanea el QR y elige a cuál de sus sedes pertenece el kiosco. Solo puede vincularlo a sedes que administra (**FR-AD-EQ-7**, **FR-AD-EQ-17** a **EQ-24**). PuntoCash ve los kioscos de toda la red, pero no los vincula ni los desvincula.
+**FR-AS-LINK-4 · Quién vincula.** El **administrador de la sede**, desde **Equipos → Vincular un equipo**: escribe el código o escanea el QR y elige a cuál de sus sedes pertenece el kiosco. Solo puede vincularlo a sedes que administra (**FR-AD-EQ-7**, **FR-AD-EQ-17** a **EQ-24**). Lo hace desde su propio equipo, nunca desde el navegador del kiosco (**FR-AS-LINK-10**). PuntoCash ve los kioscos de toda la red, pero no los vincula ni los desvincula.
 
 **FR-AS-LINK-5 · Al vincularse.** Sin que nadie lo toque, el kiosco deja la pantalla de vinculación y muestra el inicio de su sede. El vínculo **lo recuerda el equipo** y sobrevive a recargas y reinicios.
 
@@ -119,7 +121,9 @@ El cliente nunca se identifica, pero el equipo sí tiene sesión, y sin ella no 
 
 **FR-AS-LINK-8 · No es una sesión de persona.** No identifica a nadie, no tiene cierre de sesión ni segundo factor **[R13]**. La protege que solo un administrador autenticado puede crearla o revocarla.
 
-**Ver en la demo:** en un navegador sin vincular, abrir `/kiosk/autoservicio`. Para no tener que vincular, la pantalla ofrece **«Demostración · usar un kiosco ya vinculado»**. Para vincular de verdad: en otra pestaña, entrar en Admin como `marta@malecon-sf.cu` → Equipos → Vincular un equipo, escribir el código y elegir la sede. Para ver el aviso de **FR-AS-LINK-6**, desvincular el kiosco desde Equipos.
+**FR-AS-LINK-10 · Equipo dedicado.** El navegador del kiosco solo abre el autoservicio. En él no se entra en Admin, en Super Admin ni en Worker: el kiosco funciona con su sesión de equipo, y una sesión de persona abierta en ese mismo navegador no está prevista.
+
+**Ver en la demo:** en un navegador sin vincular, abrir `/kiosk/autoservicio`. Para no tener que vincular, la pantalla ofrece **«Demostración · usar un kiosco ya vinculado»**. Para vincular de verdad: en otro navegador, entrar en Admin como `marta@malecon-sf.cu` → Equipos → Vincular un equipo, escribir el código y elegir la sede. Para ver el aviso de **FR-AS-LINK-6**, desvincular el kiosco desde Equipos.
 
 ---
 
@@ -214,7 +218,7 @@ Pasos: **Remitente → Beneficiario → Monto → Revisión**, y la solicitud.
 
 **FR-AS-GE-2 · Beneficiario.** Nombre completo, teléfono, dirección, provincia, municipio y carné de identidad, todos obligatorios. Municipio depende de la provincia, con el mismo catálogo que la caja. Sin correo.
 
-**FR-AS-GE-3** El carné del beneficiario es obligatorio porque lo exige el giro que registrará la caja: sin él, la solicitud no llegaría completa.
+**FR-AS-GE-3** El carné del beneficiario es obligatorio porque lo exige el giro que registrará la caja: sin él, la solicitud no llegaría completa. Es un carné cubano de **exactamente 11 dígitos**: se quitan los espacios del principio y del final, y no admite letras, guiones ni espacios en medio, porque el proveedor rechaza cualquier otro. Si no lo cumple, junto al campo y al intentar continuar: «El carné de identidad tiene 11 dígitos.»
 
 **FR-AS-GE-4 · Monto.** El cliente elige qué sabe del giro:
 
