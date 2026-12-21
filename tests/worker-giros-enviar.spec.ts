@@ -604,7 +604,8 @@ test.describe("Success — Caja, Operaciones and result", () => {
     await goToGiros(page);
     await completeGiro(page);
     await page.waitForTimeout(800);
-    await expect(page.getByText("Giro registrado correctamente")).toBeVisible();
+    /* Por su papel: el anunciador de rutas de Next repite el título. */
+    await expect(page.getByRole("heading", { name: "Giro registrado correctamente" })).toBeVisible();
   });
 });
 

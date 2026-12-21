@@ -158,10 +158,14 @@ test("se exporta a Excel lo que hay en pantalla, y la exportación queda en el r
   expect(String(hoja.getCell(11, 10).value)).toBe("Sin operador asignado");
 
   /* Quien exporta deja huella: el registro lo dice, con los filtros. */
+  /* La suite corre en paralelo contra el mismo servidor, y la prueba del
+     límite de exportaciones deja las suyas («0 eventos», 2099) en el mismo
+     registro: se busca la fila de esta exportación, no la primera. */
   await page.goto("/super-admin/auditoria?tipo=auditoria.exportada");
-  await expect(filas(page).first()).toContainText("Auditoría exportada");
-  await expect(filas(page).first()).toContainText("2 eventos");
-  await expect(filas(page).first()).toContainText("Elena Marrero Fonseca");
+  const esta = filas(page).filter({ hasText: "2 eventos" }).first();
+  await expect(esta).toContainText("Auditoría exportada");
+  await expect(esta).toContainText("Fechas: 2026-06-30");
+  await expect(esta).toContainText("Elena Marrero Fonseca");
 });
 
 test("con más de una tanda de eventos, se enseñan 50 y se pide el resto", async ({ page }) => {
