@@ -154,6 +154,11 @@ export default async function SuperAdminTrabajadorPage({ params }: { params: Pro
                     desactiva y les presta asistencia de acceso. Si hay un problema con esta persona, el recurso de
                     PuntoCash es suspender su sede o a su operador.
                   </>
+                ) : estadoDeSede(sede) === "cerrada" ? (
+                  <>
+                    Esta sede está cerrada: ya no tiene operador ni se le puede asignar otro, así que nadie gestiona a
+                    sus trabajadores. El cierre es definitivo.
+                  </>
                 ) : (
                   <>
                     Esta sede no tiene operador, así que hoy nadie gestiona a sus trabajadores. Se resuelve asignándole

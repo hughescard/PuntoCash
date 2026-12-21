@@ -1,5 +1,5 @@
 # PuntoCash — Super administración
-## Documento de Requisitos Funcionales (FRD) · v7.5
+## Documento de Requisitos Funcionales (FRD) · v7.6
 
 **Alcance:** la consola de PuntoCash sobre su red, `/super-admin`. No cubre la consola del mercante (`/admin`).
 
@@ -31,6 +31,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 7.6 | 18/12/2026 | **Trabajador de una sede cerrada.** Su ficha no ofrece asignar la sede como recurso: una sede cerrada no tiene operador ni se le puede asignar otro, así que nadie gestiona ya a sus trabajadores (**FR-SA-TRAB-6**) |
 | 7.5 | 02/12/2026 | **El tercer caso de una diferencia sin dueño es solo el operador suspendido.** «Dado de baja» y «sin administradores activos» no pueden darse con la sede todavía asignada: para dar de baja a un operador hay que retirarle antes todas sus sedes (`tiene-sedes`), y entonces es un cambio de operador; y un operador nunca se queda sin administradores activos, porque al principal no lo desactiva nadie (**FR-AD-USR-13**). El caso pasa a llamarse «Operador suspendido», y el detalle lo dice así (**FR-SA-APR-1**, **APR-3**, **APR-4**, Apéndice C) |
 | 7.4 | 02/12/2026 | **Tarjetas a todo el ancho.** En los listados de tarjetas a dos columnas, una tarjeta que queda sola en su fila —la única, o la última de un número impar— ocupa las dos columnas, para que no quede media pantalla vacía (**FR-SA-SHELL-8**) |
 | 7.3 | 26/11/2026 | **Operador que se quedó sin sedes.** El pendiente «Operador sin sedes» distingue al operador al que nunca se le entregó una sede del que las tuvo y se le retiraron: este último dice cuál fue la última que se le retiró y cuándo, en lugar de «todavía no se le ha entregado ninguna» (**FR-SA-HOME-3**) |
@@ -675,7 +676,7 @@ Si además está desactivado, el estado lo añade.
 
 **FR-SA-TRAB-5 · Sin asistencia de acceso.** Tampoco ayuda con el acceso: lo hace su administrador (**FR-AD-TRAB-***).
 
-**FR-SA-TRAB-6 · El recurso real.** La ficha lo dice: los trabajadores los gestiona su administrador, y el recurso de PuntoCash ante un problema es suspender la sede o al operador.
+**FR-SA-TRAB-6 · El recurso real.** La ficha lo dice: los trabajadores los gestiona su administrador, y el recurso de PuntoCash ante un problema es suspender la sede o al operador. Si la sede no tiene operador, el recurso es asignársela desde su ficha. Si está **cerrada**, no hay recurso: no tiene operador ni se le puede asignar otro, nadie gestiona ya a sus trabajadores y el cierre no se deshace.
 
 **Ver en la demo:** Trabajadores, filtro «No pueden entrar»: hay de Trinidad (sede suspendida) y de Camagüey y Holguín (operador suspendido).
 
