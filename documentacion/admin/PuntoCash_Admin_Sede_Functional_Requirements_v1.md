@@ -1,5 +1,5 @@
 # PuntoCash — Administración de sede
-## Documento de Requisitos Funcionales (FRD) · v9.6
+## Documento de Requisitos Funcionales (FRD) · v9.7
 
 **Alcance:** la consola de administración de sede, `/admin`. No cubre la consola de PuntoCash (`/super-admin`).
 
@@ -29,6 +29,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 9.7 | 21/12/2026 | **Avisos de tarifa también a las sedes suspendidas.** Se avisa a toda sede **no cerrada** —activa o suspendida— con Giros y esa moneda: una suspendida que se reactiva tiene que saber que la tarifa cambió mientras estaba parada. Las cerradas no los reciben (**FR-AD-TAR-5**) |
 | 9.6 | 02/12/2026 | **Quién resuelve una solicitud sin nadie de su empresa.** Con la sede todavía asignada, solo pasa a PuntoCash si el operador está suspendido: uno dado de baja ya no tiene sedes, y ninguno se queda sin administradores activos (**FR-AD-USR-13**; FRD de Super Admin **FR-SA-APR-1**) |
 | 9.5 | 26/11/2026 | **Vinculación de equipos: código fijo del equipo e identificador que da el servidor.** El código que muestra un equipo sin vincular lo genera el propio equipo, tiene **seis caracteres hexadecimales** (cifras y letras de la A a la F, «492 14C») y **no caduca**: es el de ese equipo. Al vincularlo, el servidor le da su **identificador**: `CA-` y ocho caracteres hexadecimales una caja, `KI-` y ocho un kiosco, únicos entre cajas y kioscos y nuevos en cada vinculación; desvincular lo retira (**FR-AD-FMT-2**, **FR-AD-EQ-17**, **-18**, **-22** a **-24**, **FR-AD-DOM-4**). Salen los rechazos `codigo-caducado` y `codigo-caducado-al-vincular` (Apéndice C). El concepto «Reto de vinculación» pasa a «Código de vinculación» (Apéndice A) |
 | 9.4 | 25/11/2026 | **Firma de quien cobra.** El bloque del detalle de una remesa entregada o un giro pagado pasa a «Carné y firma de quien cobró»: además de las dos fotos, la firma del beneficiario con la frase que firmó y cuándo (**FR-AD-OPS-11**; FRD de Worker §6.8) |
@@ -3456,7 +3457,7 @@ Lo que paga el cliente por un servicio, además del importe de la operación. **
 | Cambia una tarifa | «PuntoCash cambió la tarifa de giros en {moneda}» | Los giros nuevos pagan la tarifa nueva; los ya enviados no cambian. Dice **la tarifa de antes** |
 | La retira | «PuntoCash retiró la tarifa de giros en {moneda}» | Ya no puede enviar giros en ella hasta que se defina de nuevo |
 
-- Se avisa a **cada sede abierta con Giros habilitado y esa moneda en su lista**, y a ninguna otra.
+- Se avisa a **cada sede no cerrada —activa o suspendida— con Giros habilitado y esa moneda en su lista**, y a ninguna otra. La suspendida lo recibe para que, si la reactivan, sepa que la tarifa cambió mientras estaba parada; las cerradas no.
 - El aviso es **uno por moneda y tipo**, con las sedes del alcance a las que afecta, y dice desde cuándo.
 - Sin «Entendido», el aviso sigue **arriba de Tarifas y de Tarifas de giros**, y en el **panel de atención de Inicio** (fila 12 de **FR-AD-HOME-2**), que enlaza a Tarifas de giros.
 

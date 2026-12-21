@@ -188,6 +188,33 @@ test.describe("un kiosco vinculado a su sede", () => {
     await expect(page.getByRole("heading", { name: "Enviar giro", level: 1 })).toBeFocused();
     expect(await main.evaluate((el) => el.scrollTop)).toBe(0);
   });
+
+  test("el carné del beneficiario tiene 11 dígitos (FR-AS-GE-3)", async ({ page }) => {
+    await page.goto("/kiosk/autoservicio/giros/enviar");
+    const continuar = page.getByRole("button", { name: "Continuar", exact: true });
+    const documento = page.getByRole("textbox", { name: "Número de documento" });
+    await expect(async () => {
+      await documento.fill("90010112345");
+      await expect(documento).toHaveValue("90010112345", { timeout: 1_000 });
+    }).toPass();
+    await page.getByRole("textbox", { name: "Nombre" }).fill("Carlos");
+    await page.getByRole("textbox", { name: "Primer apellido" }).fill("Pérez");
+    await page.getByRole("textbox", { name: "Teléfono" }).fill("+53 5 123 4567");
+    await continuar.click();
+    await expect(page.getByRole("heading", { name: "¿Quién va a cobrar este giro?" })).toBeVisible();
+
+    const carne = page.getByRole("textbox", { name: "Carné de identidad del beneficiario" });
+    const aviso = page.getByText("El carné de identidad tiene 11 dígitos.");
+    await carne.fill("8502024567");
+    await continuar.click();
+    await expect(aviso).toBeVisible();
+    await expect(carne).toHaveAttribute("aria-invalid", "true");
+
+    await carne.fill("85020245678");
+    await continuar.click();
+    await expect(aviso).toBeHidden();
+    await expect(carne).not.toHaveAttribute("aria-invalid", "true");
+  });
 });
 
 /* -------------------------------------------------------------------------

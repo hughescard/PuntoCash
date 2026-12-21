@@ -1,5 +1,5 @@
 # PuntoCash — Aplicación Worker
-## Documento de Requisitos Funcionales (FRD) · v2.11
+## Documento de Requisitos Funcionales (FRD) · v2.12
 
 **Alcance:** la aplicación del trabajador de caja, `/worker`. No cubre el kiosco de autoservicio ni las consolas de administración.
 
@@ -29,6 +29,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.12 | 21/12/2026 | **Enviar giro: carné del beneficiario y datos que rechaza el proveedor.** El documento del beneficiario es su **carné de identidad**, de exactamente 11 dígitos, y se comprueba antes de enviar con «El carné de identidad tiene 11 dígitos.» (**FR-GE-3**). Si el proveedor rechaza datos del giro, no se registra nada y el mensaje nombra los campos rechazados (**FR-GE-20**, nuevo; código `datos-rechazados` en el Apéndice C). Lo mismo en el kiosco (FRD de Autoservicio **2.5**) |
 | 2.11 | 18/12/2026 | **Importe máximo en el cambio de moneda.** Lo que se teclea en el paso «Cambio» no puede pasar de 10.000.000,00 si es una divisa ni de 100.000.000,00 si es CUP, en los dos modos; por encima, el campo lo dice y no se cotiza. Corta errores de tecleo que antes se cotizaban sin aviso (**FR-CM-4a**, nuevo; código `importe-maximo` en el Apéndice C) |
 | 2.10 | 16/12/2026 | **Una remesa se cobra con cualquiera de sus dos códigos.** El que le da Remmitte y el que le dio la agencia que la captó (su referencia) identifican la misma remesa y ninguno se repite, así que el beneficiario puede traer uno u otro. El campo acepta el código tal como viene, con cualquier formato, y busca con algo escrito; la revisión, el resultado y el detalle lo llaman «Código de la agencia». El resultado del cobro lleva además beneficiario, documento, código de operación y trabajador, sin método de entrega. Deja de rechazarse la coincidencia con la referencia (**FR-RM-2**, **FR-RM-3**, **FR-RM-5**, **FR-RM-10**; regla **R4** del PRD de Worker; FRD de Autoservicio **FR-AS-RM-1**) |
 | 2.9 | 09/12/2026 | **Fecha de nacimiento y nacionalidad del cliente, no obligatorias.** Se piden al registrar un cliente, pero se puede registrar sin ellas; donde no constan se muestra «—». Así el beneficiario de una remesa o de un giro queda como cliente con lo que trae la remesa o el giro, que no las incluye (**FR-CM-9**, **FR-GE-2**, **FR-GE-3**, **FR-RM-12**, **FR-GC-14**). Decidido con backend y Remmitte |
@@ -864,10 +865,11 @@ Pasos: **Remitente → Registrar giro → Revisar giro → Efectivo → Confirma
 | Sección | Campos |
 | --- | --- |
 | Remitente | El elegido en **FR-GE-2**, solo lectura: nombre completo, documento, fecha de nacimiento, teléfono, nacionalidad (las que no constan, «—») |
-| Beneficiario | Nombre completo, correo (opcional), teléfono, dirección, documento, provincia, municipio |
+| Beneficiario | Nombre completo, correo (opcional), teléfono, dirección, carné de identidad, provincia, municipio |
 | Datos del giro | **Qué dice el cliente** (**FR-GE-16**), moneda e importe. Método: Recogida, solo lectura |
 
 - El correo del beneficiario, si se da, debe ser válido.
+- **Carné de identidad del beneficiario:** un carné cubano de **exactamente 11 dígitos**. Se quitan los espacios del principio y del final; no admite letras, guiones ni espacios en medio. Es el documento con el que cobrará, y el proveedor rechaza cualquier otro. Si no lo cumple, junto al campo: «El carné de identidad tiene 11 dígitos.»
 - Municipio depende de la provincia; cambiar de provincia limpia un municipio incompatible.
 - **Moneda:** solo las habilitadas en la caja **que tienen tarifa de giros**; en las demás no se envían giros. Si alguna de la caja se queda fuera, la pantalla la nombra.
 - El importe es mayor que cero y pagable con las denominaciones de la moneda. Los errores del formulario se muestran al intentar continuar; los del importe frente a la tarifa (**FR-GE-17**), mientras se escribe.
@@ -893,6 +895,22 @@ Pasos: **Remitente → Registrar giro → Revisar giro → Efectivo → Confirma
 **FR-GE-10 · Confirmar envío.** Muestra **«Billetes que da el cliente»** y el vuelto. Es irreversible y se deshabilita durante el envío.
 
 **FR-GE-11** El servidor valida jornada, moneda y billetes, **vuelve a calcular la tarifa con la vigente** y luego pide al proveedor crear el giro. Un fallo del proveedor no registra nada **[R2]**.
+
+**FR-GE-20 · Datos que rechaza el proveedor.** Si el proveedor rechaza datos del giro (`datos-rechazados`), no se registra nada **[R2]** y el mensaje nombra los campos rechazados, para que el trabajador los corrija o pida asistencia:
+
+| Campo | Se nombra |
+| --- | --- |
+| Correo del remitente | correo del remitente |
+| Dirección del remitente | dirección del remitente |
+| País del remitente | país del remitente |
+| País de nacimiento del remitente | país de nacimiento del remitente |
+| Nombre del beneficiario | nombre del beneficiario |
+| Carné del beneficiario | carné del beneficiario |
+| Teléfono del beneficiario | teléfono del beneficiario |
+| Correo del beneficiario | correo del beneficiario |
+| Dirección del beneficiario | dirección del beneficiario |
+| Provincia de destino | provincia de destino |
+| Municipio de destino | municipio de destino |
 
 **FR-GE-19 · La tarifa cambió.** Si PuntoCash cambió la tarifa de la moneda mientras se registraba el giro (`tarifa-cambiada`), o la retiró (`sin-tarifa-de-giro`), no se registra nada: se vuelve a «Registrar giro» con el aviso, para recotizar con el cliente.
 
@@ -1399,6 +1417,7 @@ Cada flujo dice el mensaje con las palabras de su pantalla («el cliente», «el
 | `fondos-insuficientes` | La caja no tiene {moneda} suficiente para entregar este cambio. No se registró nada: avisa a tu supervisor o propón al cliente un importe menor. |
 | `tarifa-cambiada` | PuntoCash cambió la tarifa mientras registrabas el giro. No se registró nada: revisa el importe y la tarifa nueva con el cliente. |
 | `sin-tarifa-de-giro` | PuntoCash retiró la tarifa de giros en {moneda}: en esa moneda ya no se envían giros. No se registró nada. |
+| `datos-rechazados` | El proveedor rechazó datos del giro: {campos}. Corrige el dato o pide asistencia a tu administrador. (Los campos, con los nombres de **FR-GE-20**, separados por comas.) |
 | `falta-foto-del-carne` | Faltan las fotos del carné del beneficiario. No se registró nada: haz las dos fotos con el móvil. |
 | `falta-firma` | Falta la firma del beneficiario de lo que recibe. No se registró nada: pásale el móvil para que firme. |
 

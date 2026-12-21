@@ -164,6 +164,27 @@ test.describe("Registrar giro — form", () => {
     await expect(page.getByRole("button", { name: "Continuar" })).toBeEnabled();
   });
 
+  test("el carné del beneficiario tiene exactamente 11 dígitos, avisado junto al campo (FR-GE-3)", async ({ page }) => {
+    await fillValidForm(page);
+    const carne = page.getByRole("textbox", { name: "Carné de identidad" });
+    const continuar = page.getByRole("button", { name: "Continuar" });
+    const aviso = page.getByText("El carné de identidad tiene 11 dígitos.");
+
+    for (const malo of ["8501011234", "850101123456", "85010-11234", "8501011234A", "85010 112345"]) {
+      await carne.fill(malo);
+      await carne.blur();
+      await expect(aviso).toBeVisible();
+      await expect(carne).toHaveAttribute("aria-invalid", "true");
+      await expect(continuar).toBeDisabled();
+    }
+
+    /* Los espacios del principio y del final no cuentan. */
+    await carne.fill("  85010112345  ");
+    await carne.blur();
+    await expect(aviso).toBeHidden();
+    await expect(continuar).toBeEnabled();
+  });
+
   test("Provincia and Municipio come from the fixed catalog, and changing Province clears an incompatible Municipality", async ({
     page,
   }) => {
@@ -443,6 +464,24 @@ test.describe("External failure", () => {
     const table = page.getByRole("table").first();
     await expect(table).toBeVisible();
     await expect(table.locator("tbody tr").filter({ hasText: "Envío de giro" })).toHaveCount(0);
+  });
+});
+
+test.describe("Datos rechazados por el proveedor (FR-GE-20)", () => {
+  test("no registra nada y nombra los campos rechazados", async ({ page }) => {
+    await goToGiros(page);
+    await fillValidForm(page, { beneficiaryName: "Datos Rechazados" });
+    await page.getByRole("button", { name: "Continuar" }).click();
+    await continuarAConfirmar(page);
+    await page.getByRole("button", { name: "Confirmar envío" }).click();
+
+    await expect(
+      page.getByText(
+        "El proveedor rechazó datos del giro: correo del beneficiario, dirección del beneficiario. Corrige el dato o pide asistencia a tu administrador.",
+      ),
+    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Giro registrado correctamente" })).toBeHidden();
+    await expect(page.getByRole("heading", { name: "Confirmar envío de giro" })).toBeVisible();
   });
 });
 

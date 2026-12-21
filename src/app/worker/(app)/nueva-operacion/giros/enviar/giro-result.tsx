@@ -70,7 +70,7 @@ export function GiroResult({ completed }: { completed: GiroCompleted }): React.J
             <SummaryRow label="Código del giro" value={completed.giroCode} strong />
             <SummaryRow label="Remitente" value={senderFullName(completed.sender)} />
             <SummaryRow label="Beneficiario" value={completed.beneficiary.receiverName} />
-            <SummaryRow label="Documento del beneficiario" value={completed.beneficiary.receiverIdentification} />
+            <SummaryRow label="Carné del beneficiario" value={completed.beneficiary.receiverIdentification} />
             <SummaryRow
               label="Recibe el beneficiario"
               value={<MoneyWithFlag amount={completed.deliveryAmount} currency={completed.senderCurrency} />}
@@ -141,7 +141,7 @@ function PrintableGiroReceipt({
         {completed.giroReference ? <ReceiptLine label="Referencia" value={completed.giroReference} /> : null}
         <ReceiptLine label="Remitente" value={senderFullName(completed.sender)} />
         <ReceiptLine label="Beneficiario" value={beneficiary.receiverName} />
-        <ReceiptLine label="Documento del beneficiario" value={beneficiary.receiverIdentification} />
+        <ReceiptLine label="Carné del beneficiario" value={beneficiary.receiverIdentification} />
         <ReceiptLine
           label="Provincia / Municipio"
           value={`${provinceLabel(beneficiary.receiverProvince)} / ${municipalityLabel(beneficiary.receiverProvince, beneficiary.receiverMunicipality)}`}

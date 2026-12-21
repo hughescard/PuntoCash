@@ -1,6 +1,6 @@
 import { comprobarOperacionAction, registrarOperacionAction } from "../../../../_actions";
 import type { EfectivoRegistrado } from "@/features/network/caja-operativa";
-import { transferProvider, type TransferCreatePayload } from "@/features/transfers/transfer-provider";
+import { transferProvider, type CampoDelGiro, type TransferCreatePayload } from "@/features/transfers/transfer-provider";
 import { senderFullName, type GiroDraft } from "./giro-types";
 import { municipalityLabel, provinceLabel } from "./giro-validation";
 import type { GiroCompleted } from "./giro-result";
@@ -26,6 +26,21 @@ const MENSAJE_DE_BILLETES: Readonly<Record<string, string>> = {
   "importe-no-pagable": "El importe tiene fracciones menores que el billete más pequeño: no se puede cobrar en billetes. Cámbialo en el primer paso.",
   "propuesta-vencida": "Los billetes ya no cuadran con lo que toca, quizá porque cambió la caja. Revísalos.",
   "sin-esos-billetes": "Contada la caja, esos billetes no están. No se registró nada: vuelve a marcar el vuelto.",
+};
+
+/** Cómo se nombra cada campo que rechaza el proveedor (FR-GE-20). */
+const NOMBRE_DEL_CAMPO: Readonly<Record<CampoDelGiro, string>> = {
+  senderEmail: "correo del remitente",
+  senderAddress: "dirección del remitente",
+  senderCountry: "país del remitente",
+  senderBirthCountry: "país de nacimiento del remitente",
+  receiverName: "nombre del beneficiario",
+  receiverIdentification: "carné del beneficiario",
+  receiverPhone: "teléfono del beneficiario",
+  receiverEmail: "correo del beneficiario",
+  receiverAddress: "dirección del beneficiario",
+  receiverProvince: "provincia de destino",
+  receiverMunicipality: "municipio de destino",
 };
 
 /**
@@ -115,6 +130,13 @@ export async function confirmGiro(params: {
   }
 
   const external = await transferProvider.createTransfer(payload);
+  if (!external.ok && external.reason === "datos-rechazados") {
+    const campos = external.campos.map((c) => NOMBRE_DEL_CAMPO[c]).join(", ");
+    return {
+      ok: false,
+      message: `El proveedor rechazó datos del giro: ${campos}. Corrige el dato o pide asistencia a tu administrador.`,
+    };
+  }
   if (!external.ok) {
     return {
       ok: false,
