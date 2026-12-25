@@ -11,7 +11,7 @@
 | --- | --- |
 | `PuntoCash_Admin_Sede_PRD_v1.md` | El producto, sus conceptos y las reglas **A1–A14**, citadas aquí como **[A#]** |
 | `../PuntoCash_PRD_v2.md` | Las reglas de producto **R1–R13** y los requisitos **RP-***, citados como **[R#]** y **[RP-#]** |
-| `../worker/PuntoCash_Worker_Functional_Requirements_v1.md` (v2.0) | El acceso y la recuperación de contraseña, que esta consola reutiliza (**FR-AUTH-***, **FR-REC-***), y lo que hace el trabajador y aquí se consulta o se resuelve: jornadas, conteos billete a billete, movimientos de fondos, cambios de billetes, recuentos, operaciones con billetes, cierre forzado y alertas |
+| `../worker/PuntoCash_Worker_Functional_Requirements.md` (v2.0) | El acceso y la recuperación de contraseña, que esta consola reutiliza (**FR-AUTH-***, **FR-REC-***), y lo que hace el trabajador y aquí se consulta o se resuelve: jornadas, conteos billete a billete, movimientos de fondos, cambios de billetes, recuentos, operaciones con billetes, cierre forzado y alertas |
 | `PuntoCash_Super_Admin_Functional_Requirements_v1.md` | Lo que hace PuntoCash: sedes, operadores, servicios, catálogo de monedas, rangos de tasas, tarifas de giros y promociones de red (**FR-SA-***) |
 | `../kiosko/…` | El kiosco de autoservicio (**FR-AS-***) y la pantalla informativa (**FR-PANT-***), que leen de esta consola el contenido público de cada sede |
 
@@ -302,7 +302,7 @@ No se puede ver en la demo.
 
 ### 1.7 Formatos
 
-Rigen **FR-FMT-1 a FR-FMT-5** de `PuntoCash_Worker_Functional_Requirements_v1.md` §1.3. Además:
+Rigen **FR-FMT-1 a FR-FMT-5** de `PuntoCash_Worker_Functional_Requirements.md` §1.3. Además:
 
 **FR-AD-FMT-1 · Dinero por moneda.** El volumen y cualquier agregado de dinero se expresan **por moneda**, nunca convertidos a una moneda única. Vale para reportes, saldos de las fichas y cualquier cifra de dinero futura.
 
@@ -330,7 +330,7 @@ Rigen **FR-FMT-1 a FR-FMT-5** de `PuntoCash_Worker_Functional_Requirements_v1.md
 
 ### 1.8 Accesibilidad
 
-Rigen **FR-A11Y-1 a FR-A11Y-3** de `PuntoCash_Worker_Functional_Requirements_v1.md` §1.5. Además:
+Rigen **FR-A11Y-1 a FR-A11Y-3** de `PuntoCash_Worker_Functional_Requirements.md` §1.5. Además:
 
 **FR-AD-A11Y-1 · Destino actual.** El destino activo se marca como actual para las tecnologías de asistencia (`aria-current="page"`), no solo con color, en la barra lateral, en la barra inferior y en el cajón.
 
@@ -350,7 +350,7 @@ Rigen **FR-A11Y-1 a FR-A11Y-3** de `PuntoCash_Worker_Functional_Requirements_v1.
 - La sesión solo existe cuando el código se verifica **[R13]**.
 - El servidor guarda a quién pertenece el reto; el cliente solo entrega el código.
 
-**FR-AD-ACC-2 · Requisitos heredados.** Rigen en `/admin/login` y `/admin/verificacion` **FR-AUTH-1 a FR-AUTH-7** y **FR-2FA-1 a FR-2FA-32** de `PuntoCash_Worker_Functional_Requirements_v1.md` §2.3 a §2.10.
+**FR-AD-ACC-2 · Requisitos heredados.** Rigen en `/admin/login` y `/admin/verificacion` **FR-AUTH-1 a FR-AUTH-7** y **FR-2FA-1 a FR-2FA-32** de `PuntoCash_Worker_Functional_Requirements.md` §2.3 a §2.10.
 
 **FR-AD-ACC-3 · Lo propio de esta consola.**
 

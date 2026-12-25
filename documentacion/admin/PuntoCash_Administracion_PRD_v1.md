@@ -9,7 +9,7 @@
 
 **Alcance:** Las dos superficies de administración de PuntoCash — **Admin de sede** (`/admin`, la consola del mercante que administra una o varias sedes) y **Super Admin** (`/super-admin`, la consola de PuntoCash sobre toda su red). Ambas se tratan en un solo PRD porque comparten el mismo modelo de dominio y se distinguen por qué puede hacer cada una.
 
-**Documentos relacionados:** `PuntoCash_PRD_v2.md` (v2.5) es el PRD vigente del producto y define las reglas **R1–R13** y los requisitos de resultado **RP-1 a RP-16**, que esta capa hereda sin relajar y continúa a partir de RP-17. `PuntoCash_Worker_Functional_Requirements_v1.md` (v1.8) **§2.1** define la vinculación del equipo de caja que esta capa opera, **§2.3–§2.11** el acceso que hereda y **§2.13** la recuperación de contraseña que comparte. `PuntoCash_Kiosk_Autoservicio_Functional_Requirements_v1.md` (v1.3) **§1.1** define la vinculación del kiosco. `PuntoCash_Kiosk_Pantalla_Functional_Requirements_v1.md` (v1.4) **§7** define el origen único de datos públicos por sede que esta capa administra. El comportamiento pantalla por pantalla se especifica en `PuntoCash_Admin_Sede_Functional_Requirements_v1.md` —con `PuntoCash_Admin_Sede_Alcance_Pendiente_v1.md` para lo que esa consola aún no construye— y en `PuntoCash_Super_Admin_Functional_Requirements_v1.md`.
+**Documentos relacionados:** `PuntoCash_PRD_v2.md` (v2.5) es el PRD vigente del producto y define las reglas **R1–R13** y los requisitos de resultado **RP-1 a RP-16**, que esta capa hereda sin relajar y continúa a partir de RP-17. `PuntoCash_Worker_Functional_Requirements.md` (v1.8) **§2.1** define la vinculación del equipo de caja que esta capa opera, **§2.3–§2.11** el acceso que hereda y **§2.13** la recuperación de contraseña que comparte. `PuntoCash_Kiosk_Autoservicio_Functional_Requirements_v1.md` (v1.3) **§1.1** define la vinculación del kiosco. `PuntoCash_Kiosk_Pantalla_Functional_Requirements_v1.md` (v1.4) **§7** define el origen único de datos públicos por sede que esta capa administra. El comportamiento pantalla por pantalla se especifica en `PuntoCash_Admin_Sede_Functional_Requirements_v1.md` —con `PuntoCash_Admin_Sede_Alcance_Pendiente_v1.md` para lo que esa consola aún no construye— y en `PuntoCash_Super_Admin_Functional_Requirements_v1.md`.
 
 ---
 
@@ -70,7 +70,7 @@ La capa resuelve las cuatro con tres principios, que atraviesan todo este docume
 
 Ninguno de los dos roles nuevos es un rol de ejecución. Ninguna pantalla de `/admin` ni de `/super-admin` completa un servicio, mueve efectivo, invoca a un proveedor externo ni verifica la identidad de un cliente.
 
-**Acceso de los dos roles.** Ambas consolas usan el mismo acceso en dos pasos que Worker, sin variación: identificador y contraseña, y después un código de seis dígitos al correo registrado, con cinco minutos de vigencia, tres intentos y hasta tres envíos. Ninguna sesión existe hasta que ese código se verifica **[R13]**. Los FRD de esta capa remiten a `PuntoCash_Worker_Functional_Requirements_v1.md` §2.2–§2.12 en lugar de repetirlo, como ese documento previó (§2.2, punto 4). Las consolas de administración **no** se usan sobre equipos vinculados: se abren desde un navegador cualquiera, incluido un teléfono — condición necesaria, porque escanear el QR de vinculación de un equipo exige tener la consola a mano en un dispositivo con cámara.
+**Acceso de los dos roles.** Ambas consolas usan el mismo acceso en dos pasos que Worker, sin variación: identificador y contraseña, y después un código de seis dígitos al correo registrado, con cinco minutos de vigencia, tres intentos y hasta tres envíos. Ninguna sesión existe hasta que ese código se verifica **[R13]**. Los FRD de esta capa remiten a `PuntoCash_Worker_Functional_Requirements.md` §2.2–§2.12 en lugar de repetirlo, como ese documento previó (§2.2, punto 4). Las consolas de administración **no** se usan sobre equipos vinculados: se abren desde un navegador cualquiera, incluido un teléfono — condición necesaria, porque escanear el QR de vinculación de un equipo exige tener la consola a mano en un dispositivo con cámara.
 
 ---
 
@@ -257,7 +257,7 @@ Explícitamente no cubierto por esta versión, y pendiente de definición de neg
 
 ## Apéndice A · Terminología
 
-Amplía el Apéndice A de `PuntoCash_Worker_Functional_Requirements_v1.md` y el de `PuntoCash_PRD_v2.md`, ambos vigentes sin cambios.
+Amplía el Apéndice A de `PuntoCash_Worker_Functional_Requirements.md` y el de `PuntoCash_PRD_v2.md`, ambos vigentes sin cambios.
 
 | Término | Significado |
 | --- | --- |

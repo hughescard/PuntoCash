@@ -10,7 +10,7 @@
 | Documento | Qué define |
 | --- | --- |
 | `../PuntoCash_PRD_v2.md` | El producto completo y las reglas **R1–R13** y **RP-***, citadas aquí como **[R#]** |
-| `../worker/PuntoCash_Worker_Functional_Requirements_v1.md` (2.3) | **Buscar solicitud** (§5.3, **FR-SOL-***) y los flujos de caja que terminan lo que el kiosco prepara |
+| `../worker/PuntoCash_Worker_Functional_Requirements.md` (2.3) | **Buscar solicitud** (§5.3, **FR-SOL-***) y los flujos de caja que terminan lo que el kiosco prepara |
 | `PuntoCash_Kiosk_Pantalla_Functional_Requirements_v1.md` (2.0) | La pantalla informativa de la sede, que lee las mismas tasas |
 | `../admin/PuntoCash_Admin_Sede_Functional_Requirements_v1.md` | Vincular y desvincular el kiosco (**FR-AD-EQ-***) y las tasas de la sede (**FR-AD-TASA-***) |
 | `../admin/PuntoCash_Super_Admin_Functional_Requirements_v1.md` | Los servicios de cada sede, el catálogo de monedas y denominaciones y la tarifa de giros (**FR-SA-TAR-***), que este kiosco muestra (**FR-AS-TAR-1**) |

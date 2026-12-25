@@ -294,7 +294,7 @@ Lo que el producto terminado debe garantizar. Son criterios de negocio: cada uno
 
 ## Apéndice A · Terminología
 
-Amplía el Apéndice A de `PuntoCash_Worker_Functional_Requirements_v1.md` y el de `PuntoCash_PRD_v2.md`, ambos vigentes sin cambios. Los términos de dominio en español son el lenguaje del producto y no se traducen.
+Amplía el Apéndice A de `PuntoCash_Worker_Functional_Requirements.md` y el de `PuntoCash_PRD_v2.md`, ambos vigentes sin cambios. Los términos de dominio en español son el lenguaje del producto y no se traducen.
 
 | Término | Significado |
 | --- | --- |

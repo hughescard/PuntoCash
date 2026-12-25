@@ -9,7 +9,7 @@ Diseño del comprobante que imprime la caja en las cuatro operaciones del client
 
 | Documento | Versión |
 | --- | --- |
-| `PuntoCash_Worker_Functional_Requirements_v1.md` | 2.12 → **2.13** |
+| `PuntoCash_Worker_Functional_Requirements.md` | 2.12 → **2.13** |
 
 ---
 

@@ -13,7 +13,7 @@
 | `PuntoCash_Admin_Sede_PRD_v1.md` | Las reglas de la capa **A1–A14**, citadas aquí como **[A#]**, y **RP-17 a RP-26** |
 | `../PuntoCash_PRD_v2.md` | Las reglas de producto **R1–R13**, citadas como **[R#]** |
 | `PuntoCash_Admin_Sede_Functional_Requirements_v1.md` | La consola del mercante (**FR-AD-***): lo que esta consola observa y no toca, y las piezas que ambas comparten (detalle de jornada, cálculo y exportación de reportes, formulario de promoción) |
-| `../worker/PuntoCash_Worker_Functional_Requirements_v1.md` | El acceso en dos pasos y la recuperación de contraseña (**FR-AUTH-***, **FR-2FA-***, **FR-REC-***), y el detalle de las operaciones |
+| `../worker/PuntoCash_Worker_Functional_Requirements.md` | El acceso en dos pasos y la recuperación de contraseña (**FR-AUTH-***, **FR-2FA-***, **FR-REC-***), y el detalle de las operaciones |
 | `../kiosko/…` | El kiosco de autoservicio y la pantalla informativa, que leen de la capa de administración lo que cada sede exhibe |
 
 ## Cómo leer este documento

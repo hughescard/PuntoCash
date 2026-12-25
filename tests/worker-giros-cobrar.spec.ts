@@ -435,7 +435,7 @@ test.describe("Cobrar giro — Confirmar entrega", () => {
     await expect(onScreen(page, "Confirma la entrega del efectivo al beneficiario.")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Resumen de entrega" })).toBeVisible();
 
-    await expect(onScreen(page, "TR-260901-000245")).toBeVisible();
+    await expect(page.getByText("TR-260901-000245", { exact: true }).filter({ visible: true })).toBeVisible();
     await expect(onScreen(page, "María Pérez García")).toBeVisible();
     await expect(onScreen(page, "85010112345")).toBeVisible();
     await expect(page.getByText("2.500,00 CUP", { exact: true }).filter({ visible: true })).toBeVisible();

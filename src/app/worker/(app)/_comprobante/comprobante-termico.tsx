@@ -58,8 +58,10 @@ export function ComprobanteParaImprimir({
      hasta imprimir, y la primera impresión saldría con otra. Se pide antes. */
   React.useEffect(() => {
     const { fontFamily } = letraDeTicket.style;
-    void document.fonts.load(`400 10px ${fontFamily}`);
-    void document.fonts.load(`700 10px ${fontFamily}`);
+    for (const peso of [400, 700]) {
+      /* Si no llega, el papel sale con la letra de reserva. */
+      document.fonts.load(`${peso} 10px ${fontFamily}`).catch(() => undefined);
+    }
   }, []);
 
   if (!enElNavegador) return null;

@@ -4,7 +4,7 @@
 **Estado:** Línea base de entrega. Describe PuntoCash tal como está diseñado, implementado y aprobado, a la fecha de este documento.
 **Destinatarios:** Producto, negocio, liderazgo técnico, jefatura de proyecto y desarrollo.
 **Alcance:** El producto completo — aplicación **Worker** (mostrador) y **Kiosco** (autoservicio táctil + pantalla informativa de sucursal). Sustituye a `PuntoCash_Worker_PRD_v1.md` como documento de producto vigente; ese documento se conserva sin modificar como referencia histórica de cuando Worker era todo el producto.
-**Documentos complementarios:** `PuntoCash_Worker_Functional_Requirements_v1.md` (v1.5 — su §2 especifica el acceso completo: la vinculación del equipo de caja y la verificación en dos pasos), `PuntoCash_Kiosk_Autoservicio_Functional_Requirements_v1.md` (v1.3) y `PuntoCash_Kiosk_Pantalla_Functional_Requirements_v1.md` (v1.4) especifican el comportamiento funcional pantalla por pantalla de cada producto. Este documento no entra en ese nivel.
+**Documentos complementarios:** `PuntoCash_Worker_Functional_Requirements.md` (v1.5 — su §2 especifica el acceso completo: la vinculación del equipo de caja y la verificación en dos pasos), `PuntoCash_Kiosk_Autoservicio_Functional_Requirements_v1.md` (v1.3) y `PuntoCash_Kiosk_Pantalla_Functional_Requirements_v1.md` (v1.4) especifican el comportamiento funcional pantalla por pantalla de cada producto. Este documento no entra en ese nivel.
 **Nombre del archivo:** este es el único PRD vigente del producto y se llama `PuntoCash_PRD_v2.md`. Cualquier copia llamada `PuntoCash_Worker_PRD_v2.md` es una versión anterior de este mismo documento y no debe usarse.
 
 ---
@@ -188,13 +188,13 @@ Heredados de Worker (RP-1 a RP-8, ver `PuntoCash_Worker_PRD_v1.md` §7) y extend
 - **RP-13.** Autoservicio y Pantalla pueden terminar construidos con tecnologías distintas (por ejemplo, una app nativa y un producto web) sin que eso los exima de RP-12: ambos deben leer esos datos del **mismo origen administrado centralmente por sede**, nunca de dos copias que alguien deba mantener sincronizadas a mano. Las tasas que exhiben deben ser las mismas con las que esa sede cotiza. Este PRD no define la tecnología de ese origen ni la herramienta con que se administra — eso corresponde a la capa de administración, fuera del alcance de este documento — pero la propiedad de fuente única es, en sí misma, un requisito de producto. Detalle completo en `PuntoCash_Kiosk_Pantalla_Functional_Requirements_v1.md` §7.
 - **RP-14.** Una solicitud generada en cualquier terminal de autoservicio de una sede debe poder recuperarse desde cualquier caja de esa sede, con un código único y con un consumo que ocurra una sola vez aunque dos cajas lo intenten a la vez **[R6]**. Que la demostración guarde las solicitudes en el navegador es una simplificación que solo funciona con kiosco y Worker en el mismo equipo. Detalle completo en `PuntoCash_Kiosk_Autoservicio_Functional_Requirements_v1.md` §8.
 - **RP-15.** Un kiosco de autoservicio solo puede preparar solicitudes mientras está vinculado a una sede por un administrador de esa sede. Sin vínculo, lo único que muestra es la pantalla de vinculación; desvincularlo lo inhabilita al instante. Toda solicitud queda asociada a la sede del kiosco que la generó. La vinculación admite las dos vías, QR y código, y la credencial del dispositivo la emite y la revoca el sistema, nunca el propio terminal. Detalle completo en `PuntoCash_Kiosk_Autoservicio_Functional_Requirements_v1.md` §1.1.
-- **RP-16.** Ningún trabajador puede iniciar sesión en un equipo que no esté vinculado a una caja, ni en la caja de una sede que no es la suya. El vínculo del equipo con su caja lo crea y lo revoca solo el administrador de la sede, y el equipo lo recuerda; el inicio de sesión del trabajador no lo crea ni lo deshace, y nunca sustituye al segundo factor. Todo lo que se opera en un equipo queda registrado contra la caja de ese equipo. Detalle completo en `PuntoCash_Worker_Functional_Requirements_v1.md` §2.1.
+- **RP-16.** Ningún trabajador puede iniciar sesión en un equipo que no esté vinculado a una caja, ni en la caja de una sede que no es la suya. El vínculo del equipo con su caja lo crea y lo revoca solo el administrador de la sede, y el equipo lo recuerda; el inicio de sesión del trabajador no lo crea ni lo deshace, y nunca sustituye al segundo factor. Todo lo que se opera en un equipo queda registrado contra la caja de ese equipo. Detalle completo en `PuntoCash_Worker_Functional_Requirements.md` §2.1.
 
 ---
 
 ## Apéndice A · Terminología
 
-Además del Apéndice A de `PuntoCash_Worker_Functional_Requirements_v1.md`, que sigue vigente sin cambios, este documento añade:
+Además del Apéndice A de `PuntoCash_Worker_Functional_Requirements.md`, que sigue vigente sin cambios, este documento añade:
 
 | Término | Significado |
 | --- | --- |

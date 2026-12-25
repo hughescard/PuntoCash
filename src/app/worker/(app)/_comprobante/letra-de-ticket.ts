@@ -13,4 +13,6 @@ export const letraDeTicket = localFont({
   variable: "--font-ticket",
   display: "block",
   preload: false,
+  /* Sin la Arial ajustada que Next añade de reserva: no es de ancho fijo. La reserva está en `.pc-ticket`. */
+  adjustFontFallback: false,
 });

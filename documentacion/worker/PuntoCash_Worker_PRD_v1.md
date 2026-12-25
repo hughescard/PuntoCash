@@ -6,7 +6,7 @@
 **Alcance:** Únicamente la aplicación Worker.
 **Control de cambios — v1.2 (16/12/2026):** Una remesa tiene dos códigos que la identifican igual y no se repiten: el que le da Remmitte y el que le dio la agencia que la captó. El beneficiario puede cobrar con cualquiera de los dos. Sección afectada: R4.
 **Control de cambios — v1.1 (21/09/2026):** Ninguna operación puede realizarse sin una Jornada abierta. Cambio de moneda, que en v1 podía realizarse sin Jornada, pasa a exigirla y a registrar su efecto en efectivo como movimientos de caja asociados a ella. Secciones afectadas: §4 (Jornada, Movimiento de caja), §5.2, R1 y R7.
-**Documento complementario:** `PuntoCash_Worker_Functional_Requirements_v1.md` (FRD), que especifica el comportamiento funcional pantalla por pantalla. Este documento no entra en ese nivel.
+**Documento complementario:** `PuntoCash_Worker_Functional_Requirements.md` (FRD), que especifica el comportamiento funcional pantalla por pantalla. Este documento no entra en ese nivel.
 
 ---
 
