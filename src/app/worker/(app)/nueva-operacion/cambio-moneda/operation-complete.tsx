@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import type { Route } from "next";
-import { CircleCheck, FileText, Plus, Printer } from "lucide-react";
+import { CircleCheck, FileText, Plus } from "lucide-react";
 
 import { Button, Card, CardContent } from "@/components/ui";
 import { CurrencyFlag } from "@/components/patterns/currency-flag";
@@ -13,6 +13,7 @@ import { formatAppliedRate } from "./exchange-summary";
 import type { CompletedOperation } from "./flow-state";
 import { liquidacionComoLineas } from "../liquidacion";
 import { entregadoAlCliente } from "@/features/operations/entregado";
+import { ImprimirComprobante } from "../../_comprobante/imprimir-comprobante";
 
 /**
  * Result screen. There is no Back from here — the operation is registered, so
@@ -118,11 +119,8 @@ export function OperationComplete({
       </Card>
 
       <div className="pc-botonera mt-8 w-full sm:justify-center">
-        {/* Browser print against a receipt-only stylesheet; no PDF pipeline. */}
-        <Button variant="secondary" onClick={() => window.print()}>
-          <Printer aria-hidden="true" />
-          Imprimir comprobante
-        </Button>
+        {/* El comprobante térmico de 58 mm, del registro de la operación (FR-PRINT-1). */}
+        <ImprimirComprobante codigo={operation.code} />
 
         <Button variant="secondary" asChild>
           <Link href={`/worker/operaciones/${operation.code}` as Route}>

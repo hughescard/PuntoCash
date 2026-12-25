@@ -47,7 +47,8 @@ export interface TrabajadorEnSesion {
 export interface VistaDeCaja {
   trabajador: TrabajadorEnSesion;
   caja: { id: string; nombre: string };
-  sede: { id: string; nombre: string };
+  /** Con sus datos de contacto: encabezan el comprobante impreso (FR-PRINT-5). */
+  sede: { id: string; nombre: string; direccion: string; localidad: string; telefono: string };
   equipo: { id: string; label: string };
   summary: CajaSummary;
   /** La jornada abierta de la caja, sea de quien sea. */
@@ -187,7 +188,13 @@ export function armarVista(ctx: ContextoDeCaja, estado: EstadoDeCaja, now = new 
       initials: ctx.worker.initials,
     },
     caja: { id: ctx.register.id, nombre: ctx.register.name },
-    sede: { id: ctx.sede.id, nombre: ctx.sede.name },
+    sede: {
+      id: ctx.sede.id,
+      nombre: ctx.sede.name,
+      direccion: ctx.sede.address,
+      localidad: ctx.sede.locality,
+      telefono: ctx.sede.phone,
+    },
     equipo: ctx.terminal,
     summary: {
       register: ctx.register.name,

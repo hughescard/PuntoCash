@@ -217,8 +217,8 @@ test.describe("Operation Detail — giro enviado", () => {
     await page.getByRole("button", { name: "Imprimir comprobante" }).click();
     expect(printed).toBe(true);
 
-    // The print-only receipt is in the DOM but never on screen.
-    const receipt = page.locator("section.print\\:block");
+    // The thermal comprobante is in the DOM but never on screen (FR-PRINT-3).
+    const receipt = page.locator("body > .pc-comprobante-impreso");
     await expect(receipt).toHaveCount(1);
     await expect(receipt).toBeHidden();
   });

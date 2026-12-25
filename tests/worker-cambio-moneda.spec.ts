@@ -511,18 +511,16 @@ test.describe("result", () => {
     await expect(value).toHaveText(timestampPattern);
   });
 
-  test("the printable receipt uses the same canonical timestamp format", async ({
+  test("the printable receipt carries the operation date and time", async ({
     page,
   }) => {
-    // The receipt is `hidden print:block` — invisible in normal rendering,
-    // shown only under print media — but reuses the exact same formatDateTime
-    // call, so this exercises "wherever the operation displays its date/time".
+    // The thermal comprobante is the only thing on paper (FR-PRINT-3) and
+    // carries the operation's date and 24-hour time.
+    const receipt = page.locator("body > .pc-comprobante-impreso");
+    await expect(page.getByRole("button", { name: "Imprimir comprobante" })).toBeEnabled();
     await page.emulateMedia({ media: "print" });
-
-    const timestampPattern = /\b\d{2}\/\d{2}\/\d{4} · \d{2}:\d{2}\b/;
-    const label = page.getByText("Fecha y hora", { exact: true }).and(page.locator(":visible"));
-    const value = label.locator("xpath=following-sibling::*[1]");
-    await expect(value).toHaveText(timestampPattern);
+    await expect(receipt).toBeVisible();
+    await expect(receipt.locator(".pc-ticket").first()).toContainText(/\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/);
   });
 
   test("its detail link resolves instead of 404ing", async ({ page }) => {

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CircleDot, FileText, Mail, Palette, Table2, Type, Wallet } from "lucide-react";
+import { CircleDot, FileText, Mail, Palette, Receipt, Table2, Type, Wallet } from "lucide-react";
 
 import { AppSidebar } from "@/components/shell/app-shell";
 import { SidebarNavLink, type NavItem } from "@/components/shell/sidebar-nav";
@@ -23,6 +23,7 @@ const navItems: readonly NavItem[] = [
   /* La única entrada que no es un ancla: los correos no pueden representarse
      dentro de esta página, porque su documento lo reescribe otro programa. */
   { href: "/design-system/correos", label: "Correos", icon: Mail },
+  { href: "/design-system/comprobantes", label: "Comprobantes", icon: Receipt },
 ];
 
 export function DesignSystemSidebar(): React.JSX.Element {

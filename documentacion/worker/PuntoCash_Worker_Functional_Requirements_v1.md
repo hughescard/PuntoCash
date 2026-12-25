@@ -1,5 +1,5 @@
 # PuntoCash — Aplicación Worker
-## Documento de Requisitos Funcionales (FRD) · v2.12
+## Documento de Requisitos Funcionales (FRD) · v2.13
 
 **Alcance:** la aplicación del trabajador de caja, `/worker`. No cubre el kiosco de autoservicio ni las consolas de administración.
 
@@ -29,6 +29,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.13 | 25/12/2026 | **Comprobante impreso de las operaciones.** Impresora térmica de la caja, rollo de **58 mm**, con aspecto de ticket clásico: letra de ancho fijo, solo negro. **Dos copias iguales**, cada una en su página para que la impresora corte entre ellas. Encabezado con el logotipo monocromático de PuntoCash y el nombre, la dirección y el teléfono de la sede; contenido fijado por servicio. El resultado y el detalle imprimen el mismo papel, y solo de operaciones completadas. Al imprimir sale solo el comprobante (**FR-PRINT-1**, **FR-PRINT-3**, reescritos; **FR-PRINT-4 a 8**, nuevos). Sale de §16 «Para producción» |
 | 2.12 | 21/12/2026 | **Enviar giro: carné del beneficiario y datos que rechaza el proveedor.** El documento del beneficiario es su **carné de identidad**, de exactamente 11 dígitos, y se comprueba antes de enviar con «El carné de identidad tiene 11 dígitos.» (**FR-GE-3**). Si el proveedor rechaza datos del giro, no se registra nada y el mensaje nombra los campos rechazados (**FR-GE-20**, nuevo; código `datos-rechazados` en el Apéndice C). Lo mismo en el kiosco (FRD de Autoservicio **2.5**) |
 | 2.11 | 18/12/2026 | **Importe máximo en el cambio de moneda.** Lo que se teclea en el paso «Cambio» no puede pasar de 10.000.000,00 si es una divisa ni de 100.000.000,00 si es CUP, en los dos modos; por encima, el campo lo dice y no se cotiza. Corta errores de tecleo que antes se cotizaban sin aviso (**FR-CM-4a**, nuevo; código `importe-maximo` en el Apéndice C) |
 | 2.10 | 16/12/2026 | **Una remesa se cobra con cualquiera de sus dos códigos.** El que le da Remmitte y el que le dio la agencia que la captó (su referencia) identifican la misma remesa y ninguno se repite, así que el beneficiario puede traer uno u otro. El campo acepta el código tal como viene, con cualquier formato, y busca con algo escrito; la revisión, el resultado y el detalle lo llaman «Código de la agencia». El resultado del cobro lleva además beneficiario, documento, código de operación y trabajador, sin método de entrega. Deja de rechazarse la coincidencia con la referencia (**FR-RM-2**, **FR-RM-3**, **FR-RM-5**, **FR-RM-10**; regla **R4** del PRD de Worker; FRD de Autoservicio **FR-AS-RM-1**) |
@@ -181,11 +182,42 @@
 
 ### 1.7 Comprobante
 
-**FR-PRINT-1** Una operación tiene comprobante imprimible desde su resultado y desde su detalle; incluye la **liquidación** (§6.7) cuando la hay. No lleva identificadores internos ni metadatos del proveedor **[R10]**, ni saldos (§1.6).
+**FR-PRINT-1 · Qué tiene comprobante.** Cambio de moneda, Cobro de remesa, Envío de giro y Cobro de giro tienen comprobante impreso desde su resultado y desde su detalle, **solo si la operación está completada**. En el detalle de una operación en otro estado, el bloque «Comprobante» dice «Solo las operaciones completadas tienen comprobante.» y no ofrece imprimir. Los dos imprimen **el mismo papel**, armado con lo registrado de la operación, no con lo que tenía la pantalla. No lleva identificadores internos ni metadatos del proveedor **[R10]**, ni saldos (§1.6). Imprimir es imprimir: no hay archivo que descargar **[R11]**.
 
 **FR-PRINT-2** Caja ofrece «Imprimir resumen»: lista las monedas de la caja y su jornada, **sin saldos**.
 
-**FR-PRINT-3** **En la demostración no se imprime.** El diseño del comprobante para producción está pendiente; este requisito fija qué debe contener.
+**FR-PRINT-3 · Papel.** Impresora térmica de la caja, rollo de **58 mm** de ancho (48 mm imprimibles). **Solo negro**, sin grises. Al imprimir **sale solo el comprobante**: nada de la pantalla (cabecera, navegación, tarjetas) ocupa papel del rollo. El equipo de la caja tiene la impresora configurada con ese rollo y con **corte al final de cada página**.
+
+**FR-PRINT-4 · Dos copias.** Cada impresión saca dos copias **iguales**, cada una en su página para que la impresora corte entre ellas. No llevan rótulo de copia ni espacio para firmar.
+
+**FR-PRINT-5 · Encabezado.** Centrado, de arriba abajo: el **logotipo de PuntoCash** en su versión monocromática, a no menos de 25 mm de ancho; el **nombre de la sede** de la caja; su **dirección**; su **municipio y provincia**; «Tel.» y su **teléfono**. Nunca el nombre de la empresa que la administra. Tras una línea doble, el **servicio** en mayúsculas y cuatro líneas:
+
+| Etiqueta | Valor |
+| --- | --- |
+| Operación | Código de operación |
+| Fecha | Fecha y hora, «25/12/2026 13:36» |
+| Caja | Nombre de la caja |
+| Trabajador | Nombre del trabajador |
+
+**FR-PRINT-6 · Contenido por servicio.** Tras una línea discontinua, los códigos y las personas; tras una línea doble, la cuenta:
+
+| Servicio (título) | Códigos y personas | Cuenta |
+| --- | --- | --- |
+| Cambio de moneda | CLIENTE | Entrega · Tasa, como en el detalle («1 USD = 318,00 CUP»; **FR-OPD-12**) · **RECIBE** |
+| Cobro de remesa | Remesa (su código) · Ref. Agencia (el código de la agencia), si lo tiene · BENEFICIARIO | Importe, solo si difiere de lo entregado · **ENTREGADO** |
+| Envío de giro | CÓDIGO DEL GIRO, centrado y en grande, con «Para cobrar, el beneficiario debe dar este código», entre líneas discontinuas · Referencia, si la tiene · REMITENTE · BENEFICIARIO | Recibe (lo que llega al beneficiario) · Tarifa · **TOTAL** (lo cobrado) |
+| Cobro de giro | Giro (su código) · Referencia, si la tiene · BENEFICIARIO | Importe, solo si difiere de lo entregado · **ENTREGADO** |
+
+- **Persona:** rótulo en mayúsculas, nombre en negrita y documento con su tipo («CI 85010112345»).
+- **Total** (en negrita en la tabla): etiqueta y cifra en negrita y a mayor tamaño. Si se entregó en dos monedas (parte en CUP por falta de billetes, **FR-EF-19**), una cifra por renglón.
+- Debajo del total, las líneas de la **liquidación** (**FR-EF-19**), si la hay. El vuelto se rotula «Vuelto».
+- Lo entregado es lo que se llevó el cliente (**FR-EF-21**).
+
+**FR-PRINT-7 · Pie.** Tras una línea doble, «Gracias por su visita», centrado.
+
+**FR-PRINT-8 · Composición.** Letra de ancho fijo (Cousine), a un cuerpo en el que caben 32 caracteres por renglón; el logotipo conserva la tipografía de la marca. Etiqueta a la izquierda y valor a la derecha; si no caben en un renglón, el valor pasa al siguiente, alineado a la derecha. La letra va con la aplicación, para que el papel salga igual en cualquier caja.
+
+**Ver en la demo:** `/design-system/comprobantes` enseña el comprobante de los cuatro servicios, a tamaño real o ampliado. En una caja, terminar una operación y pulsar «Imprimir comprobante»; la vista previa de impresión es el papel.
 
 ---
 
@@ -1328,7 +1360,6 @@ Lo entregado según **FR-EF-21**.
 | Alertas evaluadas en el servidor al registrar cada movimiento, con notificación | **FR-ALE-1**, **FR-AD-ALE-*** |
 | Llamada al proveedor dentro de la acción que registra la operación; sin consulta suelta de «¿alcanza?» | **FR-EF-18** |
 | Algoritmo de reserva según demanda | **FR-EF-9** |
-| Diseño del comprobante imprimible | **FR-PRINT-1** |
 | Fotos del carné cifradas en un almacén de ficheros, con su política de conservación | **FR-CARNE-10** |
 | Credencial del equipo emitida y revocada por el servidor | **FR-DEV-7** |
 

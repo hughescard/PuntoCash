@@ -2,18 +2,18 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { CircleCheck, FileText, Printer } from "lucide-react";
+import { CircleCheck, FileText } from "lucide-react";
 
 import { Button, Card, CardContent } from "@/components/ui";
 import { CurrencyFlag } from "@/components/patterns/currency-flag";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { findCajaCurrency } from "@/features/caja/caja-data";
 import { senderFullName, type BeneficiaryValues, type SenderValues } from "./giro-types";
-import { municipalityLabel, provinceLabel } from "./giro-validation";
 import { useCaja } from "@/features/caja/use-caja";
 import type { OperationLiquidation, TarifaDelGiro } from "@/features/operations/operations-history";
 import { desgloseDeTarifa } from "./cotizacion-de-giro";
 import { liquidacionComoLineas } from "../../liquidacion";
+import { ImprimirComprobante } from "../../../_comprobante/imprimir-comprobante";
 
 /** "🇨🇺 500,00 CUP" — the approved amount treatment for Importe. */
 function MoneyWithFlag({ amount, currency }: { amount: number; currency: string }) {
@@ -25,7 +25,7 @@ function MoneyWithFlag({ amount, currency }: { amount: number; currency: string 
   );
 }
 
-/** Everything the Result screen and its printable receipt need — frozen at confirmation time. */
+/** Everything the Result screen needs — frozen at confirmation time. The paper comes from the operation record (`_comprobante/`). */
 export interface GiroCompleted {
   operationCode: string;
   giroCode: string;
@@ -102,10 +102,7 @@ export function GiroResult({ completed }: { completed: GiroCompleted }): React.J
         </p>
 
         <div className="pc-botonera mt-7 sm:justify-center">
-          <Button variant="secondary" onClick={() => window.print()}>
-            <Printer aria-hidden="true" />
-            Imprimir comprobante
-          </Button>
+          <ImprimirComprobante codigo={completed.operationCode} />
           <Button asChild>
             <Link href="/worker/operaciones">
               <FileText aria-hidden="true" />
@@ -114,72 +111,7 @@ export function GiroResult({ completed }: { completed: GiroCompleted }): React.J
           </Button>
         </div>
       </div>
-
-      <PrintableGiroReceipt completed={completed} currencyLabel={currencyLabel} />
     </>
-  );
-}
-
-/** Same `hidden print:block` mechanism every other PuntoCash receipt already uses. */
-function PrintableGiroReceipt({
-  completed,
-  currencyLabel,
-}: {
-  completed: GiroCompleted;
-  currencyLabel: string;
-}) {
-  const CAJA_SUMMARY = useCaja().summary;
-  const { beneficiary } = completed;
-  return (
-    <section className="hidden print:block" aria-hidden="true">
-      <h1 style={{ fontSize: "18px", fontWeight: 700 }}>PuntoCash · Comprobante de giro</h1>
-      <p style={{ marginTop: 4 }}>Giros</p>
-
-      <dl style={{ marginTop: 16, lineHeight: 1.7 }}>
-        <ReceiptLine label="Código de operación" value={completed.operationCode} />
-        <ReceiptLine label="Código del giro" value={completed.giroCode} />
-        {completed.giroReference ? <ReceiptLine label="Referencia" value={completed.giroReference} /> : null}
-        <ReceiptLine label="Remitente" value={senderFullName(completed.sender)} />
-        <ReceiptLine label="Beneficiario" value={beneficiary.receiverName} />
-        <ReceiptLine label="Carné del beneficiario" value={beneficiary.receiverIdentification} />
-        <ReceiptLine
-          label="Provincia / Municipio"
-          value={`${provinceLabel(beneficiary.receiverProvince)} / ${municipalityLabel(beneficiary.receiverProvince, beneficiary.receiverMunicipality)}`}
-        />
-        <ReceiptLine
-          label="Recibe el beneficiario"
-          value={formatMoney({ amount: completed.deliveryAmount, currency: completed.senderCurrency })}
-        />
-        <ReceiptLine
-          label="Tarifa"
-          value={
-            formatMoney({ amount: completed.tarifa.cobrada, currency: completed.senderCurrency }) +
-            (completed.tarifa.porcentaje > 0 ? ` (${desgloseDeTarifa(completed.tarifa, completed.senderCurrency)})` : "")
-          }
-        />
-        <ReceiptLine
-          label="Total cobrado"
-          value={formatMoney({ amount: completed.tarifa.total, currency: completed.senderCurrency })}
-        />
-        <ReceiptLine label="Moneda" value={currencyLabel} />
-        {liquidacionComoLineas(completed.liquidacion).map((l) => (
-          <ReceiptLine key={l.etiqueta} label={l.etiqueta} value={l.valor} />
-        ))}
-        <ReceiptLine label="Método de entrega" value="Recogida" />
-        <ReceiptLine label="Caja" value={CAJA_SUMMARY.register} />
-        <ReceiptLine label="Trabajador" value={CAJA_SUMMARY.worker} />
-        <ReceiptLine label="Fecha y hora" value={formatDateTime(new Date(completed.completedAt))} />
-      </dl>
-    </section>
-  );
-}
-
-function ReceiptLine({ label, value }: { label: string; value: string }) {
-  return (
-    <div style={{ display: "flex", justifyContent: "space-between", gap: 24 }}>
-      <dt style={{ color: "#6B7280" }}>{label}</dt>
-      <dd style={{ fontWeight: 600 }}>{value}</dd>
-    </div>
   );
 }
 

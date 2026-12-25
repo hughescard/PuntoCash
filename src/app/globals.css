@@ -213,8 +213,9 @@
     background: #fff;
   }
 
-  /* Application chrome carries no meaning on a printed comprobante. */
-  header,
+  /* Application chrome carries no meaning on a printed comprobante. La cabecera
+     del propio comprobante (logo y sede) sí se imprime. */
+  header:not(.pc-ticket__cabecera),
   nav[aria-label] {
     display: none !important;
   }
@@ -223,6 +224,148 @@
     overflow: visible !important;
     padding: 0 !important;
   }
+
+  /* Con un comprobante térmico en la página, sale solo él: el resto no gasta
+     papel del rollo (FR-PRINT-4). */
+  body:has(> .pc-comprobante-impreso) > :not(.pc-comprobante-impreso) {
+    display: none !important;
+  }
+
+  .pc-comprobante-impreso {
+    page: comprobante;
+  }
+}
+
+@media screen {
+  .pc-comprobante-impreso {
+    display: none;
+  }
+}
+
+/* El rollo de 58 mm no tiene márgenes que añadir: el ancho de la tira es el del papel. */
+@page comprobante {
+  margin: 0;
+}
+
+/* =============================================================================
+   Comprobante térmico de 58 mm (FR-PRINT-4 a 8)
+   Ticket clásico: letra de ancho fijo, solo negro (en una térmica un gris sale
+   tramado) y 48 mm útiles, que son los que imprime un rollo de 58. A este
+   cuerpo caben 32 caracteres por renglón. Medidas en mm y pt, las del papel.
+   ========================================================================== */
+
+.pc-ticket {
+  box-sizing: border-box;
+  width: 58mm;
+  padding: 5mm 5mm 7mm;
+  background: #fff;
+  color: #000;
+  font-family: var(--font-ticket), "Liberation Mono", "Courier New", monospace;
+  font-size: 7.1pt;
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+}
+
+.pc-ticket + .pc-ticket {
+  break-before: page;
+}
+
+/* Solo en la página de muestra (/design-system/comprobantes). */
+.pc-tickets--muestra .pc-ticket {
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.12);
+}
+
+.pc-tickets--ampliado {
+  zoom: 1.6;
+}
+
+.pc-ticket__cabecera,
+.pc-ticket__giro,
+.pc-ticket__pie {
+  text-align: center;
+  text-wrap: balance;
+}
+
+.pc-ticket__logo {
+  gap: 1.6mm;
+  margin-bottom: 3mm;
+  font-family: var(--font-sans);
+}
+
+.pc-ticket__logo > svg {
+  height: 6.6mm;
+}
+
+.pc-ticket__logo > span > span {
+  font-size: 13.5pt;
+}
+
+.pc-ticket__regla {
+  margin: 1.8mm 0;
+  border: 0;
+  border-top: 0.3mm dashed #000;
+}
+
+.pc-ticket__regla--doble {
+  height: 0.95mm;
+  border-top-style: solid;
+  border-bottom: 0.3mm solid #000;
+}
+
+.pc-ticket__titulo {
+  margin-bottom: 1.6mm;
+  font-size: 10pt;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.pc-ticket__linea,
+.pc-ticket__total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 2mm;
+}
+
+.pc-ticket__linea dd,
+.pc-ticket__total dd {
+  margin-left: auto;
+  text-align: right;
+}
+
+.pc-ticket__rotulo,
+.pc-ticket__total dt {
+  text-transform: uppercase;
+}
+
+.pc-ticket__nombre {
+  font-weight: 700;
+}
+
+.pc-ticket__giro-codigo {
+  margin: 0.6mm 0;
+  font-size: 13pt;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.pc-ticket__quien {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6mm;
+}
+
+.pc-ticket__total {
+  align-items: baseline;
+  margin: 0.6mm 0;
+  font-size: 9.6pt;
+  font-weight: 700;
+}
+
+/* Con dos monedas, una por renglón y las dos a la derecha. */
+.pc-ticket__total dd + dd {
+  flex-basis: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
