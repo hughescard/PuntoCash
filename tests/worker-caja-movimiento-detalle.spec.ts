@@ -27,7 +27,7 @@ function onScreen(page: Page, text: string | RegExp) {
 }
 
 /*
- * La jornada abre con 1.200 EUR, paga un giro y cierra con un faltante de
+ * La jornada abre con 1,200 EUR, paga un giro y cierra con un faltante de
  * 200 EUR —falta el billete de 200—, con su nota: la ficha de un ajuste de
  * cierre se comprueba sobre él. «Ajustar efectivo» ya no existe (10/11/2026).
  */
@@ -153,7 +153,7 @@ test.describe("cash movement detail — Ajuste de cierre", () => {
     expect(hasRegionalIndicator, "hay un emoji de bandera en la pantalla").toBe(false);
 
     // Importe con signo explícito y sello de tiempo en el formato del manual.
-    await expect(onScreen(page, /−200,00 EUR|-200,00 EUR/).first()).toBeVisible();
+    await expect(onScreen(page, /−200\.00 EUR|-200\.00 EUR/).first()).toBeVisible();
     await expect(onScreen(page, /\d{2}\/\d{2}\/\d{4} · \d{2}:\d{2}/).first()).toBeVisible();
 
     // Contexto: la caja, quién lo registró y la jornada **histórica**, no la de hoy.
@@ -175,7 +175,7 @@ test.describe("cash movement detail — Ajuste de cierre", () => {
     await expect(page.getByText("Movimiento", { exact: true }).filter({ visible: true }).first()).toBeVisible();
     await expect(page.getByText("Saldo anterior")).toHaveCount(0);
     await expect(page.getByText("Saldo resultante")).toHaveCount(0);
-    await expect(page.getByText("1.000,00")).toHaveCount(0);
+    await expect(page.getByText("1,000.00")).toHaveCount(0);
 
     /* Un ajuste no nace de una operación, así que la tarjeta de operación
        relacionada **no** se dibuja: dibujarla vacía afirmaría que hay una. */
@@ -205,7 +205,7 @@ test.describe("cash movement detail — Fondeo inicial (live)", () => {
     await expect(page.getByRole("heading", { name: "Movimiento de caja" })).toBeVisible();
     await expect(onScreen(page, "Fondeo inicial").first()).toBeVisible();
     await expect(onScreen(page, "Entrada").first()).toBeVisible();
-    await expect(onScreen(page, "+1.200,00 EUR").first()).toBeVisible();
+    await expect(onScreen(page, "+1,200.00 EUR").first()).toBeVisible();
     await expect(page.getByText("Saldo resultante")).toHaveCount(0);
 
     // No adjustment-specific fields are fabricated for this concept.

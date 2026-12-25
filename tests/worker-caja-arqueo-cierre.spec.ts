@@ -69,19 +69,19 @@ test.describe("arqueo y cierre — a ciegas, billete a billete", () => {
     await goToCierre(page);
     for (const currency of ["CUP", "USD", "EUR", "GBP"]) await expect(page.getByRole("region", { name: `Conteo de ${currency}` })).toBeVisible();
     await expect(page.getByLabel("Billetes de 100 USD")).toBeVisible();
-    await expect(page.getByLabel("Monedas de 0,25 USD")).toBeVisible();
-    await expect(page.getByText("200.000,00")).toHaveCount(0);
-    await expect(page.getByText("4.250,00")).toHaveCount(0);
+    await expect(page.getByLabel("Monedas de 0.25 USD")).toBeVisible();
+    await expect(page.getByText("200,000.00")).toHaveCount(0);
+    await expect(page.getByText("4,250.00")).toHaveCount(0);
     await expect(page.getByText("Saldo esperado")).toHaveCount(0);
     await expect(page.getByText("Diferencia")).toHaveCount(0);
     /* Lo que suma el propio conteo, sí. */
     await page.getByLabel("Billetes de 100 USD").fill("3");
-    await expect(page.getByTestId("total-USD")).toHaveText("300,00 USD");
+    await expect(page.getByTestId("total-USD")).toHaveText("300.00 USD");
   });
 
   test("una fila que no es un número entero no deja seguir", async ({ page }) => {
     await goToCierre(page);
-    await page.getByLabel("Billetes de 100 USD").fill("1,5");
+    await page.getByLabel("Billetes de 100 USD").fill("1.5");
     await page.getByRole("button", { name: "Continuar" }).click();
     await expect(page.getByText("Escribe cuántas unidades hay, en números enteros.")).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -93,7 +93,7 @@ test.describe("arqueo y cierre — a ciegas, billete a billete", () => {
     await page.getByRole("button", { name: "Continuar" }).click();
     const aviso = page.getByRole("dialog");
     await expect(aviso.getByRole("heading", { name: "Los valores introducidos no podrán ser cambiados" })).toBeVisible();
-    await expect(aviso.getByText("4.240,00 USD")).toBeVisible();
+    await expect(aviso.getByText("4,240.00 USD")).toBeVisible();
     await aviso.getByRole("button", { name: "Seguir contando" }).click();
     await expect(page.getByLabel("Billetes de 20 USD")).toHaveValue("2");
     await page.goto("/worker/caja");
@@ -104,7 +104,7 @@ test.describe("arqueo y cierre — a ciegas, billete a billete", () => {
     await cerrarContando(page, { ...CUADRA, USD: "4240" });
     const ventana = page.getByRole("dialog");
     await expect(ventana.getByRole("heading", { name: "Caja cerrada · explica las diferencias" })).toBeVisible();
-    await expect(ventana.getByText("−10,00 USD")).toBeVisible();
+    await expect(ventana.getByText("−10.00 USD")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(ventana).toBeVisible();
     await expect(ventana.getByRole("button", { name: "Cerrar", exact: true })).toHaveCount(0);
@@ -172,7 +172,7 @@ test.describe("arqueo y cierre — confirmation", () => {
     const movements = page.getByRole("table").first();
     const row = movements.locator("tbody tr").filter({ hasText: "Ajuste de cierre" }).filter({ hasText: "USD" });
     await expect(row.getByText("Salida", { exact: true })).toBeVisible();
-    await expect(row.getByText("−10,00", { exact: true })).toBeVisible();
+    await expect(row.getByText("−10.00", { exact: true })).toBeVisible();
     await row.getByRole("link", { name: /^Ver (la operación|el movimiento)/ }).click();
     await expect(page.getByText("Detalle del ajuste de cierre")).toBeVisible();
     await expect(page.getByText("Conteo repetido.").filter({ visible: true }).first()).toBeVisible();

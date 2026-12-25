@@ -143,7 +143,7 @@ test("una moneda que no está en el catálogo no lleva tarifa", () => {
 test("la auditoría lee la política en una línea", () => {
   const cifra = (v: number) => String(v);
   expect(resumenDeTarifa({ minimo: 10, tramos: TRAMOS }, cifra)).toBe(
-    "Mínimo 10 · de 10 a 100: 3 · más de 100 hasta 500: 1 + 2 % · más de 500: 1,5 %",
+    "Mínimo 10 · de 10 a 100: 3 · más de 100 hasta 500: 1 + 2 % · más de 500: 1.5 %",
   );
 });
 
@@ -155,11 +155,11 @@ test("la tarifa se redondea al alza, al múltiplo de la denominación más peque
   expect(redondearAlAlza(25, 5)).toBe(25);
 
   const usd = { tramos: TRAMOS };
-  /* 1 + 2 % de 123,45 = 3,469 → 3,47. */
+  /* 1 + 2 % de 123.45 = 3.469 → 3.47. */
   expect(calcularTarifa(usd, 123.45, 0.01)).toEqual({ tramo: 1, fijo: 1, porcentaje: 2, exacta: 3.469, cobrada: 3.47 });
   /* Sin céntimos ni monedas: el mismo giro paga 5. */
   expect(calcularTarifa(usd, 123.45, 5).cobrada).toBe(5);
-  /* 1,5 % de 1.000 = 15, que ya es múltiplo de 5. */
+  /* 1.5 % de 1,000 = 15, que ya es múltiplo de 5. */
   expect(calcularTarifa(usd, 1000, 5).cobrada).toBe(15);
 });
 
@@ -179,7 +179,7 @@ test("no se retira una denominación si la tarifa de giros deja de poder cobrars
   /* Sin tarifa, nada lo impide. */
   expect(GUARDA_DE_TARIFAS.impide("GBP", [50])).toBeNull();
 
-  /* El peso cubano: sin el billete de 1 el más pequeño es el de 3, y el mínimo de 1.000 no se paga. */
+  /* El peso cubano: sin el billete de 1 el más pequeño es el de 3, y el mínimo de 1,000 no se paga. */
   expect(retiroQueImpideLaTarifa("CUP", 1)).toEqual(["el giro mínimo", "el límite del tramo 1", "el límite del tramo 2", "el fijo del tramo 2"]);
   expect(retirarDenominacion(GLOBAL_SCOPE, "CUP", 1, new Date(), GUARDA_DE_TARIFAS)).toEqual({ ok: false, reason: "la-usa-una-tarifa" });
   expect(denominacionesDe("CUP").some((d) => d.valor === 1)).toBe(true);
@@ -195,7 +195,7 @@ test.describe("cotizar un giro", () => {
     expect(llegar).toMatchObject({ ok: true, value: { giro: 100, total: 103, vuelto: 0 } });
     const enviar = cotizarGiro(usd, 0.01, "enviar", 103);
     expect(enviar).toMatchObject({ ok: true, value: { giro: 100, total: 103, vuelto: 0 } });
-    /* 1 + 2 % redondeado al alza: con 104 llegan 100,98 y no sobra nada. */
+    /* 1 + 2 % redondeado al alza: con 104 llegan 100.98 y no sobra nada. */
     expect(cotizarGiro(usd, 0.01, "enviar", 104)).toMatchObject({ ok: true, value: { giro: 100.98, total: 104, vuelto: 0 } });
   });
 
@@ -227,7 +227,7 @@ test.describe("cotizar un giro", () => {
 
   test("si un tramo superior sale más barato, se envía el giro mayor", () => {
     const t = { minimo: 10, tramos: [T(100, 10, 0), T(null, 0, 1)] };
-    /* Con 105: en el primer tramo llegarían 95; en el segundo, 103,96. */
+    /* Con 105: en el primer tramo llegarían 95; en el segundo, 103.96. */
     expect(cotizarGiro(t, 0.01, "enviar", 105)).toMatchObject({ ok: true, value: { giro: 103.96 } });
   });
 });

@@ -31,7 +31,7 @@ const USD = [100, 50, 20, 10, 5, 2, 1].map((valor) => ({ valor, tipo: "billete" 
 
 test.describe("Billetes", () => {
   test("suma, resta y total con céntimos sin errores de coma flotante", () => {
-    const a = { "2000": 2, "25": 3 }; // 2 × 20 y 3 × 0,25
+    const a = { "2000": 2, "25": 3 }; // 2 × 20 y 3 × 0.25
     const b = { "2000": -1, "10": 4 };
     expect(totalDe(a)).toBe(40.75);
     expect(sumar(a, b)).toEqual({ "2000": 1, "25": 3, "10": 4 });
@@ -66,8 +66,8 @@ test.describe("Billetes", () => {
 
   test("una denominación se escribe como está impresa", () => {
     expect(formatoDeDenominacion(20)).toBe("20");
-    expect(formatoDeDenominacion(0.25)).toBe("0,25");
-    expect(formatoDeDenominacion(100000)).toBe("100.000");
+    expect(formatoDeDenominacion(0.25)).toBe("0.25");
+    expect(formatoDeDenominacion(100000)).toBe("100,000");
   });
 });
 

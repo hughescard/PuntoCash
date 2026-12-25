@@ -264,7 +264,7 @@ test.describe("Cobrar giro — Giro no encontrado", () => {
     await expect(onScreen(page, "Giro no encontrado")).toBeVisible({ timeout: 5000 });
     // Nothing about the underlying giro leaks — no beneficiary, no amount.
     await expect(onScreen(page, "María Pérez García")).toHaveCount(0);
-    await expect(onScreen(page, /2\.500,00/)).toHaveCount(0);
+    await expect(onScreen(page, /2,500\.00/)).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Revisar giro" })).toHaveCount(0);
   });
 
@@ -306,7 +306,7 @@ test.describe("Cobrar giro — Revisar giro", () => {
 
     await expect(page.getByRole("heading", { name: "Datos del giro" })).toBeVisible();
     await expect(onScreen(page, "TR-260901-000245")).toBeVisible();
-    await expect(onScreen(page, "2.500,00 CUP")).toBeVisible();
+    await expect(onScreen(page, "2,500.00 CUP")).toBeVisible();
     await expect(onScreen(page, "CUP · Peso cubano")).toBeVisible();
     await expect(onScreen(page, "Recogida")).toBeVisible();
     await expect(onScreen(page, "REF-GIRO-245")).toBeVisible();
@@ -321,7 +321,7 @@ test.describe("Cobrar giro — Revisar giro", () => {
   });
 
   test("shows the currency flag next to the amount", async ({ page }) => {
-    const amount = page.locator("dd", { hasText: "2.500,00 CUP" }).first();
+    const amount = page.locator("dd", { hasText: "2,500.00 CUP" }).first();
     await expect(amount.locator("svg")).toHaveCount(1);
   });
 
@@ -438,7 +438,7 @@ test.describe("Cobrar giro — Confirmar entrega", () => {
     await expect(page.getByText("TR-260901-000245", { exact: true }).filter({ visible: true })).toBeVisible();
     await expect(onScreen(page, "María Pérez García")).toBeVisible();
     await expect(onScreen(page, "85010112345")).toBeVisible();
-    await expect(page.getByText("2.500,00 CUP", { exact: true }).filter({ visible: true })).toBeVisible();
+    await expect(page.getByText("2,500.00 CUP", { exact: true }).filter({ visible: true })).toBeVisible();
     await expect(onScreen(page, "CUP · Peso cubano")).toBeVisible();
     await expect(onScreen(page, "Caja 03").first()).toBeVisible();
     /* Como en la remesa, los billetes de la entrega se ven antes de confirmar. */
@@ -548,7 +548,7 @@ test.describe("Cobrar giro — payout completed", () => {
     await expect(onScreen(page, "TR-260901-000245")).toBeVisible();
     await expect(onScreen(page, "María Pérez García")).toBeVisible();
     await expect(onScreen(page, "85010112345")).toBeVisible();
-    await expect(onScreen(page, "2.500,00 CUP")).toBeVisible();
+    await expect(onScreen(page, "2,500.00 CUP")).toBeVisible();
     await expect(onScreen(page, "CUP · Peso cubano")).toBeVisible();
     // Scoped to the receipt: the shell header names the same Caja and worker.
     // Scoped to the screen: the shell header names the same Caja and worker,
@@ -591,13 +591,13 @@ test.describe("Cobrar giro — payout completed", () => {
     const row = rows.first();
     await expect(row).toContainText("Pago de giro");
     await expect(row).toContainText("Salida");
-    await expect(row).toContainText("−2.500,00");
+    await expect(row).toContainText("−2,500.00");
     // Commercial movements route through their Operation Detail — they carry
     // an operation code and no "Ver detalle" action of their own.
     await expect(row.getByRole("link", { name: /^Ver el movimiento/ })).toHaveCount(0);
 
     // Sin saldos en Worker: el pago está en el libro, no el saldo que dejó.
-    await expect(page.getByText("47.500,00")).toHaveCount(0);
+    await expect(page.getByText("47,500.00")).toHaveCount(0);
   });
 
   test("registers one payout operation whose client is the beneficiary", async ({ page }) => {
@@ -609,7 +609,7 @@ test.describe("Cobrar giro — payout completed", () => {
       .first();
     await expect(row).toContainText("María Pérez García");
     await expect(row).toContainText("Completada");
-    await expect(row).toContainText("2.500,00");
+    await expect(row).toContainText("2,500.00");
   });
 
   test("the payout Operation Detail shows the giro and the cash impact", async ({ page }) => {
@@ -624,7 +624,7 @@ test.describe("Cobrar giro — payout completed", () => {
     await expect(page.getByRole("heading", { name: "Detalle de operación" })).toBeVisible();
     await expect(onScreen(page, "Giro cobrado")).toBeVisible();
     await expect(onScreen(page, "María Pérez García").first()).toBeVisible();
-    await expect(onScreen(page, "2.500,00 CUP").first()).toBeVisible();
+    await expect(onScreen(page, "2,500.00 CUP").first()).toBeVisible();
     // Raw discriminators never surface as labels.
     await expect(onScreen(page, "payout")).toHaveCount(0);
     await expect(onScreen(page, "COMPLETED")).toHaveCount(0);
@@ -673,7 +673,7 @@ test.describe("Enviar giro then Cobrar giro", () => {
     await reviewGiro(page, giroCode);
 
     await expect(onScreen(page, "Ana Beltrán Soto")).toBeVisible();
-    await expect(onScreen(page, "1.000,00 CUP")).toBeVisible();
+    await expect(onScreen(page, "1,000.00 CUP")).toBeVisible();
     await expect(onScreen(page, "Lista para pago")).toBeVisible();
   });
 });

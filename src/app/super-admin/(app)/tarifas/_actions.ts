@@ -13,7 +13,7 @@ import {
   type TramoDeTarifa,
 } from "@/features/network/tarifas";
 import { getSuperAdminSession } from "@/features/super-admin/session-server";
-import { formatAmount } from "@/lib/format";
+import { formatAmount, leerCifra } from "@/lib/format";
 import { mensajeDeTarifa } from "./mensajes";
 
 /**
@@ -23,11 +23,8 @@ import { mensajeDeTarifa } from "./mensajes";
 
 export type ResultadoTarifa = { ok: true; mensaje: string } | { ok: false; error: string; tramo?: number } | null;
 
-/** «2,5» o «2.5» → 2.5. Lo vacío o lo que no es número, NaN. */
-function cifra(v: FormDataEntryValue | null): number {
-  const t = String(v ?? "").trim().replace(/\s/g, "").replace(",", ".");
-  return t === "" ? Number.NaN : Number(t);
-}
+/** Lo vacío o lo que no es número, NaN. */
+const cifra = (v: FormDataEntryValue | null): number => leerCifra(String(v ?? ""));
 
 const cifraDeAuditoria = (v: number) => formatAmount(v, 2);
 

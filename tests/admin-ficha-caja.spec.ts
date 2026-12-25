@@ -19,7 +19,7 @@ test.describe("Ficha de caja", () => {
     await signInAsAdmin(page, MARTA);
     await page.goto("/admin/cajas/sede-vedado%3Acaja-01");
     const pendientes = page.getByRole("list", { name: "Pendiente de aprobar" });
-    await expect(pendientes).toContainText("Reposición +100,00 USD");
+    await expect(pendientes).toContainText("Reposición +100.00 USD");
     await expect(pendientes).not.toContainText(/Sobrante|Faltante/);
   });
 

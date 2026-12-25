@@ -15,6 +15,7 @@ import {
 import { definirRango, retirarRango, sedesConTasa, type RangoWriteDenial } from "@/features/network/rates";
 import { isMotivoValido, MOTIVO_MIN_LENGTH } from "@/features/network/sedes";
 import { getSuperAdminSession } from "@/features/super-admin/session-server";
+import { leerCifra } from "@/lib/format";
 
 /**
  * Las escrituras de Monedas y tasas: definir, cambiar y retirar el rango de
@@ -39,11 +40,8 @@ const MENSAJE: Record<RangoWriteDenial, string> = {
   "sin-rango": "Esta moneda ya no tiene rango. Recarga para ver su estado.",
 };
 
-/** «318,5» o «318.5» → 318.5. Lo vacío o lo que no es número, NaN. */
-function cifra(v: FormDataEntryValue | null): number {
-  const t = String(v ?? "").trim().replace(",", ".");
-  return t === "" ? Number.NaN : Number(t);
-}
+/** Lo vacío o lo que no es número, NaN. */
+const cifra = (v: FormDataEntryValue | null): number => leerCifra(String(v ?? ""));
 
 const intervalo = (i: { min: number; max: number }) => `${i.min}–${i.max}`;
 

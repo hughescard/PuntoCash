@@ -15,7 +15,7 @@ import { desgloseDeTarifa } from "./cotizacion-de-giro";
 import { liquidacionComoLineas } from "../../liquidacion";
 import { ImprimirComprobante } from "../../../_comprobante/imprimir-comprobante";
 
-/** "🇨🇺 500,00 CUP" — the approved amount treatment for Importe. */
+/** "🇨🇺 500.00 CUP" — the approved amount treatment for Importe. */
 function MoneyWithFlag({ amount, currency }: { amount: number; currency: string }) {
   return (
     <span className="flex items-center gap-2 pc-numeric">

@@ -76,7 +76,7 @@ test.describe("Alertas de caja · Admin", () => {
     await page.getByRole("button", { name: "Guardar alertas" }).click();
     await page.waitForURL(/\/admin\/alertas\?guardado=1/);
     await expect(page.getByText("Alertas guardadas")).toBeVisible();
-    await expect(page.getByRole("list", { name: "Reglas de PuntoCash Obispo" })).toContainText("Mínimo 650,00");
+    await expect(page.getByRole("list", { name: "Reglas de PuntoCash Obispo" })).toContainText("Mínimo 650.00");
 
     /* Se deja como estaba para el resto de pruebas. */
     await page.goto("/admin/alertas/sede-habana-vieja");

@@ -1,5 +1,5 @@
 # PuntoCash — Administración de sede
-## Documento de Requisitos Funcionales (FRD) · v9.7
+## Documento de Requisitos Funcionales (FRD) · v9.8
 
 **Alcance:** la consola de administración de sede, `/admin`. No cubre la consola de PuntoCash (`/super-admin`).
 
@@ -29,6 +29,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 9.8 | 25/12/2026 | **Formato de las cifras.** `1,250.00 USD` y `318.00`, en pantallas y en los reportes exportados, por **FR-FMT-1** y **FR-FMT-6** de Worker 2.14. Tasas y límites de alerta leen lo tecleado según **FR-FMT-8**: «1,250» son mil doscientos cincuenta, no 1.25 |
 | 9.7 | 21/12/2026 | **Avisos de tarifa también a las sedes suspendidas.** Se avisa a toda sede **no cerrada** —activa o suspendida— con Giros y esa moneda: una suspendida que se reactiva tiene que saber que la tarifa cambió mientras estaba parada. Las cerradas no los reciben (**FR-AD-TAR-5**) |
 | 9.6 | 02/12/2026 | **Quién resuelve una solicitud sin nadie de su empresa.** Con la sede todavía asignada, solo pasa a PuntoCash si el operador está suspendido: uno dado de baja ya no tiene sedes, y ninguno se queda sin administradores activos (**FR-AD-USR-13**; FRD de Super Admin **FR-SA-APR-1**) |
 | 9.5 | 26/11/2026 | **Vinculación de equipos: código fijo del equipo e identificador que da el servidor.** El código que muestra un equipo sin vincular lo genera el propio equipo, tiene **seis caracteres hexadecimales** (cifras y letras de la A a la F, «492 14C») y **no caduca**: es el de ese equipo. Al vincularlo, el servidor le da su **identificador**: `CA-` y ocho caracteres hexadecimales una caja, `KI-` y ocho un kiosco, únicos entre cajas y kioscos y nuevos en cada vinculación; desvincular lo retira (**FR-AD-FMT-2**, **FR-AD-EQ-17**, **-18**, **-22** a **-24**, **FR-AD-DOM-4**). Salen los rechazos `codigo-caducado` y `codigo-caducado-al-vincular` (Apéndice C). El concepto «Reto de vinculación» pasa a «Código de vinculación» (Apéndice A) |
@@ -302,7 +303,7 @@ No se puede ver en la demo.
 
 ### 1.7 Formatos
 
-Rigen **FR-FMT-1 a FR-FMT-5** de `PuntoCash_Worker_Functional_Requirements.md` §1.3. Además:
+Rigen **FR-FMT-1 a FR-FMT-8** de `PuntoCash_Worker_Functional_Requirements.md` §1.3. Además:
 
 **FR-AD-FMT-1 · Dinero por moneda.** El volumen y cualquier agregado de dinero se expresan **por moneda**, nunca convertidos a una moneda única. Vale para reportes, saldos de las fichas y cualquier cifra de dinero futura.
 
@@ -634,7 +635,7 @@ Datos de cada caja:
 | Equipo | Rótulo del equipo vinculado, o la indicación de que no tiene |
 | Estado | Activa o retirada. Si está retirada, también el motivo de la retirada |
 | Jornada | Si tiene una abierta: trabajador, fecha y hora de apertura, si el trabajador tiene la sesión iniciada en ese momento, y enlace a `/admin/jornadas/{id}`. Si no tiene: cerrada. Si la caja está retirada: nada |
-| Efectivo | Lo que tiene ahora, por moneda («265.570,00 CUP · 431,00 USD»). Si está cerrada, lo que quedó dentro al cerrarla, marcado como tal |
+| Efectivo | Lo que tiene ahora, por moneda («265,570.00 CUP · 431.00 USD»). Si está cerrada, lo que quedó dentro al cerrarla, marcado como tal |
 | Alta | Fecha de creación y nombre de quien la creó |
 
 - **Cada fila abre la ficha de la caja** (§4.6, **FR-AD-SHELL-18**). «Retirar» y «Reactivar» están en la ficha, no en la lista.
@@ -783,7 +784,7 @@ Se llega desde Cajas, la ficha de la sede, Inicio y Alertas. Una caja que no exi
 | Ahora | Estado de la jornada: abierta (trabajador, desde cuándo, si está en sesión, enlace a la jornada) o cerrada (cuándo y por quién, o cierre forzado sin contar). Equipo vinculado |
 | Alertas | Las activas con sus cifras y desde cuándo, y su historial (**FR-AD-ALE-6**) |
 | Efectivo ahora | Por moneda, total e **inventario por denominación** (cantidad y subtotal de cada billete o moneda). Cerrada: «Efectivo al cerrar» o, tras un cierre forzado, «Efectivo en libros al forzar el cierre»: **una caja cerrada tiene dinero dentro** hasta la próxima apertura. Lo que no está desglosado sale como «Sin desglosar» |
-| Pendiente de aprobar | Las solicitudes pendientes de la caja, cada una con su diferencia **nombrada por su motivo** («Reposición +100,00 USD», «Retiro −100,00 USD», «Faltante −20,00 USD») y que abre la solicitud |
+| Pendiente de aprobar | Las solicitudes pendientes de la caja, cada una con su diferencia **nombrada por su motivo** («Reposición +100.00 USD», «Retiro −100.00 USD», «Faltante −20.00 USD») y que abre la solicitud |
 | Últimos movimientos | Los más recientes, con concepto, importe y billetes; cada uno abre su detalle |
 | Jornadas anteriores | Las cerradas de la caja; cada una abre la jornada |
 
@@ -2039,7 +2040,7 @@ Se inicia con «Fijar tasa» en una moneda sin tasa o con «Cambiar» en una tas
 
 | Campo | Obligatorio | Reglas |
 | --- | --- | --- |
-| Compra | Sí | Dentro del rango de compra de PuntoCash, límites incluidos. Admite decimales con coma o con punto, **hasta 4**: con más, se rechaza con «Una tasa admite hasta 4 decimales» (`demasiados-decimales`). Al cambiar una tasa, viene con la cifra actual |
+| Compra | Sí | Dentro del rango de compra de PuntoCash, límites incluidos. Se lee según **FR-FMT-8** y admite **hasta 4** decimales: con más, se rechaza con «Una tasa admite hasta 4 decimales» (`demasiados-decimales`). Al cambiar una tasa, viene con la cifra actual |
 | Venta | Sí | Dentro del rango de venta de PuntoCash, límites incluidos. Mismas reglas. **No puede ser menor que la compra** |
 
 - Junto a cada campo, en solo lectura, el rango de PuntoCash de ese lado **[A5]**.
@@ -2109,7 +2110,7 @@ Mientras no se confirme o se cambie, la tasa aparece también en el panel de ate
 | La sede está cerrada | `sede-cerrada` |
 | La sede no existe o está fuera del alcance | `no-encontrada` |
 
-**Ver en la demo:** `marta@malecon-sf.cu`, Tasas → PuntoCash Obispo, EUR: aviso, «Mantener 365,00» y «Elegir otra».
+**Ver en la demo:** `marta@malecon-sf.cu`, Tasas → PuntoCash Obispo, EUR: aviso, «Mantener 365.00» y «Elegir otra».
 
 ---
 
@@ -2158,7 +2159,7 @@ Mientras no se confirme o se cambie, la tasa aparece también en el panel de ate
 
 - la consulta de tasas del kiosco de autoservicio (`/kiosk/autoservicio/tasas`) y la diapositiva de tasas de la pantalla informativa (`/kiosk/pantalla`) muestran **solo las tasas en vigor de su sede**;
 - una sede sin ninguna tasa en vigor, o cerrada, no muestra un tablero vacío: el kiosco indica que la sucursal no publica tasas en ese momento y la pantalla informativa saca esa diapositiva de su rotación;
-- las cifras se muestran **sin decimales cuando no los tienen** («318») y con **dos como mínimo y cuatro como máximo** cuando los tienen («318,50», «318,525»). Una cifra con decimales no se redondea.
+- las cifras se muestran **sin decimales cuando no los tienen** («318») y con **dos como mínimo y cuatro como máximo** cuando los tienen («318.50», «318.525»). Una cifra con decimales no se redondea.
 
 **Ver en la demo:**
 
@@ -2410,8 +2411,8 @@ Datos de cada jornada:
 
 | Caso | Formato | Color |
 | --- | --- | --- |
-| Falta efectivo | «Faltante −300,00 CUP» | Rojo |
-| Sobra efectivo | «Sobrante +200,00 CUP» | Verde |
+| Falta efectivo | «Faltante −300.00 CUP» | Rojo |
+| Sobra efectivo | «Sobrante +200.00 CUP» | Verde |
 | Sin diferencia | «Cuadrada» | Neutro |
 
 **FR-AD-JOR-2 · Filtros.**
@@ -2523,8 +2524,8 @@ La diferencia se nombra por su motivo:
 
 | Motivo | Se muestra | Color |
 | --- | --- | --- |
-| Reposición de fondos | «Reposición +40.000,00 CUP» | Sin color |
-| Retiro de fondos | «Retiro −500,00 USD» | Sin color |
+| Reposición de fondos | «Reposición +40,000.00 CUP» | Sin color |
+| Retiro de fondos | «Retiro −500.00 USD» | Sin color |
 | Faltante detectado / Sobrante detectado | «Faltante …» / «Sobrante …», como en el cierre (**FR-AD-JOR-3**) | Rojo / verde |
 | Otro | «Diferencia» con el importe con signo | El de su signo |
 | Solo composición | «Billetes distintos · total sin diferencia» | Advertencia |
@@ -2540,7 +2541,7 @@ La diferencia se nombra por su motivo:
 - Una jornada con cierre forzado queda **pendiente de conciliar** hasta que la caja abre la jornada siguiente. Esa apertura es su conteo.
 - Su detalle, en el bloque del cierre forzado:
   - Pendiente: «Pendiente de conciliar», e indicación de que el primer conteo será el de la próxima apertura.
-  - Contada: la jornada siguiente (trabajador, fecha y hora de apertura, con enlace) y lo que se encontró: que coincidió con el saldo en libros o, por cada moneda que no coincidió, su motivo en minúscula y la cantidad sin signo («faltante detectado de 2.000,00 CUP», separadas por comas). El motivo «Otro» se nombra «diferencia».
+  - Contada: la jornada siguiente (trabajador, fecha y hora de apertura, con enlace) y lo que se encontró: que coincidió con el saldo en libros o, por cada moneda que no coincidió, su motivo en minúscula y la cantidad sin signo («faltante detectado de 2,000.00 CUP», separadas por comas). El motivo «Otro» se nombra «diferencia».
 - En el listado: «Sin contar» con «Pendiente de conciliar» o «Contada al abrir la siguiente» en la columna Cierre (**FR-AD-JOR-1**), y aviso encima de las pendientes (12.1).
 
 **Ver en la demo** (`marta@malecon-sf.cu`, Jornadas):
@@ -2662,7 +2663,7 @@ Datos de cada operación:
 | Operación | Código; debajo, fecha y hora |
 | Servicio | Servicio. En un giro, si se envió o se pagó. «Desde el kiosco» si nació de una solicitud de kiosco |
 | Cliente | Nombre |
-| Importe | En un cambio, lo que el cliente entrega y lo que recibe: «200,00 GBP → 79.000,00 CUP». En los demás servicios, el importe. En una que no se completó, lo que se llegó a registrar, que puede ser solo lo que el cliente entregaba |
+| Importe | En un cambio, lo que el cliente entrega y lo que recibe: «200.00 GBP → 79,000.00 CUP». En los demás servicios, el importe. En una que no se completó, lo que se llegó a registrar, que puede ser solo lo que el cliente entregaba |
 | Caja y trabajador | La caja, con su sede si hay más de una a la vista. El trabajador, con enlace a su ficha si está en el alcance |
 | Estado | Traducido (**FR-AD-OPS-7**) |
 
@@ -2978,8 +2979,8 @@ El volumen de lo operado por las sedes en un periodo. **Solo lectura.**
 | Giro enviado | Lo que recibe el beneficiario, **sin la tarifa** (entra efectivo en la caja) | La del giro | Enviado |
 | Giro pagado | Importe del giro (sale efectivo de la caja) | La del giro | Pagado |
 
-- La tarifa de un giro enviado entra en la caja con el giro, pero no es volumen: no es lo que el cliente vino a operar. Ejemplo: giro de 5.000 CUP con 150 de tarifa → entran 5.150 CUP en la caja y cuentan 5.000.
-- En un cambio de moneda los pesos cubanos de la contrapartida no cuentan. Ejemplo: el cliente entrega 100 USD y recibe 39.000 CUP → 100 USD de compra.
+- La tarifa de un giro enviado entra en la caja con el giro, pero no es volumen: no es lo que el cliente vino a operar. Ejemplo: giro de 5,000 CUP con 150 de tarifa → entran 5,150 CUP en la caja y cuentan 5,000.
+- En un cambio de moneda los pesos cubanos de la contrapartida no cuentan. Ejemplo: el cliente entrega 100 USD y recibe 39,000 CUP → 100 USD de compra.
 - Agregación: por moneda, la suma de los importes que cuentan; **operaciones**, el número de operaciones que cuentan.
 - Una operación entra en un periodo por su día, en hora de Cuba, con «desde» y «hasta» incluidos.
 
@@ -3332,7 +3333,7 @@ Avisan de que una caja con la jornada abierta se está quedando sin con qué ope
 | --- | --- | --- |
 | Efectivo bajo | El saldo de una moneda es **menor** que el mínimo de la sede | «Efectivo bajo en USD» |
 | Efectivo alto | El saldo de una moneda es **mayor** que el máximo | «Efectivo alto en USD» |
-| Pocos billetes | Quedan **menos** billetes (o monedas) de una denominación que el mínimo | «Quedan pocos billetes de 5 USD», «Quedan pocas monedas de 0,25 USD» |
+| Pocos billetes | Quedan **menos** billetes (o monedas) de una denominación que el mínimo | «Quedan pocos billetes de 5 USD», «Quedan pocas monedas de 0.25 USD» |
 
 **FR-AD-ALE-2 · Solo con la jornada abierta.** Una caja cerrada no tiene alertas. Al cerrar se apagan; si la caja sigue baja o alta, vuelven a encenderse al abrir.
 
@@ -3340,7 +3341,7 @@ Avisan de que una caja con la jornada abierta se está quedando sin con qué ope
 
 | Quién | Dónde | Cómo |
 | --- | --- | --- |
-| Administración | Alertas (§20.2), Inicio (**FR-AD-HOME-2**, fila 9), ficha de la caja (**FR-AD-ALE-6**), ficha de la sede (**FR-AD-SEDE-17**) | Con cifras: «Hay 87,00 USD, el mínimo es 400,00» |
+| Administración | Alertas (§20.2), Inicio (**FR-AD-HOME-2**, fila 9), ficha de la caja (**FR-AD-ALE-6**), ficha de la sede (**FR-AD-SEDE-17**) | Con cifras: «Hay 87.00 USD, el mínimo es 400.00» |
 | PuntoCash | Ficha de la caja en su consola, solo lectura (**FR-SA-EQ-10**) | Con cifras |
 | Trabajador | Inicio y Caja de Worker | **Sin ninguna cifra**: el título y «Avisa a tu supervisor» (FRD de Worker, §12) |
 
@@ -3372,7 +3373,7 @@ Tras guardar unas reglas, la pantalla vuelve aquí con «Alertas guardadas» o �
 | Efectivo máximo | Importe ≥ 0, hasta 2 decimales, no menor que el mínimo. Vacío: sin alerta de efectivo alto |
 | Mínimo de billetes por denominación | Un campo por cada denominación **vigente** del catálogo de esa moneda (**FR-SA-DEN-***): entero ≥ 0. Vacío o cero: sin alerta |
 
-- Se aceptan las dos convenciones de separadores («1.250,5» y «1250.5»).
+- Los importes se leen según **FR-FMT-8**: «1,250.5», «1.250,5» y «1250.5» son la misma cifra.
 - Guardar **sustituye** las reglas de la sede: lo que no viene queda sin límite.
 - **Cambiar una regla no reescribe el pasado**: cada cambio abre una versión nueva que rige desde ese momento, y lo ocurrido antes se sigue leyendo con las reglas de entonces.
 - Si nada cambió, no se abre versión ni se audita.
@@ -3403,7 +3404,7 @@ Tras guardar unas reglas, la pantalla vuelve aquí con «Alertas guardadas» o �
 
 ### 20.6 Demostración
 
-Vedado tiene CUP 20.000–900.000, USD 50–6.000 con mínimo de 5 billetes de 10 USD, y EUR 100–5.000; Obispo, CUP 5.000–800.000 y USD 200–5.000. Las jornadas de ejemplo se siembran respecto a la hora actual, así que qué cajas tienen alertas **cambia a lo largo del día**.
+Vedado tiene CUP 20,000–900,000, USD 50–6,000 con mínimo de 5 billetes de 10 USD, y EUR 100–5,000; Obispo, CUP 5,000–800,000 y USD 200–5,000. Las jornadas de ejemplo se siembran respecto a la hora actual, así que qué cajas tienen alertas **cambia a lo largo del día**.
 
 **Para producción:** evaluar las alertas en el servidor al registrar cada movimiento y notificar, en lugar de calcularlas al leer.
 
@@ -3722,7 +3723,7 @@ El mensaje que ve el usuario para cada código de rechazo. Un código se busca p
 | Código | Mensaje |
 | --- | --- |
 | `minimo-mayor-que-maximo` | {Moneda}: el mínimo no puede ser mayor que el máximo. |
-| `importe-invalido` | {Moneda}: los importes no pueden ser negativos. (Un importe que no se entiende: «{Moneda}: escribe un importe válido, por ejemplo 1.500,00.») |
+| `importe-invalido` | {Moneda}: los importes no pueden ser negativos. (Un importe que no se entiende: «{Moneda}: escribe un importe válido, por ejemplo 1,500.00.») |
 | `cantidad-invalida` | {Moneda}: los billetes mínimos son números enteros, de cero en adelante. |
 | `sede-cerrada` | El mensaje común de sede cerrada |
 

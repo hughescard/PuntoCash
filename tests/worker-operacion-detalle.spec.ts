@@ -72,11 +72,11 @@ test.describe("operation detail — Cambio de moneda", () => {
 
   test("shows both sides of the exchange with SVG flags and currency names", async ({ page }) => {
     await expect(onScreen(page, "Cliente entrega").first()).toBeVisible();
-    await expect(onScreen(page, "1.000,00 USD").first()).toBeVisible();
+    await expect(onScreen(page, "1,000.00 USD").first()).toBeVisible();
     await expect(onScreen(page, "Dólar estadounidense").first()).toBeVisible();
 
     await expect(onScreen(page, "Cliente recibe").first()).toBeVisible();
-    await expect(onScreen(page, "920,00 EUR").first()).toBeVisible();
+    await expect(onScreen(page, "920.00 EUR").first()).toBeVisible();
     await expect(onScreen(page, "Euro").first()).toBeVisible();
 
     // Flags are the shared SVG component, decorative, and never emoji.
@@ -93,7 +93,7 @@ test.describe("operation detail — Cambio de moneda", () => {
 
   test("shows the applied rate from the operation's own snapshot", async ({ page }) => {
     await expect(onScreen(page, "Tasa aplicada").first()).toBeVisible();
-    await expect(onScreen(page, "1 USD = 0,9200 EUR").first()).toBeVisible();
+    await expect(onScreen(page, "1 USD = 0.9200 EUR").first()).toBeVisible();
   });
 
   test("shows what entered and left the caja, without any balance", async ({ page }) => {
@@ -102,9 +102,9 @@ test.describe("operation detail — Cambio de moneda", () => {
     await expect(onScreen(page, "Recibe el cliente").first()).toBeVisible();
     await expect(onScreen(page, "Entrada en caja — Cambio").first()).toBeVisible();
     await expect(onScreen(page, "Salida de caja — Cambio").first()).toBeVisible();
-    await expect(onScreen(page, "−920,00 EUR").first()).toBeVisible();
+    await expect(onScreen(page, "−920.00 EUR").first()).toBeVisible();
     /* Worker opera a ciegas (6/11/2026). */
-    for (const gone of ["Estado de caja", "Disponible antes", "Disponible después", "1.250,00 EUR", "330,00 EUR"]) {
+    for (const gone of ["Estado de caja", "Disponible antes", "Disponible después", "1,250.00 EUR", "330.00 EUR"]) {
       await expect(onScreen(page, gone)).toHaveCount(0);
     }
   });
@@ -164,7 +164,7 @@ test.describe("operation detail — other services", () => {
     await expect(page.getByRole("heading", { name: `Operación ${GENERIC_CODE}` })).toBeVisible();
     await expect(onScreen(page, "María López González").first()).toBeVisible();
     await expect(onScreen(page, "Remesa nacional").first()).toBeVisible();
-    await expect(onScreen(page, "8.500,00 CUP").first()).toBeVisible();
+    await expect(onScreen(page, "8,500.00 CUP").first()).toBeVisible();
 
     // No exchange-only sections leak into a service that has none.
     await expect(page.getByText("Tasa aplicada")).toHaveCount(0);
@@ -186,7 +186,7 @@ test.describe("operation detail — Remesa", () => {
   test("uses the historical Remesa snapshot and never creates a standalone Estado card", async ({ page }) => {
     await page.goto(`/worker/operaciones/${REMITTANCE_CODE}`);
     await expect(page.getByRole("heading", { name: "Detalle de operación" })).toBeVisible();
-    for (const value of ["María Pérez García", "85010112345", "RM-7X82-9KLM", "REF-REM-500", "500,00 CUP", "CUP · Peso cubano", "Recogida", "Completada"]) {
+    for (const value of ["María Pérez García", "85010112345", "RM-7X82-9KLM", "REF-REM-500", "500.00 CUP", "CUP · Peso cubano", "Recogida", "Completada"]) {
       await expect(onScreen(page, value).first()).toBeVisible();
     }
     await expect(onScreen(page, "Estado de la remesa").first()).toBeVisible();
@@ -196,10 +196,10 @@ test.describe("operation detail — Remesa", () => {
 
   test("shows the linked commercial cash-out snapshot and stays read-only", async ({ page }) => {
     await page.goto(`/worker/operaciones/${REMITTANCE_CODE}`);
-    for (const value of ["Movimiento de efectivo", "Importe de la remesa", "−500,00 CUP", "Salida de caja — Remesa", REMITTANCE_CODE]) {
+    for (const value of ["Movimiento de efectivo", "Importe de la remesa", "−500.00 CUP", "Salida de caja — Remesa", REMITTANCE_CODE]) {
       await expect(onScreen(page, value).first()).toBeVisible();
     }
-    for (const gone of ["8.450,00 CUP", "7.950,00 CUP", "Saldo anterior", "Saldo resultante"]) {
+    for (const gone of ["8,450.00 CUP", "7,950.00 CUP", "Saldo anterior", "Saldo resultante"]) {
       await expect(onScreen(page, gone)).toHaveCount(0);
     }
     for (const action of [/Completar remesa/, /Reintentar/, /Editar/, /Cancelar remesa/]) {

@@ -14,6 +14,7 @@ import { formatoDeDenominacion } from "@/features/caja/billetes";
 import { GUARDA_DE_TARIFAS, retiroQueImpideLaTarifa } from "@/features/network/tarifas";
 import { isMotivoValido, MOTIVO_MIN_LENGTH } from "@/features/network/sedes";
 import { getSuperAdminSession } from "@/features/super-admin/session-server";
+import { leerCifra } from "@/lib/format";
 
 /**
  * El catálogo de denominaciones: qué billetes y monedas de cada divisa
@@ -34,10 +35,7 @@ const MENSAJE: Record<DenominacionWriteDenial, string> = {
   "la-usa-una-tarifa": "La tarifa de giros de esta moneda dejaría de poder cobrarse. Corrígela antes en Tarifas.",
 };
 
-function cifra(v: FormDataEntryValue | null): number {
-  const t = String(v ?? "").trim().replace(",", ".");
-  return t === "" ? Number.NaN : Number(t);
-}
+const cifra = (v: FormDataEntryValue | null): number => leerCifra(String(v ?? ""));
 
 const nombre = (tipo: "billete" | "moneda", valor: number, code: string) =>
   `${tipo === "billete" ? "Billete" : "Moneda"} de ${formatoDeDenominacion(valor)} ${code}`;

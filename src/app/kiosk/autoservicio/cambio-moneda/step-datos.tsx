@@ -19,7 +19,7 @@ import {
 } from "@/components/ui";
 import { CurrencyFlag } from "@/components/patterns/currency-flag";
 import { KioskAvisoDeCaja } from "@/components/patterns/kiosk-aviso-de-caja";
-import { formatAmount, formatRate, parseAmountInput } from "@/lib/format";
+import { formatAmount, formatAppliedRateLine, parseAmountInput } from "@/lib/format";
 import type { ExchangeQuote } from "@/features/exchange/quote";
 import type { ModoDeCambio } from "@/features/kiosk/cambio";
 
@@ -44,7 +44,7 @@ function CurrencyOptions({ monedas }: { monedas: readonly { code: string; name: 
 }
 
 export function formatAppliedRate(quote: ExchangeQuote): string {
-  return `1 ${quote.sourceCurrency} = ${formatRate(quote.appliedRate)} ${quote.destinationCurrency}`;
+  return formatAppliedRateLine(quote.sourceCurrency, quote.destinationCurrency, quote.appliedRate);
 }
 
 const MODOS = [
@@ -103,7 +103,7 @@ export function StepDatos({
         invalid={Boolean(amountError)}
         inputMode="decimal"
         autoComplete="off"
-        placeholder="0,00"
+        placeholder="0.00"
         numeric
         suffix={<span className="border-l border-border py-2 pl-3">{currency}</span>}
       />

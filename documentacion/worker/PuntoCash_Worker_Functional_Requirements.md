@@ -1,5 +1,5 @@
 # PuntoCash — Aplicación Worker
-## Documento de Requisitos Funcionales (FRD) · v2.13
+## Documento de Requisitos Funcionales (FRD) · v2.14
 
 **Alcance:** la aplicación del trabajador de caja, `/worker`. No cubre el kiosco de autoservicio ni las consolas de administración.
 
@@ -29,9 +29,10 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.14 | 25/12/2026 | **Formato de las cifras.** Coma para los miles y punto para los decimales, con la moneda detrás: `1,250.00 USD`; las tasas, igual que hasta ahora, de dos a cuatro decimales: `1 USD = 318.00 CUP`. Vale para todo PuntoCash (**FR-FMT-1**, **FR-FMT-6**). Cómo se lee lo que se teclea, con las dos costumbres (**FR-FMT-8**, nuevo; **FR-CM-4**) |
 | 2.13 | 25/12/2026 | **Comprobante impreso de las operaciones.** Impresora térmica de la caja, rollo de **58 mm**, con aspecto de ticket clásico: letra de ancho fijo, solo negro. **Dos copias iguales**, cada una en su página para que la impresora corte entre ellas. Encabezado con el logotipo monocromático de PuntoCash y el nombre, la dirección y el teléfono de la sede; contenido fijado por servicio. El resultado y el detalle imprimen el mismo papel, y solo de operaciones completadas. Al imprimir sale solo el comprobante (**FR-PRINT-1**, **FR-PRINT-3**, reescritos; **FR-PRINT-4 a 8**, nuevos). Sale de §16 «Para producción» |
 | 2.12 | 21/12/2026 | **Enviar giro: carné del beneficiario y datos que rechaza el proveedor.** El documento del beneficiario es su **carné de identidad**, de exactamente 11 dígitos, y se comprueba antes de enviar con «El carné de identidad tiene 11 dígitos.» (**FR-GE-3**). Si el proveedor rechaza datos del giro, no se registra nada y el mensaje nombra los campos rechazados (**FR-GE-20**, nuevo; código `datos-rechazados` en el Apéndice C). Lo mismo en el kiosco (FRD de Autoservicio **2.5**) |
-| 2.11 | 18/12/2026 | **Importe máximo en el cambio de moneda.** Lo que se teclea en el paso «Cambio» no puede pasar de 10.000.000,00 si es una divisa ni de 100.000.000,00 si es CUP, en los dos modos; por encima, el campo lo dice y no se cotiza. Corta errores de tecleo que antes se cotizaban sin aviso (**FR-CM-4a**, nuevo; código `importe-maximo` en el Apéndice C) |
+| 2.11 | 18/12/2026 | **Importe máximo en el cambio de moneda.** Lo que se teclea en el paso «Cambio» no puede pasar de 10,000,000.00 si es una divisa ni de 100,000,000.00 si es CUP, en los dos modos; por encima, el campo lo dice y no se cotiza. Corta errores de tecleo que antes se cotizaban sin aviso (**FR-CM-4a**, nuevo; código `importe-maximo` en el Apéndice C) |
 | 2.10 | 16/12/2026 | **Una remesa se cobra con cualquiera de sus dos códigos.** El que le da Remmitte y el que le dio la agencia que la captó (su referencia) identifican la misma remesa y ninguno se repite, así que el beneficiario puede traer uno u otro. El campo acepta el código tal como viene, con cualquier formato, y busca con algo escrito; la revisión, el resultado y el detalle lo llaman «Código de la agencia». El resultado del cobro lleva además beneficiario, documento, código de operación y trabajador, sin método de entrega. Deja de rechazarse la coincidencia con la referencia (**FR-RM-2**, **FR-RM-3**, **FR-RM-5**, **FR-RM-10**; regla **R4** del PRD de Worker; FRD de Autoservicio **FR-AS-RM-1**) |
 | 2.9 | 09/12/2026 | **Fecha de nacimiento y nacionalidad del cliente, no obligatorias.** Se piden al registrar un cliente, pero se puede registrar sin ellas; donde no constan se muestra «—». Así el beneficiario de una remesa o de un giro queda como cliente con lo que trae la remesa o el giro, que no las incluye (**FR-CM-9**, **FR-GE-2**, **FR-GE-3**, **FR-RM-12**, **FR-GC-14**). Decidido con backend y Remmitte |
 | 2.8 | 08/12/2026 | **Vuelto en CUP cuando faltan billetes.** Si la caja no puede dar el vuelto entero en la moneda con la que pagó el cliente, da lo máximo en esa moneda y el resto en CUP, a la tasa de compra de la sede, como ya se hacía con lo que se entrega en remesas y giros. Los CUP se dan exactos y su redondeo consta a favor de la casa. `sin-vuelto` queda solo para cuando no se puede ni así (**FR-EF-5**, **FR-EF-7**, **FR-EF-19**, **FR-EF-21**, **FR-OPD-12**, **FR-CM-13**; Apéndice C) |
@@ -120,7 +121,7 @@
 
 ### 1.3 Formatos
 
-**FR-FMT-1** Importes `1.250,00 USD`: agrupación es-ES, dos decimales, código como sufijo. Con signo, `+` explícito o `−` (U+2212).
+**FR-FMT-1** Importes `1,250.00 USD`: **coma para los miles, punto para los decimales**, siempre dos decimales y el código de la moneda detrás. Con signo, `+` explícito o `−` (U+2212). Es el formato de toda cifra de PuntoCash —pantallas, mensajes, comprobantes, frase de la firma, reportes y tableros— y no depende de la configuración regional del equipo ni del navegador.
 
 **FR-FMT-2** Fechas y horas **en hora de Cuba**, `dd/MM/yyyy · HH:mm`.
 
@@ -130,9 +131,21 @@
 
 **FR-FMT-5** Importes, códigos, documentos y teléfonos con cifras tabulares y sin partirse.
 
-**FR-FMT-6** La tasa se escribe como la cotiza la sede, la divisa contra el peso: `1 USD = 326,00 CUP`, con mínimo dos y máximo cuatro decimales, sin ceros de más.
+**FR-FMT-6** La tasa se escribe como la cotiza la sede, la divisa contra el peso: `1 USD = 326.00 CUP`, con mínimo dos y máximo cuatro decimales, sin ceros de más: `318.00`, `318.525`. Un porcentaje, con hasta dos y sin ceros de más: `2 %`, `1.5 %`.
 
-**FR-FMT-7** Una denominación se escribe con su valor, sin decimales si es entera: «100 USD», «0,25 USD». En tablas de billetes: denominación, cantidad y subtotal.
+**FR-FMT-7** Una denominación se escribe con su valor, sin decimales si es entera: «100 USD», «0.25 USD». En tablas de billetes: denominación, cantidad y subtotal.
+
+**FR-FMT-8 · Leer lo que se teclea.** Un campo de cifra admite las dos costumbres y **nunca cambia el importe** por el separador:
+
+| Se teclea | Vale |
+| --- | --- |
+| `1,250.50` · `1.250,50` · `1250.50` · `1250,50` | 1,250.50. Con los dos separadores, el último es el decimal |
+| `1,250` | 1,250. Una coma que deja grupos de tres cifras separa miles |
+| `318,5` · `0,0031` | 318.5 · 0.0031. Si no los deja, es decimal |
+| `1.250` en un importe de operación | 1,250: un importe no tiene tres decimales |
+| `318.525` en una tasa, un rango, una tarifa, una denominación o un límite de alerta | 318.525: ahí un punto solo es siempre decimal |
+
+Lo que no se puede leer así (`1,25,0`, `12a`) se rechaza con el mensaje del campo. En los importes de operación, al salir del campo la cifra se reescribe en el formato de **FR-FMT-1**, para que quien teclea vea lo que se entendió.
 
 ### 1.4 Tablas y botones
 
@@ -203,7 +216,7 @@
 
 | Servicio (título) | Códigos y personas | Cuenta |
 | --- | --- | --- |
-| Cambio de moneda | CLIENTE | Entrega · Tasa, como en el detalle («1 USD = 318,00 CUP»; **FR-OPD-12**) · **RECIBE** |
+| Cambio de moneda | CLIENTE | Entrega · Tasa, como en el detalle («1 USD = 318.00 CUP»; **FR-OPD-12**) · **RECIBE** |
 | Cobro de remesa | Remesa (su código) · Ref. Agencia (el código de la agencia), si lo tiene · BENEFICIARIO | Importe, solo si difiere de lo entregado · **ENTREGADO** |
 | Envío de giro | CÓDIGO DEL GIRO, centrado y en grande, con «Para cobrar, el beneficiario debe dar este código», entre líneas discontinuas · Referencia, si la tiene · REMITENTE · BENEFICIARIO | Recibe (lo que llega al beneficiario) · Tarifa · **TOTAL** (lo cobrado) |
 | Cobro de giro | Giro (su código) · Referencia, si la tiene · BENEFICIARIO | Importe, solo si difiere de lo entregado · **ENTREGADO** |
@@ -520,7 +533,7 @@ Inicio no ejecuta nada ni cambia ningún estado.
 **FR-HOME-7 · Tarifas vigentes.** Para que el trabajador conteste delante del cliente sin empezar una operación. Solo lectura.
 
 - **Por servicio.** Un grupo por cada servicio de la sede que lleva tarifa (**FR-SA-TAR-1**); hoy, **Enviar giro**, con la indicación de quién la paga y sobre qué se calcula (**FR-SA-TAR-1**, **FR-SA-TAR-3**). Un servicio nuevo con tarifa es otro grupo.
-- **Por moneda.** Una entrada por cada moneda **de la caja** con tarifa: bandera y código; **desde cuándo rige** (**FR-SA-TAR-4**); el **giro mínimo**; y cada tramo con lo que se paga («3,00 USD», «1,00 USD + 2 %», «1,5 %»). Los tramos se rotulan por su límite superior, «Hasta 100,00», y el último, «Más de 500,00»: el giro mínimo está justo encima.
+- **Por moneda.** Una entrada por cada moneda **de la caja** con tarifa: bandera y código; **desde cuándo rige** (**FR-SA-TAR-4**); el **giro mínimo**; y cada tramo con lo que se paga («3.00 USD», «1.00 USD + 2 %», «1.5 %»). Los tramos se rotulan por su límite superior, «Hasta 100.00», y el último, «Más de 500.00»: el giro mínimo está justo encima.
 - **Monedas sin tarifa.** Las monedas de la caja a las que PuntoCash no ha puesto tarifa se nombran aparte: **en ellas no se envían giros** (**FR-SA-TAR-2**).
 - **Pie.** Los servicios de la sede **sin tarifa** (Cambio de moneda, Remesas y Cobrar giro) y que las fija PuntoCash, iguales en todas las sedes.
 - **Cuándo no sale.** Si la sede no ofrece ningún servicio con tarifa, el bloque no aparece.
@@ -652,12 +665,12 @@ Común a Cambio de moneda, Cobrar remesa, Enviar giro y Cobrar giro: **una opera
 
 | Servicio | Qué se ofrece |
 | --- | --- |
-| Cambio de moneda | **Otro importe** que la caja sí pueda pagar entero. El botón dice lo que de verdad se cobra y se entrega («Cambiar 35.400,00 CUP y entregar 100,00 EUR»). Al aceptarlo, la operación sigue con ese importe y **lo que el cliente había marcado se borra**: hay que marcar de nuevo. Si no hay ningún importe posible, se dice que no hay salida, que no se registra nada y que el cliente puede volver o ir a otra sede |
+| Cambio de moneda | **Otro importe** que la caja sí pueda pagar entero. El botón dice lo que de verdad se cobra y se entrega («Cambiar 35,400.00 CUP y entregar 100.00 EUR»). Al aceptarlo, la operación sigue con ese importe y **lo que el cliente había marcado se borra**: hay que marcar de nuevo. Si no hay ningún importe posible, se dice que no hay salida, que no se registra nada y que el cliente puede volver o ir a otra sede |
 | Cobrar remesa, Enviar y Cobrar giro | Nada: el importe lo fija otro. La operación **queda pendiente**: no se registra nada y el cliente puede volver o ir a otra sede |
 
 Si el cliente no acepta, no se registra nada.
 
-**FR-EF-13 · Importes que no se pueden cobrar.** Lo que se cobra en la moneda de origen tiene que ser **múltiplo de su denominación más pequeña** (USD y EUR desde 0,01; CUP desde 1). Si no, el campo de importe lo dice y no se puede continuar (`importe-no-pagable`).
+**FR-EF-13 · Importes que no se pueden cobrar.** Lo que se cobra en la moneda de origen tiene que ser **múltiplo de su denominación más pequeña** (USD y EUR desde 0.01; CUP desde 1). Si no, el campo de importe lo dice y no se puede continuar (`importe-no-pagable`).
 
 ### 6.5 Al confirmar
 
@@ -680,7 +693,7 @@ Si el cliente no acepta, no se registra nada.
 | Línea | Cuándo |
 | --- | --- |
 | Vuelto al cliente | Dio más de lo que se cobraba |
-| Vuelto en CUP por falta de billetes | Parte del vuelto se dio en CUP (**FR-EF-5a**): los CUP y lo que equivalen en la moneda del cliente («920,00 CUP por 2,70 EUR») |
+| Vuelto en CUP por falta de billetes | Parte del vuelto se dio en CUP (**FR-EF-5a**): los CUP y lo que equivalen en la moneda del cliente («920.00 CUP por 2.70 EUR») |
 | Pagado en CUP | Parte del pago se completó en CUP (§6.4, paso 2), con su equivalencia |
 | A favor de la casa (redondeo) | Hubo redondeo a la denominación más pequeña, en la moneda, en el CUP del resto o en el CUP del vuelto («redondeo del vuelto en CUP») |
 
@@ -723,7 +736,7 @@ Si el código vence sin las fotos y la firma, «Generar otro código».
 **FR-CARNE-10 · Producción.** Las fotos y la firma se guardan cifradas en un almacén de ficheros, con su huella, y la operación guarda la referencia. Su conservación y su borrado siguen la política de datos de clientes de PuntoCash.
 
 **FR-CARNE-11 · La firma.** Con las dos fotos hechas, el móvil muestra la frase que firma el beneficiario y, debajo, un panel en blanco donde firma con el dedo:
-- la frase: «Recibo {lo que recibe} por la remesa {código}.» o «… por el giro {código}.»; lo que recibe es lo entregado en la moneda del servicio y, si se completó en CUP, también eso: «Recibo 480,00 USD y 6.240,00 CUP por la remesa RM-…»;
+- la frase: «Recibo {lo que recibe} por la remesa {código}.» o «… por el giro {código}.»; lo que recibe es lo entregado en la moneda del servicio y, si se completó en CUP, también eso: «Recibo 480.00 USD y 6,240.00 CUP por la remesa RM-…»;
 - «Borrar» limpia el panel; «Guardar firma» se habilita cuando hay un trazo, no un toque;
 - guardada, se ve la firma y «Repetir la firma», que vale mientras la entrega no se registre.
 
@@ -756,17 +769,17 @@ Pasos: **Cambio → Cliente → Efectivo → Revisión**, y el resultado. Exige 
 | --- | --- |
 | Divisa → CUP | La sede **compra** la divisa a su tasa de compra |
 | CUP → divisa | La sede **vende** la divisa a su tasa de venta |
-| **Divisa → divisa** | **Pasando por el peso**: la sede compra la de origen a su tasa de compra y vende la de destino a su tasa de venta. No hay tasa cruzada propia. La pantalla da la equivalencia y las dos tasas («1 EUR = 1,0491 USD · EUR a 342,00 y USD a 326,00 CUP»). En el libro quedan dos tramos: compra de la de origen (entrada) y venta de la de destino (salida); el peso no entra ni sale |
+| **Divisa → divisa** | **Pasando por el peso**: la sede compra la de origen a su tasa de compra y vende la de destino a su tasa de venta. No hay tasa cruzada propia. La pantalla da la equivalencia y las dos tasas («1 EUR = 1.0491 USD · EUR a 342.00 y USD a 326.00 CUP»). En el libro quedan dos tramos: compra de la de origen (entrada) y venta de la de destino (salida); el peso no entra ni sale |
 | Misma moneda | No se cotiza |
 
-**FR-CM-4 · Importe.** Acepta las dos convenciones de separadores. Vacío, no interpretable, cero o negativo, y no múltiplo de la denominación más pequeña (**FR-EF-13**) se rechazan con su mensaje. Se cotiza mientras se escribe; la cotización es la única fuente de importes y tasa.
+**FR-CM-4 · Importe.** Acepta las dos convenciones de separadores (**FR-FMT-8**). Vacío, no interpretable, cero o negativo, y no múltiplo de la denominación más pequeña (**FR-EF-13**) se rechazan con su mensaje. Se cotiza mientras se escribe; la cotización es la única fuente de importes y tasa.
 
-**FR-CM-4a · Importe máximo.** Lo que se teclea no puede pasar de **10.000.000,00** si es una divisa, ni de **100.000.000,00** si es **CUP**. Vale igual en los dos modos: en «Cambiar un importe» se teclea la moneda de origen, y en «Recibir un importe», la de destino. Por encima, el campo lo dice («El importe supera el máximo permitido: 10.000.000,00 USD») y **no se cotiza** (`importe-maximo`). Es un tope contra errores de tecleo, no un límite de negocio: un cambio real de mostrador queda siempre muy por debajo. El de CUP es más alto porque, con la tasa actual, 10.000.000 CUP no es una cifra absurda.
+**FR-CM-4a · Importe máximo.** Lo que se teclea no puede pasar de **10,000,000.00** si es una divisa, ni de **100,000,000.00** si es **CUP**. Vale igual en los dos modos: en «Cambiar un importe» se teclea la moneda de origen, y en «Recibir un importe», la de destino. Por encima, el campo lo dice («El importe supera el máximo permitido: 10,000,000.00 USD») y **no se cotiza** (`importe-maximo`). Es un tope contra errores de tecleo, no un límite de negocio: un cambio real de mostrador queda siempre muy por debajo. El de CUP es más alto porque, con la tasa actual, 10,000,000 CUP no es una cifra absurda.
 
-**FR-CM-22 · «Recibir un importe» que no se cobra exacto.** Cuando lo que tendría que entregar el cliente para recibir justo lo pedido no es múltiplo de la denominación más pequeña de la moneda de origen (1.000 CUP a 316,46 son 3,16 USD, y la moneda más pequeña de USD es de 0,25):
+**FR-CM-22 · «Recibir un importe» que no se cobra exacto.** Cuando lo que tendría que entregar el cliente para recibir justo lo pedido no es múltiplo de la denominación más pequeña de la moneda de origen (1,000 CUP a 316.46 son 3.16 USD, y la moneda más pequeña de USD es de 0.25):
 
-- La pantalla da **la cifra exacta** y **por qué no se cobra** («No se pueden cobrar 3,16 USD exactos · La moneda más pequeña de USD es de 0,25 USD»).
-- Ofrece **las cifras cobrables más cercanas**, por arriba (entrega 3,25 USD y recibe algo más de lo pedido) y por abajo (entrega 3,00 USD y recibe algo menos), cada una con lo que entrega, lo que recibe y cuánto se aparta de lo pedido.
+- La pantalla da **la cifra exacta** y **por qué no se cobra** («No se pueden cobrar 3.16 USD exactos · La moneda más pequeña de USD es de 0.25 USD»).
+- Ofrece **las cifras cobrables más cercanas**, por arriba (entrega 3.25 USD y recibe algo más de lo pedido) y por abajo (entrega 3.00 USD y recibe algo menos), cada una con lo que entrega, lo que recibe y cuánto se aparta de lo pedido.
 - **Las calcula el servidor contando con el efectivo de la caja**: solo se ofrecen las que la caja puede pagar ahora (entera, o con el resto en CUP según **FR-EF-11**). Al cliente no se le ofrece una cifra que luego la caja no puede servir. La pantalla sigue a ciegas: sabe qué cifras se pueden, no cuánto hay (§1.6).
 - **Hasta elegir una no se continúa.** La elegida fija la cotización (**FR-CM-6**): la revisión, la caja, el resultado y el comprobante usan esa cifra.
 - Si la caja **no puede servir ninguna**, se dice desde el principio («La caja no puede servir este cambio») y no se continúa; el trabajador puede probar con otro importe.
@@ -828,11 +841,11 @@ Pasos: **Cambio → Cliente → Efectivo → Revisión**, y el resultado. Exige 
 
 - Cambio justo: entregar 150 USD y marcar un billete de 100 y uno de 50.
 - Vuelto: entregar 150 USD y marcar dos billetes de 100.
-- Recibir un importe: «Recibir un importe», USD → CUP, pedir 31.800.
-- Recibir un importe que no se cobra exacto: «Recibir un importe», CUP → USD, pedir 2,14 USD (son 697,64 CUP): se ofrecen 698 CUP → 2,14 USD y 697 CUP → 2,13 USD.
+- Recibir un importe: «Recibir un importe», USD → CUP, pedir 31,800.
+- Recibir un importe que no se cobra exacto: «Recibir un importe», CUP → USD, pedir 2.14 USD (son 697.64 CUP): se ofrecen 698 CUP → 2.14 USD y 697 CUP → 2.13 USD.
 - Entre divisas: EUR → USD.
-- Redondeo: entregar 100,01 USD → CUP.
-- Vuelto en CUP (**FR-EF-5a**), en Caja 01 de PuntoCash Vedado con `lgomez`, que tiene libras solo en billetes: cambiar 12,99 GBP → CUP y marcar un billete de 20 GBP. El vuelto es 7,01 GBP: 5 GBP en billete y 2,01 GBP en CUP, que a 398 son 799,98; se dan 799 CUP y 0,98 CUP quedan a favor de la casa. Verlo después en el resultado, en el detalle de la operación y en Admin → Operaciones.
+- Redondeo: entregar 100.01 USD → CUP.
+- Vuelto en CUP (**FR-EF-5a**), en Caja 01 de PuntoCash Vedado con `lgomez`, que tiene libras solo en billetes: cambiar 12.99 GBP → CUP y marcar un billete de 20 GBP. El vuelto es 7.01 GBP: 5 GBP en billete y 2.01 GBP en CUP, que a 398 son 799.98; se dan 799 CUP y 0.98 CUP quedan a favor de la casa. Verlo después en el resultado, en el detalle de la operación y en Admin → Operaciones.
 
 ---
 
@@ -874,7 +887,7 @@ Métodos: `delivery` → Entrega, `transfer` → Transferencia, `pickup` → Rec
 
 **FR-RM-10** El resultado confirma el pago: código de remesa; el de la agencia, si lo tiene, una sola vez y llamado «Código de la agencia»; beneficiario y documento de identidad; importe de la remesa (solo si difiere de lo entregado) e importe entregado; moneda; la liquidación si la hay; código de operación; caja, trabajador, y fecha y hora. No repite la referencia ni muestra el método de entrega, que en caja es siempre la recogida. Ofrece el comprobante y la vía a Operaciones.
 
-**Ver en la demo:** la pantalla de código lista los códigos de la demostración con un botón para usarlos. `RM-7X82-9KLM` se paga; `RM-SIN-FONDOS` (999.999 CUP) no tiene salida.
+**Ver en la demo:** la pantalla de código lista los códigos de la demostración con un botón para usarlos. `RM-7X82-9KLM` se paga; `RM-SIN-FONDOS` (999,999 CUP) no tiene salida.
 
 ---
 
@@ -920,7 +933,7 @@ Pasos: **Remitente → Registrar giro → Revisar giro → Efectivo → Confirma
 
 **FR-GE-18 · Resumen en vivo.** El resumen lateral muestra, mientras se escribe: recibe el beneficiario, tarifa (con su desglose si lleva porcentaje), **total a cobrar** y, si lo hay, lo que se le devuelve.
 
-**FR-GE-9 · Revisión.** Remitente, beneficiario y datos del giro, con aviso de verificar los datos. El importe se lee en tres líneas: **recibe el beneficiario**, **tarifa** (con su desglose si lleva porcentaje: «100,00 CUP + 1 %») y **total a cobrar**.
+**FR-GE-9 · Revisión.** Remitente, beneficiario y datos del giro, con aviso de verificar los datos. El importe se lee en tres líneas: **recibe el beneficiario**, **tarifa** (con su desglose si lleva porcentaje: «100.00 CUP + 1 %») y **total a cobrar**.
 
 **FR-GE-15 · Efectivo.** Se cobra el **total**: el giro más la tarifa. Lo que da el remitente y el vuelto (§6.1, §6.2).
 
@@ -980,7 +993,7 @@ Pasos: **Código → Revisar giro → Efectivo → Confirmar entrega**, y el res
 
 **FR-GC-16** El resultado confirma la entrega, con la liquidación si la hay, comprobante y vía a Operaciones.
 
-**Ver en la demo:** cobrar `TR-260901-000245`. Enviar un giro: «Que llegue un importe» de 500 EUR → tarifa 11,00 EUR (1,00 + 2 %), total 511,00; pagado con 520 EUR, vuelto de 9,00. «Enviar un importe» de 9.000 CUP → recibe 8.850 y tarifa 150. «Enviar un importe» de 5 USD: avisa del giro mínimo de 10 USD y de que el cliente tiene que entregar al menos 13 USD.
+**Ver en la demo:** cobrar `TR-260901-000245`. Enviar un giro: «Que llegue un importe» de 500 EUR → tarifa 11.00 EUR (1.00 + 2 %), total 511.00; pagado con 520 EUR, vuelto de 9.00. «Enviar un importe» de 9,000 CUP → recibe 8,850 y tarifa 150. «Enviar un importe» de 5 USD: avisa del giro mínimo de 10 USD y de que el cliente tiene que entregar al menos 13 USD.
 
 ---
 
@@ -1245,7 +1258,7 @@ La administración puede forzar el cierre de una jornada (**FR-AD-JOR-***). El t
 | --- | --- |
 | Efectivo bajo en una moneda | «Efectivo bajo en USD» |
 | Efectivo alto en una moneda | «Efectivo alto en USD» |
-| Pocos billetes o monedas de una denominación | «Quedan pocos billetes de 5 USD», «Quedan pocas monedas de 0,25 USD» |
+| Pocos billetes o monedas de una denominación | «Quedan pocos billetes de 5 USD», «Quedan pocas monedas de 0.25 USD» |
 
 **FR-ALE-2 · Dónde.** En Inicio y en Caja, como **«Aviso de tu caja»**, con la lista de alertas y «Avisa a tu supervisor para que reponga, retire o cambie billetes».
 
@@ -1442,7 +1455,7 @@ Cada flujo dice el mensaje con las palabras de su pantalla («el cliente», «el
 | `cobro-insuficiente` | El cliente da menos de lo que se le cobra. Revisa los billetes. |
 | `sin-vuelto` | La caja no tiene billetes para darle el vuelto, ni completándolo en CUP. No se registró nada: pídele al cliente que pague con otros billetes o con el importe justo. |
 | `importe-no-pagable` | Ese importe tiene fracciones menores que el billete más pequeño: no se puede cobrar en billetes. Cámbialo. |
-| `importe-maximo` | El importe supera el máximo permitido: 10.000.000,00 <moneda>. (En CUP: 100.000.000,00 CUP.) Lo impide la pantalla. |
+| `importe-maximo` | El importe supera el máximo permitido: 10,000,000.00 <moneda>. (En CUP: 100,000,000.00 CUP.) Lo impide la pantalla. |
 | `sin-salida` | La caja no puede pagar eso entero. No se registró nada: ofrécele al cliente otra salida o que vuelva más tarde. (Con la opción de otro importe en un cambio, **FR-EF-12**.) |
 | `propuesta-vencida` | Los billetes ya no cuadran con lo que toca, quizá porque cambió la caja. Revísalos. |
 | `fondos-insuficientes` | La caja no tiene {moneda} suficiente para entregar este cambio. No se registró nada: avisa a tu supervisor o propón al cliente un importe menor. |

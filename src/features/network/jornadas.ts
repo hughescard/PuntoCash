@@ -661,7 +661,7 @@ function billetesDeApertura(currency: string, contado: number, dejados: Billetes
 /**
  * La Caja 01 de PuntoCash Vedado tiene libras solo en billetes, sin monedas:
  * es el caso de la demostración del vuelto en CUP (decisión del 8/12/2026).
- * Cambiar 12,99 GBP pagando con un billete de 20 deja un vuelto de 7,01 GBP
+ * Cambiar 12.99 GBP pagando con un billete de 20 deja un vuelto de 7.01 GBP
  * que la caja no puede dar entero en libras: 5 GBP en billete y el resto en
  * CUP. Las operaciones sembradas en libras son de múltiplos de 10, así que la
  * caja no llega a tener monedas en toda la semana.

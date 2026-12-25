@@ -1,4 +1,4 @@
-import { formatMoney, LOCALE } from "@/lib/format";
+import { formatMoney, LOCALE_DE_CIFRAS } from "@/lib/format";
 import type { Denominacion } from "@/features/caja/billetes";
 import {
   cotizarGiro,
@@ -67,9 +67,9 @@ export function errorDeCotizacion(c: Exclude<CotizacionEnCaja, { ok: true }>, cu
   }
 }
 
-/** «150,00 CUP», «2 %», «100,00 CUP + 1 %». */
+/** «150.00 CUP», «2 %», «100.00 CUP + 1 %». */
 export function desgloseDeTarifa(t: Pick<TarifaDelGiro, "fijo" | "porcentaje">, currency: string): string {
-  const pct = `${new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 }).format(t.porcentaje)} %`;
+  const pct = `${new Intl.NumberFormat(LOCALE_DE_CIFRAS, { maximumFractionDigits: 2 }).format(t.porcentaje)} %`;
   if (t.fijo > 0 && t.porcentaje > 0) return `${formatMoney({ amount: t.fijo, currency })} + ${pct}`;
   return t.fijo > 0 ? formatMoney({ amount: t.fijo, currency }) : pct;
 }

@@ -51,7 +51,7 @@ test.describe("Alertas de caja", () => {
     const { p, scope, j } = puesto();
     definirReglas(scope, p.sedeId, [{ currency: "USD", minimo: null, maximo: null, billetesMinimos: { "10000": 1000, "25": 1000 } }]);
     const textos = alertasActivas(j()).map(tituloDeAlerta).sort();
-    expect(textos).toEqual(["Quedan pocas monedas de 0,25 USD", "Quedan pocos billetes de 100 USD"]);
+    expect(textos).toEqual(["Quedan pocas monedas de 0.25 USD", "Quedan pocos billetes de 100 USD"]);
   });
 
   test("al cambiar las reglas, la alerta se apaga y el historial conserva su tramo", () => {

@@ -275,7 +275,7 @@ const REGISTER_NAME = "Caja 03";
 
 /**
  * Four "hero" records with fixed, literal values — including both example
- * amounts from the spec ("250,00 USD", "15.000,00 CUP") — so the search,
+ * amounts from the spec ("250.00 USD", "15,000.00 CUP") — so the search,
  * filter and formatting behaviour has known, stable targets to verify against.
  * Everything after them is generated filler for volume and pagination.
  */
@@ -407,7 +407,7 @@ const HERO_RECORDS: readonly OperationRecord[] = [
     amount: {
       kind: "single",
       money: { amount: 2650, currency: "CUP" },
-      // Enviar giro takes cash IN, giro + tarifa (2.500 + 150): 5.000,00 → 7.650,00 CUP.
+      // Enviar giro takes cash IN, giro + tarifa (2,500 + 150): 5,000.00 → 7,650.00 CUP.
       cashSnapshot: {
         before: { amount: 5000, currency: "CUP" },
         movement: { amount: 2650, currency: "CUP" },
@@ -470,7 +470,7 @@ const HERO_RECORDS: readonly OperationRecord[] = [
     amount: {
       kind: "single",
       money: { amount: 2500, currency: "CUP" },
-      // Cobrar giro pays cash OUT, with no tarifa: 7.650,00 → 5.150,00 CUP.
+      // Cobrar giro pays cash OUT, with no tarifa: 7,650.00 → 5,150.00 CUP.
       cashSnapshot: {
         before: { amount: 7650, currency: "CUP" },
         movement: { amount: 2500, currency: "CUP" },

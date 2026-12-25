@@ -954,7 +954,7 @@ function GiroDatosSection({
               inputMode="decimal"
               autoComplete="off"
               numeric
-              placeholder="0,00"
+              placeholder="0.00"
               suffix={currency || undefined}
             />
           </Field>

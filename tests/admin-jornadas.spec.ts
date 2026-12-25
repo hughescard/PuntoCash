@@ -88,13 +88,13 @@ test.describe("Jornadas", () => {
     const main = page.getByRole("main");
 
     await expect(main.getByText("Cierre forzado", { exact: true }).first()).toBeVisible();
-    await expect(main.getByText(/faltante detectado de 2\.000,00 CUP/)).toBeVisible();
+    await expect(main.getByText(/faltante detectado de 2,000\.00 CUP/)).toBeVisible();
 
     /* FR-AD-JOR-18 y 19: la siguiente compara su conteo con ese cierre y lo dice. */
     await main.getByRole("link", { name: "jornada siguiente" }).click();
     await page.waitForURL(/\/admin\/jornadas\/J-habana-vieja-03-\d{8}$/);
     await expect(main.getByRole("heading", { name: "Apertura" })).toBeVisible();
     await expect(main.getByText(/Ese fue un cierre forzado/)).toBeVisible();
-    await expect(main.getByText("Faltante −2.000,00 CUP")).toBeVisible();
+    await expect(main.getByText("Faltante −2,000.00 CUP")).toBeVisible();
   });
 });

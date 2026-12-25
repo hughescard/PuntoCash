@@ -1,11 +1,11 @@
-import { formatAmount, LOCALE } from "@/lib/format";
+import { formatAmount, LOCALE_DE_CIFRAS } from "@/lib/format";
 
 /** Un importe de una tarifa: siempre con dos decimales, como todo importe del producto. */
 export const importe = (v: number): string => formatAmount(v, 2);
 
-/** «2 %», «1,5 %», «0,25 %»: sin ceros de más. */
+/** «2 %», «1.5 %», «0.25 %»: sin ceros de más. */
 export function porcentaje(v: number): string {
-  return `${new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 }).format(v)} %`;
+  return `${new Intl.NumberFormat(LOCALE_DE_CIFRAS, { maximumFractionDigits: 2 }).format(v)} %`;
 }
 
 /**

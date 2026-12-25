@@ -479,7 +479,7 @@ export function DesignSystemShowcase(): React.JSX.Element {
                     size="lg"
                     numeric
                     prefix="EUR"
-                    defaultValue="12.480,50"
+                    defaultValue="12,480.50"
                     {...fieldAria(FIELDS.entregar)}
                   />
                 </Field>
@@ -489,7 +489,7 @@ export function DesignSystemShowcase(): React.JSX.Element {
                     numeric
                     invalid
                     prefix="USD"
-                    defaultValue="99.999,00"
+                    defaultValue="99,999.00"
                     {...fieldAria(FIELDS.recibir)}
                   />
                 </Field>

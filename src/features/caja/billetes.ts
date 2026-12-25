@@ -1,3 +1,5 @@
+import { LOCALE_DE_CIFRAS } from "@/lib/format";
+
 /**
  * BILLETES — el efectivo contado por denominación (decisión del 9/11/2026).
  *
@@ -9,7 +11,7 @@
  * ── Cómo se representa ───────────────────────────────────────────────────
  * Un desglose es un objeto `{ [valorEnCentimos]: cantidad }`. La clave es el
  * valor facial en **céntimos**, como texto, para no arrastrar errores de coma
- * flotante (un billete de 0,50 es la clave "50"; uno de 100, la "10000"). La
+ * flotante (un billete de 0.50 es la clave "50"; uno de 100, la "10000"). La
  * cantidad lleva **signo**: positiva si entra en la caja, negativa si sale.
  * Así un solo movimiento puede decir «entraron uno de 100 y uno de 50, salieron
  * uno de 20 y uno de 10» —un cambio de 120 con 30 de vuelto—, y su suma es el
@@ -103,7 +105,7 @@ export function desglosarDeMayorAMenor(
 
 /**
  * Un fondo de caja con cambio: el valor se reparte entre todas las
- * denominaciones, menos en las pequeñas que en las grandes (∝ valor^0,75), de
+ * denominaciones, menos en las pequeñas que en las grandes (∝ valor^0.75), de
  * modo que haya billetes de todas sin miles de billetes de 1. Solo para
  * sembrar la demostración.
  */
@@ -216,10 +218,10 @@ export function proponerEntrega(
   return out;
 }
 
-/** «20», «0,25»: una denominación tal como está impresa. */
+/** «20», «0.25»: una denominación tal como está impresa. */
 export function formatoDeDenominacion(valor: number): string {
   const conCentimos = Math.round(valor * 100) % 100 !== 0;
-  return new Intl.NumberFormat("es-ES", {
+  return new Intl.NumberFormat(LOCALE_DE_CIFRAS, {
     minimumFractionDigits: conCentimos ? 2 : 0,
     maximumFractionDigits: 2,
     useGrouping: true,

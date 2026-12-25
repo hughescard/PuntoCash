@@ -44,7 +44,7 @@ export function MonedaDeTarifa({
   );
 }
 
-/** Lo que se cobra en un tramo: «3,00 USD», «2 %» o «1,00 USD + 2 %». */
+/** Lo que se cobra en un tramo: «3.00 USD», «2 %» o «1.00 USD + 2 %». */
 export function tarifaDelTramo(t: Pick<TramoDeTarifa, "fijo" | "porcentaje">, code: string): string {
   const partes = [t.fijo > 0 ? `${importe(t.fijo)} ${code}` : null, t.porcentaje > 0 ? porcentaje(t.porcentaje) : null];
   return partes.filter(Boolean).join(" + ");

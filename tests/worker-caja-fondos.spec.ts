@@ -42,7 +42,7 @@ test.describe("Reposición o retiro", () => {
     await page.getByRole("button", { name: "Revisar" }).click();
 
     await expect(page.getByText("Revisa antes de confirmar")).toBeVisible();
-    await expect(page.getByText("100,00 USD").first()).toBeVisible();
+    await expect(page.getByText("100.00 USD").first()).toBeVisible();
     await page.getByRole("button", { name: "Confirmar la reposición" }).click();
     await expect(page.getByRole("heading", { name: "Reposición registrada" })).toBeVisible();
     await expect(page.getByText(/Queda pendiente de que .+ lo confirme/)).toBeVisible();

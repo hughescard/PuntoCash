@@ -6,7 +6,7 @@ import { type Page } from "@playwright/test";
 
 
 /*
- * La jornada se siembra con 1.000 CUP, que es lo que abría el fondeo que había
+ * La jornada se siembra con 1,000 CUP, que es lo que abría el fondeo que había
  * aquí. La prueba de la caja cerrada vive ahora en su propio grupo, con la
  * línea de salida sin jornada.
  */
@@ -40,7 +40,7 @@ test.describe("Remesas", () => {
     await searchReadyRemittance(page);
     await expect(page.getByText("María Pérez García").first()).toBeVisible();
     await expect(page.getByText("85010112345")).toBeVisible();
-    await expect(page.getByText("500,00 CUP")).toBeVisible();
+    await expect(page.getByText("500.00 CUP")).toBeVisible();
     await expect(page.getByText("Verificación de identidad")).toBeVisible();
     await expect(page.getByText("Buscar cliente")).toHaveCount(0);
   });
@@ -109,13 +109,13 @@ test.describe("Remesas", () => {
     await expect(page.getByRole("button", { name: "Confirmar entrega" })).toBeDisabled();
 
     /* El beneficiario firma una frase con lo que recibe; un toque no basta. */
-    await expect(movil.locator("[data-frase-de-firma]")).toHaveText("Recibo 500,00 CUP por la remesa RM-7X82-9KLM.");
+    await expect(movil.locator("[data-frase-de-firma]")).toHaveText("Recibo 500.00 CUP por la remesa RM-7X82-9KLM.");
     await expect(movil.getByRole("button", { name: "Guardar firma" })).toBeDisabled();
     await firmarEnElPanel(movil);
     await movil.getByRole("button", { name: "Guardar firma" }).click();
     await expect(movil.getByText("Listo: las fotos y la firma ya están en la caja")).toBeVisible();
     await expect(page.getByRole("img", { name: "Firma del beneficiario" })).toBeVisible({ timeout: 15_000 });
-    await expect(page.locator("[data-frase-en-caja]")).toHaveText("Recibo 500,00 CUP por la remesa RM-7X82-9KLM.");
+    await expect(page.locator("[data-frase-en-caja]")).toHaveText("Recibo 500.00 CUP por la remesa RM-7X82-9KLM.");
     await expect(page.getByRole("button", { name: "Confirmar entrega" })).toBeEnabled({ timeout: 15_000 });
     await page.getByRole("button", { name: "Confirmar entrega" }).click();
     await expect(page.getByRole("heading", { name: "Remesa completada" })).toBeVisible();

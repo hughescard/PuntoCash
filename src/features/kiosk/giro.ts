@@ -52,7 +52,7 @@ export function resumenDeGiro(c: CotizacionDeGiro): GiroCotizadoEnKiosco {
   return { giro: c.giro, tarifa: c.tarifa.cobrada, total: c.total };
 }
 
-/** «150,00 CUP + 1 %»; `null` si es solo un fijo, que ya es la cifra de la tarifa. */
+/** «150.00 CUP + 1 %»; `null` si es solo un fijo, que ya es la cifra de la tarifa. */
 export function desgloseSiLlevaPorcentaje(c: CotizacionDeGiro, currency: string): string | null {
   if (c.tarifa.porcentaje <= 0) return null;
   return textoDeTarifa(c.tarifa, (v) => formatMoney({ amount: v, currency }));

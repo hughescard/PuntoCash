@@ -118,9 +118,9 @@ test.describe("un cambio de moneda preparado en el kiosco", () => {
     await serKiosco(context, puesto.kioscoCodigo!);
     await page.goto("/kiosk/autoservicio/cambio-moneda");
     await rellenarImporte(page, "Monto a entregar", "100");
-    /* Vedado compra el dólar a 318: 100 USD son 31.800 CUP. */
-    await expect(page.getByRole("textbox", { name: "Monto a recibir" })).toHaveValue("31.800,00");
-    await expect(page.getByText("1 USD = 318,0000 CUP")).toBeVisible();
+    /* Vedado compra el dólar a 318: 100 USD son 31,800 CUP. */
+    await expect(page.getByRole("textbox", { name: "Monto a recibir" })).toHaveValue("31,800.00");
+    await expect(page.getByText("1 USD = 318.00 CUP")).toBeVisible();
   });
 
   test("no deja entregar fracciones que no existen en billetes", async ({ page, context, puesto }) => {
@@ -137,8 +137,8 @@ test.describe("un cambio de moneda preparado en el kiosco", () => {
     await page.goto("/kiosk/autoservicio/cambio-moneda");
     await page.getByText("Sé cuánto quiero recibir").click();
     await rellenarImporte(page, "Monto a recibir", "10000");
-    /* Lo mínimo en dólares que, a 318, llega a 10.000 CUP. */
-    await expect(page.getByRole("textbox", { name: "Monto a entregar" })).toHaveValue("31,45");
+    /* Lo mínimo en dólares que, a 318, llega a 10,000 CUP. */
+    await expect(page.getByRole("textbox", { name: "Monto a entregar" })).toHaveValue("31.45");
   });
 
   test("en caja se pasa directo a identificar al cliente", async ({ page, context, puesto }) => {
@@ -163,7 +163,7 @@ test.describe("un cambio de moneda preparado en el kiosco", () => {
 /* -------------------------------------------------------------------------
  * Enviar giro: el cliente ve la cuenta con la tarifa de PuntoCash, y la caja
  * pasa del remitente directo al efectivo. Tarifa sembrada del CUP: mínimo
- * 1.000; hasta 10.000, 150 fijos; hasta 50.000, 100 + 1 %.
+ * 1,000; hasta 10,000, 150 fijos; hasta 50,000, 100 + 1 %.
  * ---------------------------------------------------------------------- */
 
 async function elegir(page: Page, campo: string, opcion: string): Promise<void> {
@@ -202,11 +202,11 @@ test.describe("un giro preparado en el kiosco", () => {
 
     await page.getByRole("textbox", { name: "Monto que recibe el beneficiario" }).fill("20000");
     await expect(page.getByText("Recibe el beneficiario", { exact: true })).toBeVisible();
-    await expect(page.getByText("100,00 CUP + 1 %")).toBeVisible();
-    await expect(page.getByText("20.300,00 CUP")).toBeVisible();
+    await expect(page.getByText("100.00 CUP + 1 %")).toBeVisible();
+    await expect(page.getByText("20,300.00 CUP")).toBeVisible();
 
     await page.getByRole("textbox", { name: "Monto que recibe el beneficiario" }).fill("500");
-    await expect(page.getByText("El giro mínimo es de 1.000,00 CUP.")).toBeVisible();
+    await expect(page.getByText("El giro mínimo es de 1,000.00 CUP.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Continuar a revisión" })).toBeDisabled();
   });
 
@@ -216,9 +216,9 @@ test.describe("un giro preparado en el kiosco", () => {
 
     await page.getByText("Sé cuánto voy a entregar").click();
     await page.getByRole("textbox", { name: "Monto que entregas" }).fill("10200");
-    /* El mayor giro que cabe es 10.000 (+150 = 10.150): sobran 50. */
-    await expect(page.getByText("10.150,00 CUP")).toBeVisible();
-    await expect(page.getByText(/se te devuelven 50,00 CUP/)).toBeVisible();
+    /* El mayor giro que cabe es 10,000 (+150 = 10,150): sobran 50. */
+    await expect(page.getByText("10,150.00 CUP")).toBeVisible();
+    await expect(page.getByText(/se te devuelven 50.00 CUP/)).toBeVisible();
   });
 
   test("en caja se pasa del remitente directo al efectivo", async ({ page, context, puesto }) => {
@@ -231,7 +231,7 @@ test.describe("un giro preparado en el kiosco", () => {
     const codigo = (await page.getByText(/^KS-\d{6}-\d{6}$/).first().textContent())!.trim();
 
     await buscarEnCaja(page, codigo);
-    await expect(page.getByText("5.150,00 CUP")).toBeVisible();
+    await expect(page.getByText("5,150.00 CUP")).toBeVisible();
     await page.getByRole("button", { name: "Continuar con enviar giro" }).click();
     await page.getByRole("button", { name: /Seleccionar cliente y continuar|Continuar con este cliente/ }).click();
     await expect(page.getByRole("heading", { name: "Billetes del cobro" })).toBeVisible();

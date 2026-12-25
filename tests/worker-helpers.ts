@@ -125,9 +125,9 @@ export async function rellenarConteo(page: Page, funds: Record<string, string>, 
     for (const campo of campos) {
       const label = (await campo.getAttribute("aria-label")) ?? "";
       const m = /de ([\d.,]+) [A-Z]{3}$/.exec(label);
-      valores.push({ campo, centimos: m ? Math.round(Number(m[1]!.replaceAll(".", "").replace(",", ".")) * 100) : 0 });
+      valores.push({ campo, centimos: m ? Math.round(Number(m[1]!.replaceAll(",", "")) * 100) : 0 });
     }
-    const total = Math.round(Number((funds[code] ?? "0").replaceAll(".", "").replace(",", ".")) * 100);
+    const total = Math.round(Number((funds[code] ?? "0").replaceAll(",", "")) * 100);
     const ordenadas = valores.filter((v) => v.centimos > 0).sort((a, b) => b.centimos - a.centimos);
     /* Una caja real tiene de todo: se reparte el fondo a partes iguales entre las
        denominaciones y lo que sobra se completa de mayor a menor. */
@@ -193,7 +193,7 @@ export async function marcarBilletes(page: Page, region: string | RegExp, import
   for (const campo of campos) {
     const label = (await campo.getAttribute("aria-label")) ?? "";
     const m = /de ([\d.,]+) [A-Z]{3}$/.exec(label);
-    valores.push({ campo, centimos: m ? Math.round(Number(m[1]!.replaceAll(".", "").replace(",", ".")) * 100) : 0 });
+    valores.push({ campo, centimos: m ? Math.round(Number(m[1]!.replaceAll(",", "")) * 100) : 0 });
   }
   let resto = Math.round(importe * 100);
   for (const v of valores.sort((a, b) => b.centimos - a.centimos)) {
@@ -211,9 +211,9 @@ export async function marcarBilletes(page: Page, region: string | RegExp, import
  */
 export async function pagarJusto(page: Page): Promise<void> {
   const texto = (await page.getByText(/Se le cobran/).first().textContent()) ?? "";
-  const m = /Se le cobran ([\d.]+(?:,\d+)?)\s*([A-Z]{3})/.exec(texto);
+  const m = /Se le cobran ([\d,]+(?:\.\d+)?)\s*([A-Z]{3})/.exec(texto);
   if (!m) throw new Error(`No encuentro lo que se cobra en: ${texto}`);
-  const importe = Number(m[1]!.replaceAll(".", "").replace(",", "."));
+  const importe = Number(m[1]!.replaceAll(",", ""));
   await marcarBilletes(page, `Billetes del cliente de ${m[2]}`, importe);
 }
 

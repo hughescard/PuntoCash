@@ -12,6 +12,7 @@ import { guardarTarifaDeGiroAction, type ResultadoTarifa } from "../../_actions"
 import { mensajeDeTarifa } from "../../mensajes";
 import { importe, textoDelTramo } from "../../formato";
 import { useEnfocarErrorAlResponder } from "@/lib/foco";
+import { leerCifra } from "@/lib/format";
 
 /**
  * El giro mínimo y la tabla de tramos de una moneda.
@@ -33,11 +34,8 @@ interface TramoEscrito {
   porcentaje: string;
 }
 
-const texto = (v: number) => String(v).replace(".", ",");
-const cifra = (t: string) => {
-  const limpio = t.trim().replace(/\s/g, "").replace(",", ".");
-  return limpio === "" ? Number.NaN : Number(limpio);
-};
+const texto = (v: number) => String(v);
+const cifra = leerCifra;
 
 let siguienteClave = 1;
 const nuevoTramo = (t?: TramoDeTarifa): TramoEscrito => ({

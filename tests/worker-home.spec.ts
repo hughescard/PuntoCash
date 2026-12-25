@@ -55,7 +55,7 @@ test.describe("worker home", () => {
       await expect(monedas.getByText(currency, { exact: true })).toBeVisible();
     }
     /* Worker opera a ciegas (6/11/2026). */
-    for (const amount of ["297.500,00", "3.850,00", "2.120,00"]) {
+    for (const amount of ["297,500.00", "3,850.00", "2,120.00"]) {
       await expect(main.getByText(amount, { exact: true })).toHaveCount(0);
     }
   });
@@ -69,8 +69,8 @@ test.describe("worker home", () => {
       await expect(main.getByRole("columnheader", { name: heading })).toBeVisible();
     }
     /* Las tasas de PuntoCash Vedado: USD 318/326, EUR 342/354, GBP 398/410. */
-    await expect(main.getByRole("cell", { name: "318,00" })).toBeVisible();
-    await expect(main.getByRole("cell", { name: "410,00" })).toBeVisible();
+    await expect(main.getByRole("cell", { name: "318.00" })).toBeVisible();
+    await expect(main.getByRole("cell", { name: "410.00" })).toBeVisible();
   });
 
   test("shows SVG currency flags in Mi caja and Tasas vigentes, never emoji", async ({
@@ -130,16 +130,16 @@ test.describe("worker home", () => {
 
     const usd = giro.getByRole("listitem", { name: "Tarifa en USD" });
     await expect(usd.getByText("Dólar estadounidense")).toBeVisible();
-    await expect(usd.getByText("10,00 USD")).toBeVisible();
+    await expect(usd.getByText("10.00 USD")).toBeVisible();
     /* Desde cuándo rige, con el año, en su propia fila junto al mínimo. */
     await expect(usd.getByText("En vigor desde")).toBeVisible();
     await expect(usd.getByText(/^\d{1,2} [a-z]{3,4} \d{4} · \d{2}:\d{2}$/)).toBeVisible();
     /* Debajo, cada tramo dice hasta dónde llega, incluido. */
-    await expect(usd.getByText("Hasta 100,00")).toBeVisible();
-    await expect(usd.getByText("3,00 USD")).toBeVisible();
-    await expect(usd.getByText("Hasta 500,00")).toBeVisible();
-    await expect(usd.getByText("Más de 500,00")).toBeVisible();
-    await expect(usd.getByText("1,00 USD + 2 %")).toBeVisible();
+    await expect(usd.getByText("Hasta 100.00")).toBeVisible();
+    await expect(usd.getByText("3.00 USD")).toBeVisible();
+    await expect(usd.getByText("Hasta 500.00")).toBeVisible();
+    await expect(usd.getByText("Más de 500.00")).toBeVisible();
+    await expect(usd.getByText("1.00 USD + 2 %")).toBeVisible();
     await expect(giro.getByRole("listitem")).toHaveCount(3);
 
     /* La libra está en la caja, pero PuntoCash no le ha puesto tarifa de giros. */
@@ -171,10 +171,10 @@ test.describe("worker home", () => {
 
   test("formats operation amounts as amount, then currency", async ({ page }) => {
     const main = page.getByRole("main");
-    for (const amount of ["50.000,00 CUP", "2.500,00 CUP"]) {
+    for (const amount of ["50,000.00 CUP", "2,500.00 CUP"]) {
       await expect(main.getByRole("cell", { name: amount, exact: true })).toBeVisible();
     }
-    await expect(page.getByText("CUP 50.000,00")).toHaveCount(0);
+    await expect(page.getByText("CUP 50,000.00")).toHaveCount(0);
   });
 
   test("no inventa avisos: «efectivo bajo» no existe mientras nadie fije su umbral", async ({ page }) => {

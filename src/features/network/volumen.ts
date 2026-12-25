@@ -6,7 +6,7 @@
  * **cada operación una sola vez**, por lo que el cliente vino a hacer:
  *
  * - **Cambio de moneda**: la **divisa** negociada. Si el cliente entrega
- *   100 USD y recibe 39.000 CUP, son 100 USD de compra; los pesos son el
+ *   100 USD y recibe 39,000 CUP, son 100 USD de compra; los pesos son el
  *   precio de esos dólares a la tasa del momento, y sumarlos contaría dos
  *   veces la misma operación. Se distingue **compra** (la caja recibe la
  *   divisa) de **venta** (la caja la entrega).

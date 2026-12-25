@@ -168,8 +168,8 @@ function sinTarifaEnFrase(servicios: string[]): string {
 
 /**
  * Un tramo en pocas palabras: el giro mínimo va justo encima, así que basta
- * con decir hasta dónde llega cada uno («Hasta 100,00», incluido) y el último,
- * «Más de 500,00». Con un solo tramo, desde el mínimo. Así cabe en una línea
+ * con decir hasta dónde llega cada uno («Hasta 100.00», incluido) y el último,
+ * «Más de 500.00». Con un solo tramo, desde el mínimo. Así cabe en una línea
  * en las tres columnas a 1280.
  */
 function tramoCorto(tarifa: Pick<TarifaDeGiro, "minimo" | "tramos">, i: number): string {

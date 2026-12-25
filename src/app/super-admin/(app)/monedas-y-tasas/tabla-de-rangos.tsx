@@ -25,7 +25,7 @@ import { type AccionDeMenu } from "@/components/patterns/action-menu";
 import { DECIMALES_DE_MONEDA } from "@/features/network/decimales";
 import { MONEDAS_ISO } from "@/features/network/iso-monedas";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
-import { cifraDeTablero } from "@/lib/format";
+import { cifraDeTablero, leerCifra } from "@/lib/format";
 import { useHydrated } from "@/lib/use-hydrated";
 import { enviarSinReiniciar } from "@/lib/enviar-sin-reiniciar";
 import { useEnfocarErrorAlResponder } from "@/lib/foco";
@@ -229,7 +229,6 @@ function Moneda({ fila }: { fila: FilaDeRango }): React.JSX.Element {
  * Definir o cambiar
  * ---------------------------------------------------------------------- */
 
-const cifra = (t: string) => (t.trim() === "" ? Number.NaN : Number(t.trim().replace(",", ".")));
 const limitar = (v: number, i: Intervalo) => Math.min(Math.max(v, i.min), i.max);
 
 /** El mismo criterio que el dominio (`validarRango`), para avisar mientras se escribe. */
@@ -271,8 +270,8 @@ function EditorDeRango({
     if (estado?.ok) onHecho(estado.mensaje);
   }, [estado, onHecho]);
 
-  const compra = { min: cifra(v.cmin), max: cifra(v.cmax) };
-  const venta = { min: cifra(v.vmin), max: cifra(v.vmax) };
+  const compra = { min: leerCifra(v.cmin), max: leerCifra(v.cmax) };
+  const venta = { min: leerCifra(v.vmin), max: leerCifra(v.vmax) };
   const completo = Object.values(v).every((x) => x.trim() !== "");
   const mal = completo ? problema(compra, venta) : null;
   const fuera =

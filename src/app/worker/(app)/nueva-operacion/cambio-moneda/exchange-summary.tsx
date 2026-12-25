@@ -108,7 +108,7 @@ export function ExchangeSummaryCard({
 }
 
 /**
- * «1 USD = 326,00 CUP» — la única expresión de tasa que el trabajador ve, y la
+ * «1 USD = 326.00 CUP» — la única expresión de tasa que el trabajador ve, y la
  * misma en las dos direcciones del cambio: la que su sede cotiza.
  */
 export function formatAppliedRate(quote: ExchangeQuote): string {

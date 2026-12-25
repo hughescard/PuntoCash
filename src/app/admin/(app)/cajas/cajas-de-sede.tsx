@@ -55,7 +55,7 @@ export interface CajaRow {
   /** Es la única caja activa de una sede en funcionamiento (**FR-AD-CAJA-13**). */
   ultimaActiva: boolean;
   sedeId: string;
-  /** «265.570,00 CUP · 431,00 USD», ya formateado; `alCerrar` si la caja está cerrada. */
+  /** «265,570.00 CUP · 431.00 USD», ya formateado; `alCerrar` si la caja está cerrada. */
   efectivo: { texto: string; alCerrar: boolean } | null;
 }
 

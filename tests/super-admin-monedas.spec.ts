@@ -60,8 +60,8 @@ test.describe("monedas y rangos", () => {
     let dialogo = page.getByRole("dialog");
     await dialogo.locator("#rango-cmin").fill("2");
     await dialogo.locator("#rango-cmax").fill("3");
-    await dialogo.locator("#rango-vmin").fill("2,2");
-    await dialogo.locator("#rango-vmax").fill("3,2");
+    await dialogo.locator("#rango-vmin").fill("2.2");
+    await dialogo.locator("#rango-vmax").fill("3.2");
     /* El primer rango no pide motivo. */
     await expect(dialogo.getByLabel(/^Motivo del cambio/)).toHaveCount(0);
     await dialogo.getByRole("button", { name: "Definir el rango" }).click();

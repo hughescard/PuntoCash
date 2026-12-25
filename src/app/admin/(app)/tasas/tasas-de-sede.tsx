@@ -23,7 +23,7 @@ import {
 } from "@/components/ui";
 import { CurrencyFlag } from "@/components/patterns/currency-flag";
 import { ResponsiveTable, type AccionesDeFila, type ResponsiveColumn } from "@/components/patterns/responsive-table";
-import { formatAmount } from "@/lib/format";
+import { formatAmount, leerCifra } from "@/lib/format";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useEnfocarErrorAlResponder } from "@/lib/foco";
 import {
@@ -373,14 +373,9 @@ function AvisoDeAjuste({
  * Fijar o cambiar — FR-AD-TASA-5, 7, 8, 10 y 11
  * ---------------------------------------------------------------------- */
 
-function leer(texto: string): number {
-  const limpio = texto.trim().replace(/\s/g, "").replace(",", ".");
-  return limpio === "" ? Number.NaN : Number(limpio);
-}
-
 function errorDe(texto: string, cual: "compra" | "venta", rango: Intervalo): string | undefined {
   if (texto.trim() === "") return undefined;
-  const n = leer(texto);
+  const n = leerCifra(texto);
   if (!Number.isFinite(n) || n < rango.min || n > rango.max) {
     return `La tasa de ${cual} debe estar entre ${cifra(rango.min)} y ${cifra(rango.max)}.`;
   }
@@ -414,8 +409,8 @@ function DialogoFijar({
 
   const errorCompra = errorDe(compra, "compra", rango.compra);
   const errorVenta = errorDe(venta, "venta", rango.venta);
-  const nCompra = leer(compra);
-  const nVenta = leer(venta);
+  const nCompra = leerCifra(compra);
+  const nVenta = leerCifra(venta);
   const errorCruce =
     !errorCompra && !errorVenta && nCompra > nVenta ? "La compra no puede ser mayor que la venta." : undefined;
   const completa = compra.trim() !== "" && venta.trim() !== "";

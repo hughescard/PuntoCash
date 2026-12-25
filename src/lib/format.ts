@@ -9,8 +9,15 @@
  * separators, decimal places and alignment never drift between screens.
  */
 
-/** Application locale. Spanish is the operational language of the product. */
+/** Application locale, for dates and words. Spanish is the operational language of the product. */
 export const LOCALE = "es-ES" as const;
+
+/**
+ * Cómo se escriben las cifras: coma para los miles y punto para los decimales
+ * («1,250.00»), que es la convención de Cuba. Igual en pantallas, comprobantes
+ * y reportes. El código de la moneda va detrás. Toda cifra pasa por este módulo.
+ */
+export const LOCALE_DE_CIFRAS = "es-CU" as const;
 
 /** Currency codes stay visible next to the figure — never hidden (§15). */
 export interface Money {
@@ -25,7 +32,7 @@ export interface Money {
  * Returns the figure only; render the currency code alongside it.
  */
 export function formatAmount(amount: number, fractionDigits = 2): string {
-  return new Intl.NumberFormat(LOCALE, {
+  return new Intl.NumberFormat(LOCALE_DE_CIFRAS, {
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
     useGrouping: true,
@@ -35,18 +42,18 @@ export function formatAmount(amount: number, fractionDigits = 2): string {
 /**
  * Una tasa tal como la exhibe el tablero de una sucursal: sin decimales
  * cuando no los tiene —«318», que es como se lee desde el otro lado de una
- * sala— y con los dos cuando sí, porque redondear «318,50» a «319» haría que
+ * sala— y con los dos cuando sí, porque redondear «318.50» a «319» haría que
  * el tablero mostrara una cifra distinta de la que la sede cotiza (**A12**).
  */
 export function cifraDeTablero(rate: number): string {
   return Number.isInteger(rate) ? formatAmount(rate, 0) : formatTasa(rate);
 }
 
-/** Una tasa se escribe con hasta 4 decimales, sin ceros de más: 318,50 · 318,525 · 0,0031. */
+/** Una tasa se escribe con hasta 4 decimales, sin ceros de más: 318.50 · 318.525 · 0.0031. */
 export const DECIMALES_DE_TASA = 4;
 
 export function formatTasa(rate: number): string {
-  return new Intl.NumberFormat(LOCALE, {
+  return new Intl.NumberFormat(LOCALE_DE_CIFRAS, {
     minimumFractionDigits: 2,
     maximumFractionDigits: DECIMALES_DE_TASA,
     useGrouping: true,
@@ -58,7 +65,7 @@ export function excedeDecimalesDeTasa(v: number): boolean {
   return Math.abs(Math.round(v * 1e4) / 1e4 - v) > 1e-9;
 }
 
-/** Formats an amount together with its currency code: "1.250,00 USD". */
+/** Formats an amount together with its currency code: "1,250.00 USD". */
 export function formatMoney({ amount, currency }: Money, fractionDigits = 2): string {
   return `${formatAmount(amount, fractionDigits)} ${currency}`;
 }
@@ -76,12 +83,12 @@ export const LOCAL_CURRENCY = "CUP";
 
 /**
  * La tasa aplicada, tal como la cotiza la sede: la divisa contra el peso
- * cubano, con dos decimales — «1 USD = 326,00 CUP» — venda o compre.
+ * cubano, con dos decimales — «1 USD = 326.00 CUP» — venda o compre.
  *
  * Es la misma cifra que el cliente acaba de leer en el tablero, así que puede
- * contrastarla. El inverso no sirve para eso: «1 CUP = 0,0031 USD», redondeado,
- * no reproduce el importe de la operación —45.640,00 CUP darían 141,48 USD y no
- * 140,00—, y nadie cotiza en diezmilésimas de dólar.
+ * contrastarla. El inverso no sirve para eso: «1 CUP = 0.0031 USD», redondeado,
+ * no reproduce el importe de la operación —45,640.00 CUP darían 141.48 USD y no
+ * 140.00—, y nadie cotiza en diezmilésimas de dólar.
  *
  * `appliedRate` son unidades de destino por cada unidad de origen, que es como
  * lo guarda la operación.
@@ -99,7 +106,7 @@ export function formatAppliedRateLine(
         : null;
 
   /* Entre dos divisas no hay una tasa contra el peso que enseñar: se dice la
-     equivalencia que resulta de pivotar por el peso, «1 EUR = 1,0491 USD». */
+     equivalencia que resulta de pivotar por el peso, «1 EUR = 1.0491 USD». */
   if (cupPerForeign === null || !Number.isFinite(cupPerForeign) || cupPerForeign <= 0) {
     return `1 ${sourceCurrency} = ${formatRate(appliedRate)} ${destinationCurrency}`;
   }
@@ -121,13 +128,13 @@ export function formatSignedAmount(amount: number, fractionDigits = 2): string {
 /**
  * Parses an amount a worker typed, in either separator convention.
  *
- * es-ES writes "1.000,50" but a worker may type "1000.50" out of habit, and
+ * PuntoCash writes "1,000.50" but a worker may type "1000,50" out of habit, and
  * silently reading that as one hundred thousand would be a serious error in a
  * cash terminal. So the LAST separator decides: if it is followed by one or two
  * digits it is the decimal mark, otherwise every separator is grouping.
  *
- *   "1.000,50" → 1000.5    "1000.50" → 1000.5
- *   "1.000"    → 1000      "1,000"   → 1000
+ *   "1,000.50" → 1000.5    "1000,50" → 1000.5
+ *   "1,000"    → 1000      "1.000"   → 1000
  *
  * Returns `null` when the text is not a usable number, so callers decide what
  * to tell the worker rather than silently receiving NaN or 0.
@@ -153,6 +160,37 @@ export function parseAmountInput(value: string): number | null {
 
   const parsed = Number(normalized);
   return Number.isFinite(parsed) ? parsed : null;
+}
+
+/**
+ * Lee la cifra que se teclea en un formulario de administración: tasas, rangos,
+ * tarifas, porcentajes, denominaciones y límites de alerta. A diferencia de
+ * `parseAmountInput`, admite más de dos decimales, porque una tasa los tiene.
+ *
+ *   · Con los dos separadores, el último es el decimal: «1,250.50» y «1.250,50».
+ *   · Un punto solo es decimal: «318.525» → 318.525.
+ *   · Una coma sola separa miles si deja grupos de tres —«1,250» → 1250— y es
+ *     decimal si no: «318,5» → 318.5, «0,0031» → 0.0031.
+ *
+ * Lo vacío y lo que no es un número, `NaN`: quien llama decide qué decir.
+ */
+export function leerCifra(texto: string): number {
+  const t = texto.trim().replace(/\s/g, "");
+  if (!/^-?[\d.,]*\d[\d.,]*$/.test(t)) return Number.NaN;
+  const enGrupos = (s: string, separador: "," | ".") =>
+    new RegExp(`^-?[1-9]\\d{0,2}(\\${separador}\\d{3})+$`).test(s);
+
+  const coma = t.lastIndexOf(",");
+  const punto = t.lastIndexOf(".");
+  if (coma >= 0 && punto >= 0) {
+    const decimal = Math.max(coma, punto);
+    const miles = decimal === coma ? "." : ",";
+    const entera = t.slice(0, decimal);
+    return enGrupos(entera, miles) ? Number(`${entera.replaceAll(miles, "")}.${t.slice(decimal + 1)}`) : Number.NaN;
+  }
+  if (coma >= 0) return enGrupos(t, ",") ? Number(t.replaceAll(",", "")) : Number(t.replace(",", "."));
+  /* Varios puntos solo pueden ser miles: «1.250.000». */
+  return t.indexOf(".") !== punto && enGrupos(t, ".") ? Number(t.replaceAll(".", "")) : Number(t);
 }
 
 /** Currency option label: "USD — Dólar estadounidense" (§15 "Moneda"). */

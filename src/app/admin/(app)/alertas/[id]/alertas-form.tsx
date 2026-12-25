@@ -16,7 +16,7 @@ interface MonedaDelFormulario {
   denominaciones: readonly { valor: number; tipo: "billete" | "moneda" }[];
 }
 
-const importe = (n: number | null | undefined) => (n === null || n === undefined ? "" : String(n).replace(".", ","));
+const importe = (n: number | null | undefined) => (n === null || n === undefined ? "" : String(n));
 
 export function AlertasForm({
   sede,

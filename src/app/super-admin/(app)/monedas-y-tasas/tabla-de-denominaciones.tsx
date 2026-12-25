@@ -70,7 +70,7 @@ type Abierto =
   | { accion: "anadir"; fila: FilaDeDenominaciones }
   | { accion: "retirar" | "reincorporar"; fila: FilaDeDenominaciones; d: DenominacionEnTabla };
 
-/** «el billete de 20 USD», «la moneda de 0,25 USD». */
+/** «el billete de 20 USD», «la moneda de 0.25 USD». */
 const nombreDe = (d: { tipo: "billete" | "moneda"; valor: number }, code: string) =>
   `${d.tipo === "billete" ? "el billete" : "la moneda"} de ${formatoDeDenominacion(d.valor)} ${code}`;
 
@@ -214,7 +214,7 @@ const VALOR: FieldSpec = {
   id: "denominacion-valor",
   label: "Valor",
   required: true,
-  description: "El valor impreso, hasta 2 decimales: 20, 0,25.",
+  description: "El valor impreso, hasta 2 decimales: 20, 0.25.",
 };
 
 function AnadirDenominacion({

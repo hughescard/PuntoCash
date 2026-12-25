@@ -131,7 +131,7 @@ export function StepCambio({
   onAmountChange,
   onSwap,
 }: StepCambioProps): React.JSX.Element {
-  /** Reformats to the canonical es-ES figure once the worker leaves the field. */
+  /** Reformats to the canonical figure once the worker leaves the field. */
   function normalizeAmountOnBlur() {
     const parsed = parseAmountInput(amountInput);
     if (parsed !== null && parsed > 0) onAmountChange(formatAmount(parsed));

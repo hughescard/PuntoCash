@@ -152,7 +152,7 @@ export function StepMonto({
                 invalid={Boolean(amountError)}
                 inputMode="decimal"
                 autoComplete="off"
-                placeholder="0,00"
+                placeholder="0.00"
                 numeric
                 suffix={<span className="border-l border-border py-2 pl-3">{currency}</span>}
               />

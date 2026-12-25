@@ -33,12 +33,12 @@ test("cada moneda con tarifa muestra su mínimo y sus tramos; las demás, que no
   await page.goto("/super-admin/tarifas/giros");
   const usd = page.getByRole("table", { name: "Tramos de la tarifa de giros en USD" });
   await expect(usd.getByRole("row")).toHaveCount(4);
-  await expect(usd.getByRole("row").nth(1)).toContainText("De 10,00 a 100,00");
-  await expect(usd.getByRole("row").nth(2)).toContainText("Más de 100,00 hasta 500,00");
+  await expect(usd.getByRole("row").nth(1)).toContainText("De 10.00 a 100.00");
+  await expect(usd.getByRole("row").nth(2)).toContainText("Más de 100.00 hasta 500.00");
   await expect(usd.getByRole("row").nth(2)).toContainText("2 %");
-  await expect(usd.getByRole("row").nth(3)).toContainText("Más de 500,00");
-  await expect(usd.getByRole("row").nth(3)).toContainText("1,5 %");
-  await expect(page.getByText("10,00 USD", { exact: true })).toBeVisible();
+  await expect(usd.getByRole("row").nth(3)).toContainText("Más de 500.00");
+  await expect(usd.getByRole("row").nth(3)).toContainText("1.5 %");
+  await expect(page.getByText("10.00 USD", { exact: true })).toBeVisible();
 
   const sin = page.getByRole("region", { name: "Sin tarifa" });
   await expect(sin.getByRole("link", { name: "Definir la tarifa de giros en GBP" })).toBeVisible();
@@ -75,10 +75,10 @@ test("definir y retirar la tarifa de giros del yen", async ({ page }) => {
   await tramo(page, 1).getByLabel(/^Hasta/).fill("10000");
   await tramo(page, 1).getByLabel(/^Fijo/).fill("300");
   await tramo(page, 1).getByLabel(/^Porcentaje/).fill("0");
-  await expect(tramo(page, 1).getByText("De 1.000,00 a 10.000,00")).toBeVisible();
+  await expect(tramo(page, 1).getByText("De 1,000.00 a 10,000.00")).toBeVisible();
   await tramo(page, 2).getByLabel(/^Fijo/).fill("0");
-  await tramo(page, 2).getByLabel(/^Porcentaje/).fill("2,5");
-  await expect(tramo(page, 2).getByText("Más de 10.000,00")).toBeVisible();
+  await tramo(page, 2).getByLabel(/^Porcentaje/).fill("2.5");
+  await expect(tramo(page, 2).getByText("Más de 10,000.00")).toBeVisible();
 
   /* Un límite que no supera el mínimo, no. */
   await tramo(page, 1).getByLabel(/^Hasta/).fill("900");
@@ -89,7 +89,7 @@ test("definir y retirar la tarifa de giros del yen", async ({ page }) => {
   await page.waitForURL(/\/super-admin\/tarifas\/giros\?guardada=JPY/);
   await expect(page.getByText("Ya se pueden enviar giros en JPY en todas las sedes que tienen Giros.")).toBeVisible();
   const jpy = page.getByRole("table", { name: "Tramos de la tarifa de giros en JPY" });
-  await expect(jpy.getByRole("row").nth(2)).toContainText("2,5 %");
+  await expect(jpy.getByRole("row").nth(2)).toContainText("2.5 %");
 
   await page.getByRole("button", { name: "Retirar la tarifa de giros en JPY" }).click();
   const dialogo = page.getByRole("dialog");
@@ -104,7 +104,7 @@ test("avisa, sin impedirlo, del tramo en el que el redondeo pesa más que el por
   await page.getByLabel(/^Giro mínimo/).fill("10");
   await tramo(page, 1).getByLabel(/^Fijo/).fill("0");
   await tramo(page, 1).getByLabel(/^Porcentaje/).fill("2");
-  await expect(tramo(page, 1).getByText(/un giro de 10,00 JPY pagaría 1,00 en vez de 0,20/)).toBeVisible();
+  await expect(tramo(page, 1).getByText(/un giro de 10.00 JPY pagaría 1.00 en vez de 0.20/)).toBeVisible();
   await tramo(page, 1).getByLabel(/^Fijo/).fill("5");
   await tramo(page, 1).getByLabel(/^Porcentaje/).fill("0");
   await expect(tramo(page, 1).getByText(/pagaría/)).toBeHidden();

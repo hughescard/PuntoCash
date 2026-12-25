@@ -100,7 +100,7 @@ function cashRejectionMessage(outcome: Extract<AccionDeCaja<unknown>, { ok: fals
   switch (outcome.reason) {
     case "sin-tasa":
       return outcome.cotizacion
-        ? `La tasa cambió mientras revisabas: ahora el cliente recibiría ${outcome.cotizacion.destinationAmount.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${outcome.cotizacion.destinationCurrency}. Vuelve al primer paso para confirmarlo con el cliente.`
+        ? `La tasa cambió mientras revisabas: ahora el cliente recibiría ${formatMoney({ amount: outcome.cotizacion.destinationAmount, currency: outcome.cotizacion.destinationCurrency })}. Vuelve al primer paso para confirmarlo con el cliente.`
         : "Esta sede ya no tiene una tasa en vigor para este cambio.";
     case "bloqueada":
       return "La sede no está operando: no se pueden registrar operaciones.";
@@ -154,8 +154,8 @@ function CambioMonedaOperation(): React.JSX.Element {
   const pasoDeOrigen = denominacionMinima(vista.denominaciones[state.sourceCurrency] ?? []);
 
   /* «Recibir un importe»: lo que entregaría el cliente para recibir justo lo
-     pedido. Si no se puede cobrar en billetes (3,16 USD con la moneda más
-     pequeña de 0,25), el cajero elige con el cliente una de las cifras
+     pedido. Si no se puede cobrar en billetes (3.16 USD con la moneda más
+     pequeña de 0.25), el cajero elige con el cliente una de las cifras
      cercanas que el servidor confirma que la caja puede servir (PUNTOCASH-328). */
   const exactoParaRecibir = React.useMemo(() => {
     if (state.modo !== "recibir" || parsedAmount === null || parsedAmount <= 0) return null;

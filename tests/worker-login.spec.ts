@@ -16,7 +16,7 @@ import { esperarBotonVivo } from "./worker-helpers";
  * que se habilite. Sin esa espera, un `chunk` que se pierde en una recompilación
  * del servidor de desarrollo agota los sesenta segundos y el fallo dice
  * «esperando getByRole('button')», que señala al localizador y no a la causa.
- * Ya ocurrió una vez, en una corrida de 3,6 minutos con las otras 556 en verde.
+ * Ya ocurrió una vez, en una corrida de 3.6 minutos con las otras 556 en verde.
  */
 
 const VALID_PASSWORD = "puntocash";

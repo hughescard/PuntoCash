@@ -15,7 +15,7 @@ const aCien = (n: number): number => Math.round(n * 100) / 100;
  * billetes de la moneda pagada en CUP.
  *
  * Es lo que dicen «Cliente recibe», «Importe entregado» y «Salió de caja»: una
- * pantalla no puede decir que salieron 31.803,18 CUP cuando salieron 31.803.
+ * pantalla no puede decir que salieron 31,803.18 CUP cuando salieron 31,803.
  */
 export function entregadoAlCliente(debido: Importe, l: OperationLiquidation | undefined): Importe[] {
   let enMoneda = debido.amount;

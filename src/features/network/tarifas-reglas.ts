@@ -9,7 +9,7 @@ export interface TramoDeTarifa {
   hasta: number | null;
   /** En la moneda del giro. */
   fijo: number;
-  /** Sobre lo que recibe el beneficiario: 2.5 es un 2,5 %. */
+  /** Sobre lo que recibe el beneficiario: 2.5 es un 2.5 %. */
   porcentaje: number;
 }
 
@@ -65,7 +65,7 @@ export function esPagable(valor: number, menor: number): boolean {
   return enUnidades(valor) % enUnidades(menor) === 0;
 }
 
-/** El porcentaje admite dos decimales: 1,25 %. */
+/** El porcentaje admite dos decimales: 1.25 %. */
 const tieneMasDe2Decimales = (v: number) => Math.abs(Math.round(v * 100) / 100 - v) > 1e-9;
 
 export type TarifaWriteDenial =
@@ -141,7 +141,7 @@ export function validarTarifaDeGiro(
 /** Lleva una cifra al múltiplo de `menor` igual o superior: la casa no pierde (decisión del 19/11). */
 export function redondearAlAlza(valor: number, menor: number): number {
   const u = enUnidades(menor);
-  /* Se tolera el ruido de coma flotante antes de subir de escalón: 2,92 no pasa a 2,93. */
+  /* Se tolera el ruido de coma flotante antes de subir de escalón: 2.92 no pasa a 2.93. */
   const escalones = Math.ceil(enUnidades(valor) / u - 1e-9);
   return (escalones * u) / 1e4;
 }
@@ -212,7 +212,7 @@ export type CotizacionRechazada =
 
 export type ResultadoDeCotizacion = { ok: true; value: CotizacionDeGiro } | ({ ok: false } & CotizacionRechazada);
 
-/* Las cuentas se hacen en diezmilésimas enteras, para que 0,1 + 0,2 sea 0,3. */
+/* Las cuentas se hacen en diezmilésimas enteras, para que 0.1 + 0.2 sea 0.3. */
 const desdeUnidades = (u: number) => u / 1e4;
 
 /**
@@ -331,9 +331,9 @@ export function resumenDeTarifa(t: Pick<TarifaDeGiro, "minimo" | "tramos">, cifr
   return [`Mínimo ${cifra(t.minimo)}`, ...tramos].join(" · ");
 }
 
-/** «3,00», «2 %», «1,00 + 2 %». Sin moneda: quien la muestra la añade si hace falta. */
+/** «3.00», «2 %», «1.00 + 2 %». Sin moneda: quien la muestra la añade si hace falta. */
 export function textoDeTarifa(t: Pick<TramoDeTarifa, "fijo" | "porcentaje">, cifra: (v: number) => string): string {
-  const pct = `${String(t.porcentaje).replace(".", ",")} %`;
+  const pct = `${t.porcentaje} %`;
   if (t.fijo > 0 && t.porcentaje > 0) return `${cifra(t.fijo)} + ${pct}`;
   return t.fijo > 0 ? cifra(t.fijo) : pct;
 }

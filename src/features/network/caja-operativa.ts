@@ -1895,8 +1895,8 @@ export interface OpcionesParaRecibir {
 
 /**
  * «Recibir un importe» cuando lo que tendría que entregar el cliente no se
- * puede cobrar en billetes (3,16 USD con la moneda más pequeña de 0,25): las
- * cifras cobrables más cercanas por arriba (3,25) y por abajo (3,00), y si la
+ * puede cobrar en billetes (3.16 USD con la moneda más pequeña de 0.25): las
+ * cifras cobrables más cercanas por arriba (3.25) y por abajo (3.00), y si la
  * caja puede servir cada una con lo que tiene ahora. Así al cliente solo se le
  * ofrece lo que de verdad se puede hacer (decisión del 1/12/2026, PUNTOCASH-328).
  * No registra nada.

@@ -11,7 +11,7 @@ import {
   type TasaWriteDenial,
 } from "@/features/network/rates";
 import { redEnAlcance } from "@/features/network/scoped-reads";
-import { formatTasa } from "@/lib/format";
+import { formatTasa, leerCifra } from "@/lib/format";
 import { mensaje } from "../mensajes";
 
 /**
@@ -30,11 +30,8 @@ function motivo(reason: TasaWriteDenial, code: string): string {
   return mensaje("tasas", reason, { moneda: code });
 }
 
-/** «318,5» y «318.5» son lo mismo para quien teclea. */
-function numero(valor: FormDataEntryValue | null): number {
-  const texto = String(valor ?? "").trim().replace(/\s/g, "").replace(",", ".");
-  return texto === "" ? Number.NaN : Number(texto);
-}
+/** Lo vacío o lo que no es número, NaN. */
+const numero = (valor: FormDataEntryValue | null): number => leerCifra(String(valor ?? ""));
 
 export async function fijarTasaAction(
   _previo: ResultadoTasa,

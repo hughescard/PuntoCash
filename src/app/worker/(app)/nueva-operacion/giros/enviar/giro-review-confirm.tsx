@@ -50,7 +50,7 @@ function lineasDeImporte(draft: GiroDraft): (readonly [string, React.ReactNode])
   ];
 }
 
-/** "🇨🇺 500,00 CUP" — the approved amount treatment for Importe (a)/(a entregar). */
+/** "🇨🇺 500.00 CUP" — the approved amount treatment for Importe (a)/(a entregar). */
 function MoneyWithFlag({ amount, currency }: { amount: number; currency: string }) {
   return (
     <span className="flex items-center gap-2 pc-numeric">

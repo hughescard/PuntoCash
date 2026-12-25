@@ -39,7 +39,7 @@ function noopSubscribe() {
  *
  * Enabling a currency and moving cash are different concepts (§1): this
  * screen never asks for an amount. A newly enabled currency simply starts at
- * 0,00 with no ledger movement — its opening amount, if any, is defined later
+ * 0.00 with no ledger movement — its opening amount, if any, is defined later
  * from Fondeo inicial, the only place that ever does.
  */
 export function AnadirMonedaFlow(): React.JSX.Element {

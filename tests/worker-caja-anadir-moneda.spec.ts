@@ -239,7 +239,7 @@ test.describe("añadir moneda — entry from Fondeo inicial", () => {
   }) => {
     await page.goto("/worker/caja/fondeo-inicial");
     await esperarFondeoVivo(page);
-    await page.getByLabel("Billetes de 1.000 CUP").fill("200");
+    await page.getByLabel("Billetes de 1,000 CUP").fill("200");
     await page.getByLabel("Billetes de 100 USD").fill("40");
 
     await page.getByRole("link", { name: /Añádela a la caja/ }).click();
@@ -250,7 +250,7 @@ test.describe("añadir moneda — entry from Fondeo inicial", () => {
     await page.getByRole("button", { name: "Añadir moneda" }).click();
 
     await expect(page).toHaveURL(/\/worker\/caja\/fondeo-inicial$/, { timeout: 3000 });
-    await expect(page.getByLabel("Billetes de 1.000 CUP")).toHaveValue("200");
+    await expect(page.getByLabel("Billetes de 1,000 CUP")).toHaveValue("200");
     await expect(page.getByLabel("Billetes de 100 USD")).toHaveValue("40");
 
     const chf = page.getByLabel("Billetes de 100 CHF");
@@ -263,27 +263,27 @@ test.describe("añadir moneda — entry from Fondeo inicial", () => {
   }) => {
     await page.goto("/worker/caja/fondeo-inicial");
     await esperarFondeoVivo(page);
-    await page.getByLabel("Billetes de 1.000 CUP").fill("200");
+    await page.getByLabel("Billetes de 1,000 CUP").fill("200");
     await page.getByRole("link", { name: /Añádela a la caja/ }).click();
     await openPicker(page);
     await page.getByRole("option", { name: /^CHF/ }).click();
     await page.getByRole("button", { name: "Añadir moneda" }).click();
     await expect(page).toHaveURL(/\/worker\/caja\/fondeo-inicial$/, { timeout: 3000 });
 
-    await page.getByLabel("Billetes de 1.000 CHF").fill("1");
+    await page.getByLabel("Billetes de 1,000 CHF").fill("1");
     await page.getByRole("button", { name: "Continuar" }).click();
     await page.getByRole("button", { name: "Confirmar conteo" }).click();
     await page.getByRole("button", { name: "Confirmar y abrir caja" }).click();
     await expect(page.getByRole("heading", { name: "Caja abierta correctamente" })).toBeVisible({
       timeout: 3000,
     });
-    await expect(page.getByText("1.000,00 CHF", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("1,000.00 CHF", { exact: true }).first()).toBeVisible();
 
     await page.getByRole("link", { name: "Ir a Caja" }).click();
     await expect(page).toHaveURL(/\/worker\/caja$/);
     /* En el libro, el fondeo de CHF; el saldo no se ve (Worker opera a ciegas). */
     const fondeo = page.getByRole("table").first().locator("tbody tr").filter({ hasText: "Fondeo inicial" }).filter({ hasText: "CHF" });
-    await expect(fondeo.getByText("+1.000,00", { exact: true })).toBeVisible();
+    await expect(fondeo.getByText("+1,000.00", { exact: true })).toBeVisible();
   });
 
   test("Cancelar from Añadir moneda also returns to Fondeo inicial with the draft intact", async ({

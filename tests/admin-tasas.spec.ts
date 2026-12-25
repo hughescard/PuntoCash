@@ -38,7 +38,7 @@ test.describe("Tasas", () => {
     /* **FR-AD-TASA-12**: el euro de Obispo, ajustado por PuntoCash, destacado,
        con la opción de quedarse con la cifra tal como está. */
     await expect(main.getByText("PuntoCash cambió el rango del EUR y tu tasa se ajustó")).toBeVisible();
-    await expect(main.getByRole("button", { name: "Mantener 365,00" })).toBeVisible();
+    await expect(main.getByRole("button", { name: "Mantener 365.00" })).toBeVisible();
     await expect(main.getByRole("button", { name: "Elegir otra" })).toBeVisible();
     /* **FR-AD-TASA-3**: el dólar canadiense, sin rango, dice a quién pedírselo. */
     await expect(

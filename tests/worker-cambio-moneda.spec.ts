@@ -14,9 +14,9 @@ import { type Page } from "@playwright/test";
  *
  * Quotes come from the mock provider and clients from the mock repository, both
  * deterministic. The seeded client is Carlos Pérez Rodríguez (CI 90010112345).
- * La caja es una copia de PuntoCash Vedado (USD a 318 / 326) con 500.000 CUP
- * y 3.850 USD: 1.000,00 USD → 318.000,00 CUP es el camino feliz, y por encima
- * de unos 1.572 USD la caja no tiene pesos para pagar.
+ * La caja es una copia de PuntoCash Vedado (USD a 318 / 326) con 500,000 CUP
+ * y 3,850 USD: 1,000.00 USD → 318,000.00 CUP es el camino feliz, y por encima
+ * de unos 1,572 USD la caja no tiene pesos para pagar.
  */
 
 const FLOW = "/worker/nueva-operacion/cambio-moneda";
@@ -32,7 +32,7 @@ test.use({ conCambio: true, fondos: { CUP: 500_000, USD: 3_850, EUR: 2_120, GBP:
 
 /**
  * Entra al flujo de Cambio de moneda por donde entra el trabajador. El monto
- * abre vacío; salvo que se pida lo contrario, se escribe 1.000 USD, el camino
+ * abre vacío; salvo que se pida lo contrario, se escribe 1,000 USD, el camino
  * feliz de este archivo.
  */
 async function startCambio(page: Page, { conImporte = true }: { conImporte?: boolean } = {}) {
@@ -117,7 +117,7 @@ test.describe("step 1 · al abrir", () => {
     await expect(page.getByText("Introduce el monto a entregar.")).toHaveCount(0);
 
     await expect(page.getByText("Resumen del cambio", { exact: true })).toBeVisible();
-    await expect(page.getByText("1.000,00 USD")).toHaveCount(0);
+    await expect(page.getByText("1,000.00 USD")).toHaveCount(0);
 
     await expect(page.getByRole("button", { name: "Continuar", exact: true })).toBeDisabled();
   });
@@ -143,8 +143,8 @@ test.describe("step 1 · cambio", () => {
       }),
     ).toHaveAttribute("aria-current", "page");
 
-    await expect(page.getByLabel("Monto a recibir (calculado)")).toHaveValue("318.000,00");
-    await expect(page.getByText("1 USD = 318,00 CUP").first()).toBeVisible();
+    await expect(page.getByLabel("Monto a recibir (calculado)")).toHaveValue("318,000.00");
+    await expect(page.getByText("1 USD = 318.00 CUP").first()).toBeVisible();
   });
 
   test("entre dos divisas cotiza pivotando por el peso y enseña las dos tasas", async ({ page }) => {
@@ -153,9 +153,9 @@ test.describe("step 1 · cambio", () => {
     await page.getByLabel("Moneda destino").click();
     await page.getByRole("option", { name: /^USD/ }).click();
     await setAmount(page, "100");
-    /* 100 EUR × 342 (compra) ÷ 326 (venta) = 104,907… → 104,90 USD. */
-    await expect(page.getByLabel("Monto a recibir (calculado)")).toHaveValue("104,90");
-    await expect(page.getByText("1 EUR = 1,0491 USD · EUR a 342,00 y USD a 326,00 CUP").first()).toBeVisible();
+    /* 100 EUR × 342 (compra) ÷ 326 (venta) = 104.907… → 104.90 USD. */
+    await expect(page.getByLabel("Monto a recibir (calculado)")).toHaveValue("104.90");
+    await expect(page.getByText("1 EUR = 1.0491 USD · EUR a 342.00 y USD a 326.00 CUP").first()).toBeVisible();
   });
 
   test("uses SVG flags and never emoji", async ({ page }) => {
@@ -167,14 +167,14 @@ test.describe("step 1 · cambio", () => {
 
   test("uses the canonical money order, amount before currency", async ({ page }) => {
     const summary = page.getByRole("main");
-    await expect(summary.getByText("1.000,00 USD").first()).toBeVisible();
-    await expect(summary.getByText("318.000,00 CUP").first()).toBeVisible();
-    await expect(page.getByText("USD 1.000,00")).toHaveCount(0);
+    await expect(summary.getByText("1,000.00 USD").first()).toBeVisible();
+    await expect(summary.getByText("318,000.00 CUP").first()).toBeVisible();
+    await expect(page.getByText("USD 1,000.00")).toHaveCount(0);
   });
 
   test("recalculates when the amount changes", async ({ page }) => {
     await setAmount(page, "2000");
-    await expect(page.getByLabel("Monto a recibir (calculado)")).toHaveValue("636.000,00");
+    await expect(page.getByLabel("Monto a recibir (calculado)")).toHaveValue("636,000.00");
   });
 
   test("swapping exchanges both sides and re-quotes", async ({ page }) => {
@@ -183,7 +183,7 @@ test.describe("step 1 · cambio", () => {
     await expect(page.getByLabel("Moneda origen")).toContainText("CUP");
     await expect(page.getByLabel("Moneda destino")).toContainText("USD");
     /* Al revés, la casa vende dólares: se aplica la venta. */
-    await expect(page.getByText("1 USD = 326,00 CUP").first()).toBeVisible();
+    await expect(page.getByText("1 USD = 326.00 CUP").first()).toBeVisible();
   });
 
   test("never allows the same currency on both sides", async ({ page }) => {
@@ -212,7 +212,7 @@ test.describe("step 1 · cambio", () => {
   test("no enseña el disponible ni lo valida antes de confirmar", async ({ page }) => {
     await expect(page.getByText("Validación de caja")).toHaveCount(0);
     await expect(page.getByText(/Disponible/)).toHaveCount(0);
-    await expect(page.getByText("500.000,00")).toHaveCount(0);
+    await expect(page.getByText("500,000.00")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Continuar", exact: true })).toBeEnabled();
   });
 
@@ -241,9 +241,9 @@ test.describe("step 2 · cliente", () => {
     await expect(page.getByText("Identifica al cliente para continuar.")).toBeVisible();
 
     // The side summary carries the committed numbers (§14).
-    await expect(page.getByText("1.000,00 USD").first()).toBeVisible();
-    await expect(page.getByText("318.000,00 CUP").first()).toBeVisible();
-    await expect(page.getByText("182.000,00 CUP")).toHaveCount(0);
+    await expect(page.getByText("1,000.00 USD").first()).toBeVisible();
+    await expect(page.getByText("318,000.00 CUP").first()).toBeVisible();
+    await expect(page.getByText("182,000.00 CUP")).toHaveCount(0);
   });
 
   test("finds the seeded client and shows them read-only", async ({ page }) => {
@@ -354,14 +354,14 @@ test.describe("step 3 · revisión", () => {
     await expect(page.getByText("Carlos Pérez Rodríguez")).toBeVisible();
 
     const main = page.getByRole("main");
-    await expect(main.getByText("1.000,00 USD").first()).toBeVisible();
-    await expect(main.getByText("318.000,00 CUP").first()).toBeVisible();
-    await expect(main.getByText("1 USD = 318,00 CUP").first()).toBeVisible();
+    await expect(main.getByText("1,000.00 USD").first()).toBeVisible();
+    await expect(main.getByText("318,000.00 CUP").first()).toBeVisible();
+    await expect(main.getByText("1 USD = 318.00 CUP").first()).toBeVisible();
 
     // Lo que entra y lo que sale; ni el disponible antes ni el de después.
-    await expect(main.getByText("− 318.000,00 CUP").first()).toBeVisible();
-    await expect(main.getByText("500.000,00 CUP")).toHaveCount(0);
-    await expect(main.getByText("182.000,00 CUP")).toHaveCount(0);
+    await expect(main.getByText("− 318,000.00 CUP").first()).toBeVisible();
+    await expect(main.getByText("500,000.00 CUP")).toHaveCount(0);
+    await expect(main.getByText("182,000.00 CUP")).toHaveCount(0);
   });
 
   test("shows worker and register but allocates no code before confirmation", async ({ page }) => {
@@ -444,8 +444,8 @@ test.describe("navigation and cancellation", () => {
     await expect(page.getByText("Carlos Pérez Rodríguez")).toBeVisible();
 
     await page.getByRole("button", { name: "Volver" }).click();
-    await expect(page.getByLabel("Monto a entregar")).toHaveValue("1.500,00");
-    await expect(page.getByLabel("Monto a recibir (calculado)")).toHaveValue("477.000,00");
+    await expect(page.getByLabel("Monto a entregar")).toHaveValue("1,500.00");
+    await expect(page.getByLabel("Monto a recibir (calculado)")).toHaveValue("477,000.00");
   });
 
   test("cancelling a started operation asks before discarding", async ({ page }) => {
@@ -460,7 +460,7 @@ test.describe("navigation and cancellation", () => {
     // Dismissing keeps the operation intact.
     await dialog.getByRole("button", { name: "Seguir con la operación" }).click();
     await expect(dialog).toBeHidden();
-    await expect(page.getByLabel("Monto a entregar")).toHaveValue("1.500,00");
+    await expect(page.getByLabel("Monto a entregar")).toHaveValue("1,500.00");
 
     // Confirming returns to the catalog.
     await page.getByRole("button", { name: "Cancelar operación" }).first().click();
@@ -482,9 +482,9 @@ test.describe("result", () => {
     const main = page.getByRole("main");
     await expect(main.getByText(/PC-\d{6}-\d{6}/).first()).toBeVisible();
     await expect(main.getByText("Carlos Pérez Rodríguez").first()).toBeVisible();
-    await expect(main.getByText("1.000,00 USD").first()).toBeVisible();
-    await expect(main.getByText("318.000,00 CUP").first()).toBeVisible();
-    await expect(main.getByText("1 USD = 318,00 CUP").first()).toBeVisible();
+    await expect(main.getByText("1,000.00 USD").first()).toBeVisible();
+    await expect(main.getByText("318,000.00 CUP").first()).toBeVisible();
+    await expect(main.getByText("1 USD = 318.00 CUP").first()).toBeVisible();
 
     // A completed operation offers no way back into the flow (§19), and none
     // of the in-flow actions survive onto the result screen.
@@ -546,15 +546,15 @@ test.describe("result", () => {
     // Two commercial movements, both carrying this operation's code.
     const rows = page.getByRole("row").filter({ has: page.getByRole("link", { name: code }) });
     await expect(rows).toHaveCount(2);
-    await expect(rows.filter({ hasText: "Entrada" })).toContainText("+1.000,00");
-    await expect(rows.filter({ hasText: "Salida" })).toContainText("−318.000,00");
+    await expect(rows.filter({ hasText: "Entrada" })).toContainText("+1,000.00");
+    await expect(rows.filter({ hasText: "Salida" })).toContainText("−318,000.00");
     /* Cada tramo dice lo que hizo: la casa compró dólares y pagó pesos. */
     await expect(rows.filter({ hasText: "Entrada" })).toContainText("Compra de USD");
     await expect(rows.filter({ hasText: "Salida" })).toContainText("Pago por compra de USD");
 
     // Worker no ve los saldos resultantes.
-    await expect(page.getByText("4.850,00")).toHaveCount(0);
-    await expect(page.getByText("182.000,00")).toHaveCount(0);
+    await expect(page.getByText("4,850.00")).toHaveCount(0);
+    await expect(page.getByText("182,000.00")).toHaveCount(0);
   });
 
   test("starting another operation returns to the catalog", async ({ page }) => {

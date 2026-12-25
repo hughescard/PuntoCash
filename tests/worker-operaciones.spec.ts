@@ -87,8 +87,8 @@ test.describe("worker operaciones — Importe formatting", () => {
     page,
   }) => {
     const row = page.locator("tbody tr").filter({ hasText: "Carlos Pérez Rodríguez" });
-    await expect(row.getByText("1.000,00 USD")).toBeVisible();
-    await expect(row.getByText("920,00 EUR")).toBeVisible();
+    await expect(row.getByText("1,000.00 USD")).toBeVisible();
+    await expect(row.getByText("920.00 EUR")).toBeVisible();
     await expect(row.locator("svg[data-currency-flag]")).toHaveCount(2);
     await expect(row.locator("svg[data-currency-flag]").first()).toHaveAttribute(
       "data-currency-flag",
@@ -102,18 +102,18 @@ test.describe("worker operaciones — Importe formatting", () => {
 
   test("shows single-currency rows with exactly one amount and one flag", async ({ page }) => {
     const row = page.locator("tbody tr").filter({ hasText: "Ana Ruiz" });
-    await expect(row.getByText("250,00 USD", { exact: true })).toBeVisible();
+    await expect(row.getByText("250.00 USD", { exact: true })).toBeVisible();
     await expect(row.locator("svg[data-currency-flag]")).toHaveCount(1);
   });
 
   test("matches the spec's canonical amount and date examples exactly", async ({ page }) => {
     /* La tabla y las tarjetas comparten columnas: se mira la tabla, que es lo que se ve a este ancho. */
     const tabla = page.getByRole("table");
-    await expect(tabla.getByText("15.000,00 CUP", { exact: true })).toBeVisible();
-    await expect(tabla.getByText("250,00 USD", { exact: true })).toBeVisible();
+    await expect(tabla.getByText("15,000.00 CUP", { exact: true })).toBeVisible();
+    await expect(tabla.getByText("250.00 USD", { exact: true })).toBeVisible();
     // Canonical order is amount-then-currency, never the reverse.
-    await expect(page.getByText("USD 1.000,00")).toHaveCount(0);
-    await expect(page.getByText("EUR 920,00")).toHaveCount(0);
+    await expect(page.getByText("USD 1,000.00")).toHaveCount(0);
+    await expect(page.getByText("EUR 920.00")).toHaveCount(0);
   });
 
   test("formats date and time as dd/MM/yyyy · HH:mm", async ({ page }) => {
@@ -455,8 +455,8 @@ test.describe("worker operaciones — detail route", () => {
     // print-only comprobante repeating these same values off-screen.
     // The detail itself is covered in `worker-operacion-detalle.spec.ts`.
     await expect(page.getByText("Carlos Pérez Rodríguez").filter({ visible: true })).toBeVisible();
-    await expect(page.getByText("1.000,00 USD").filter({ visible: true }).first()).toBeVisible();
-    await expect(page.getByText("920,00 EUR").filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText("1,000.00 USD").filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText("920.00 EUR").filter({ visible: true }).first()).toBeVisible();
     // Still inside the Worker shell.
     await expect(page.getByRole("banner").getByText("Caja 03")).toBeVisible();
   });

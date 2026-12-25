@@ -16,7 +16,7 @@
  *
  * Además de las fotos, el beneficiario **firma** en el mismo móvil (25/11/2026):
  * el trabajador se lo pasa y el beneficiario firma con el dedo debajo de una
- * frase con lo que recibe —«Recibo 480,00 USD y 6.240,00 CUP por la remesa
+ * frase con lo que recibe —«Recibo 480.00 USD y 6,240.00 CUP por la remesa
  * RM-…»—. La firma va ligada a esa frase: si en la caja cambia lo que se
  * entrega, la firma deja de valer y hay que firmar lo nuevo. El servidor
  * vuelve a calcular la frase con lo que se registra y exige que coincida.
@@ -68,7 +68,7 @@ export interface MotivoDeCaptura {
   referencia: string;
   beneficiario: string;
   documento: string;
-  /** Lo que recibe, ya escrito: «480,00 USD y 6.240,00 CUP» (`loQueRecibe`). */
+  /** Lo que recibe, ya escrito: «480.00 USD y 6,240.00 CUP» (`loQueRecibe`). */
   recibe: string;
 }
 

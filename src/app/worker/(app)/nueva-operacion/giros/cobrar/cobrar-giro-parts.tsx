@@ -89,7 +89,7 @@ function InfoItem({
   );
 }
 
-/** "🇨🇺 2.500,00 CUP" — the approved amount treatment across every Giro screen. */
+/** "🇨🇺 2,500.00 CUP" — the approved amount treatment across every Giro screen. */
 export function MoneyWithFlag({ amount, currency }: { amount: number; currency: string }): React.JSX.Element {
   return (
     <span className="flex items-center gap-2 pc-numeric">

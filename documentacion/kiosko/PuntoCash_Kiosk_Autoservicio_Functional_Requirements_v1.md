@@ -1,5 +1,5 @@
 # PuntoCash — Kiosco de autoservicio
-## Documento de Requisitos Funcionales (FRD) · v2.5
+## Documento de Requisitos Funcionales (FRD) · v2.6
 
 **Alcance:** el kiosco táctil de autoservicio de una sede, `/kiosk/autoservicio`. No cubre la pantalla informativa (`/kiosk/pantalla`), que tiene su propio documento, ni la caja que termina lo que el kiosco prepara, que está en el FRD de Worker.
 
@@ -27,6 +27,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.6 | 25/12/2026 | **Formato de las cifras.** `1,250.00 USD` en todas las pantallas y en el papel de la solicitud (Worker **FR-FMT-1**). La tasa aplicada se escribe como en la caja, «1 USD = 318.00 CUP», y no con cuatro decimales fijos ni al revés (**FR-AS-CM-4**) |
 | 2.5 | 21/12/2026 | **Carné del beneficiario de un giro: 11 dígitos.** Se comprueba antes de continuar, con el mismo mensaje que la caja: «El carné de identidad tiene 11 dígitos.» (**FR-AS-GE-3**; FRD de Worker **2.12**) |
 | 2.4 | 21/12/2026 | **El kiosco es un equipo dedicado.** En el navegador del kiosco no se entra en ninguna consola ni en Worker, y el administrador lo vincula desde su propio equipo (**FR-AS-LINK-4**, **FR-AS-LINK-10**, nuevo). Las indicaciones «Ver en la demo» abren la consola en otro navegador |
 | 2.3 | 16/12/2026 | **Remesa por cualquiera de sus dos códigos**, el de Remmitte o el de la agencia que la captó, como en la caja (**FR-AS-RM-1**; FRD de Worker 2.10) |
@@ -139,7 +140,7 @@ El cliente nunca se identifica, pero el equipo sí tiene sesión, y sin ella no 
 
 **Ver en la demo:** el kiosco de Vedado ofrece los tres servicios y las dos consultas; uno vinculado a PuntoCash Matanzas, que no cambia moneda, ofrece Remesas y Giros, con tarifas y sin tasas (vincularlo desde Admin como `rortega@caribecambios.cu`).
 
-**FR-AS-TAR-1 · Tarifas — `/kiosk/autoservicio/tarifas`.** Consulta pura: no produce solicitud ni lleva a ningún flujo. Muestra lo que cuesta cada servicio **de la sede del kiosco** además del importe, **por servicio**: hoy, **Enviar un giro**, con quién la paga (el remitente, al enviar) y sobre qué se calcula (lo que recibe quien cobra), y la indicación de que cobrar un giro no tiene tarifa. Por cada moneda **de la sede con tarifa**: bandera, código y nombre; el **giro mínimo**; y los tramos, cada uno con lo que recibe quien cobra y lo que se paga de tarifa («3,00 USD», «1,00 USD + 2 %», «1,5 %»). Un pie dice que las fija PuntoCash, que son iguales en todas las sucursales y que el cambio de moneda no tiene tarifa (su precio es la tasa).
+**FR-AS-TAR-1 · Tarifas — `/kiosk/autoservicio/tarifas`.** Consulta pura: no produce solicitud ni lleva a ningún flujo. Muestra lo que cuesta cada servicio **de la sede del kiosco** además del importe, **por servicio**: hoy, **Enviar un giro**, con quién la paga (el remitente, al enviar) y sobre qué se calcula (lo que recibe quien cobra), y la indicación de que cobrar un giro no tiene tarifa. Por cada moneda **de la sede con tarifa**: bandera, código y nombre; el **giro mínimo**; y los tramos, cada uno con lo que recibe quien cobra y lo que se paga de tarifa («3.00 USD», «1.00 USD + 2 %», «1.5 %»). Un pie dice que las fija PuntoCash, que son iguales en todas las sucursales y que el cambio de moneda no tiene tarifa (su precio es la tasa).
 
 **FR-AS-TAR-2 · Qué monedas.** Las monedas de la lista de la sede en las que PuntoCash definió tarifa (**FR-SA-TAR-2**): las mismas en que su caja puede enviar giros. Una moneda sin tarifa no aparece. Si la sede no tiene ninguna, lo dice en lugar de enseñar una lista vacía.
 
@@ -164,9 +165,9 @@ Es la misma regla que en caja (Worker **FR-CM-1**). Cambiar de modo vacía el mo
 
 **FR-AS-CM-2 · Monedas y tasas.** Las monedas son las que la sede puede cotizar con sus **tasas en vigor**, el peso cubano primero; los pares y las tasas, los mismos que aplicaría una caja de la sede (Worker **FR-CM-2**, **FR-CM-3**). Un botón intercambia las dos monedas. La pantalla dice que usa las tasas de hoy en esa sucursal.
 
-**FR-AS-CM-3 · Monto.** Acepta las dos convenciones de separadores. Vacío no es un error: «Continuar» queda apagado. Se rechazan, con su mensaje mientras se escribe, el monto no interpretable, el cero o negativo y, en «Sé cuánto voy a entregar», el que tiene fracciones menores que la denominación más pequeña de la moneda que entrega. Si con ese monto no sale ninguna cantidad que recibir, se dice que es demasiado pequeño. Con un monto rechazado no se enseña ninguna cifra calculada.
+**FR-AS-CM-3 · Monto.** Acepta las dos convenciones de separadores (Worker **FR-FMT-8**). Vacío no es un error: «Continuar» queda apagado. Se rechazan, con su mensaje mientras se escribe, el monto no interpretable, el cero o negativo y, en «Sé cuánto voy a entregar», el que tiene fracciones menores que la denominación más pequeña de la moneda que entrega. Si con ese monto no sale ninguna cantidad que recibir, se dice que es demasiado pequeño. Con un monto rechazado no se enseña ninguna cifra calculada.
 
-**FR-AS-CM-4 · Cotización.** Se cotiza mientras se escribe y se muestra lo que entrega, lo que recibe y la tasa aplicada. «Continuar» fija la cotización para los pasos siguientes. Es una referencia para el cliente: la caja vuelve a cotizar con la tasa del momento (Worker **FR-SOL-6**).
+**FR-AS-CM-4 · Cotización.** Se cotiza mientras se escribe y se muestra lo que entrega, lo que recibe y la tasa aplicada, escrita como en la caja: la divisa contra el peso, «1 USD = 318.00 CUP» (Worker **FR-FMT-6**). «Continuar» fija la cotización para los pasos siguientes. Es una referencia para el cliente: la caja vuelve a cotizar con la tasa del momento (Worker **FR-SOL-6**).
 
 **FR-AS-CM-5 · Sin billetes.** El kiosco no comprueba la caja: no sabe qué billetes tiene. El paso dice que **la cifra que recibe la confirma la caja** al entregarle el dinero, y que si no tiene los billetes exactos puede redondearla a la baja o pagar una parte en CUP (Worker **FR-EF-11**).
 
@@ -229,7 +230,7 @@ Pasos: **Remitente → Beneficiario → Monto → Revisión**, y la solicitud.
 
 Es la misma regla, con la misma tarifa, que en caja (Worker **FR-GE-16**, Super Admin **FR-SA-TAR-3**, **TAR-7**). La moneda se elige entre las de la sede **que tienen tarifa de giros**. El método es siempre Recogida y no se presenta como elección.
 
-**FR-AS-GE-8 · La cuenta, mientras se escribe.** Junto al monto: **recibe el beneficiario**, **tarifa** (con su desglose si lleva porcentaje: «150,00 CUP + 1 %»), **total a entregar** y, si sobra algo, cuánto se le devuelve y por qué («con un giro de X tendrías que entregar Y»). Una línea dice si la tarifa se suma a lo que entrega o se descuenta de ello.
+**FR-AS-GE-8 · La cuenta, mientras se escribe.** Junto al monto: **recibe el beneficiario**, **tarifa** (con su desglose si lleva porcentaje: «150.00 CUP + 1 %»), **total a entregar** y, si sobra algo, cuánto se le devuelve y por qué («con un giro de X tendrías que entregar Y»). Una línea dice si la tarifa se suma a lo que entrega o se descuenta de ello.
 
 **FR-AS-GE-9 · Rechazos del monto,** mientras se escribe y con «Continuar» apagado: monto no válido; no pagable con las denominaciones de la moneda; por debajo del giro mínimo, y en «Sé cuánto voy a entregar», además, cuánto tiene que entregar como mínimo; moneda sin tarifa en la sede. Con un monto rechazado no se enseña ninguna cuenta.
 
@@ -239,7 +240,7 @@ Es la misma regla, con la misma tarifa, que en caja (Worker **FR-GE-16**, Super 
 
 **FR-AS-GE-7 · Solicitud.** Remitente, beneficiario, provincia y municipio, recibe el beneficiario, tarifa y total a entregar. Sin código de giro: ese código solo nace cuando la caja lo registra ante el proveedor (Worker **FR-GE-13**).
 
-**Ver en la demo:** «Sé cuánto debe recibir», 500 EUR → tarifa 11,00, total 511,00. «Sé cuánto voy a entregar», 9.000 CUP → recibe 8.850. «Sé cuánto voy a entregar», 5 USD → avisa del mínimo y de que hay que entregar al menos 13 USD.
+**Ver en la demo:** «Sé cuánto debe recibir», 500 EUR → tarifa 11.00, total 511.00. «Sé cuánto voy a entregar», 9,000 CUP → recibe 8,850. «Sé cuánto voy a entregar», 5 USD → avisa del mínimo y de que hay que entregar al menos 13 USD.
 
 ### 6.3 Cobrar giro — `/kiosk/autoservicio/giros/cobrar`
 

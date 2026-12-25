@@ -1,5 +1,5 @@
 # PuntoCash — Super administración
-## Documento de Requisitos Funcionales (FRD) · v7.6
+## Documento de Requisitos Funcionales (FRD) · v7.7
 
 **Alcance:** la consola de PuntoCash sobre su red, `/super-admin`. No cubre la consola del mercante (`/admin`).
 
@@ -31,6 +31,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 7.7 | 25/12/2026 | **Formato de las cifras.** `1,250.00 USD`, `318.00` y `1.5 %` en toda la consola y en los reportes exportados. Rangos, denominaciones y tarifas leen «1,250» como mil doscientos cincuenta (**FR-SA-FMT-1**; **FR-SA-TASA-4**, **FR-SA-DEN-3**, **FR-SA-TAR-5**) |
 | 7.6 | 18/12/2026 | **Trabajador de una sede cerrada.** Su ficha no ofrece asignar la sede como recurso: una sede cerrada no tiene operador ni se le puede asignar otro, así que nadie gestiona ya a sus trabajadores (**FR-SA-TRAB-6**) |
 | 7.5 | 02/12/2026 | **El tercer caso de una diferencia sin dueño es solo el operador suspendido.** «Dado de baja» y «sin administradores activos» no pueden darse con la sede todavía asignada: para dar de baja a un operador hay que retirarle antes todas sus sedes (`tiene-sedes`), y entonces es un cambio de operador; y un operador nunca se queda sin administradores activos, porque al principal no lo desactiva nadie (**FR-AD-USR-13**). El caso pasa a llamarse «Operador suspendido», y el detalle lo dice así (**FR-SA-APR-1**, **APR-3**, **APR-4**, Apéndice C) |
 | 7.4 | 02/12/2026 | **Tarjetas a todo el ancho.** En los listados de tarjetas a dos columnas, una tarjeta que queda sola en su fila —la única, o la última de un número impar— ocupa las dos columnas, para que no quede media pantalla vacía (**FR-SA-SHELL-8**) |
@@ -140,8 +141,10 @@
 
 | Dato | Formato |
 | --- | --- |
-| Importe | `1.250,00 USD`, dos decimales |
-| Tasa y límite de rango | Hasta 4 decimales, mínimo 2 si no es entera: `318` · `318,50` · `318,525` |
+| Importe | `1,250.00 USD`: coma para los miles, punto para los decimales, dos decimales y la moneda detrás (Worker **FR-FMT-1**) |
+| Porcentaje | Hasta 2 decimales, sin ceros de más: `2 %` · `1.5 %` |
+| Cifra que se teclea | Se lee según Worker **FR-FMT-8**: «1,250» son mil doscientos cincuenta; «318,5» y «318.5» son la misma cifra |
+| Tasa y límite de rango | Hasta 4 decimales, mínimo 2 si no es entera: `318` · `318.50` · `318.525` |
 | Fecha y hora | Hora de Cuba (`America/Havana`). «12 oct 2026 · 14:20» |
 | Correo de una persona | **Enmascarado** en todo listado y ficha (`e•••@puntocash.com`), salvo donde se edita |
 | Credencial entregada | `XXXXX-XXXXX`, alfabeto sin caracteres ambiguos |
@@ -744,7 +747,7 @@ Tres vistas: **Monedas y rangos** (por defecto), **Tasas por sede** (`?vista=sed
 
 **FR-SA-TASA-2 · Sin rango no se cotiza.** Ninguna sede publica ni aplica la tasa de una moneda sin rango **[RP-22]**.
 
-**FR-SA-TASA-4 · Campos.** Compra mínima y máxima, venta mínima y máxima, todos obligatorios, con coma o punto decimal. Vienen con el rango actual.
+**FR-SA-TASA-4 · Campos.** Compra mínima y máxima, venta mínima y máxima, todos obligatorios; se leen según **FR-SA-FMT-1**. Vienen con el rango actual.
 
 | Regla | Código |
 | --- | --- |
@@ -830,7 +833,7 @@ Filtros: búsqueda de sede, operador y moneda (con moneda, cada tarjeta muestra 
 
 **FR-SA-DEN-2 · Pantalla.** Una tarjeta por moneda del catálogo, el peso cubano primero y luego el orden de Monedas y rangos. Cada tarjeta: bandera, código y nombre; «Moneda retirada» si lo está; «Añadir»; y dos grupos, **Billetes** y **Monedas**, con cada denominación como un botón con su valor. Una denominación retirada sigue en su grupo, **tachada y en rojo**. Una moneda sin ninguna denominación vigente lo avisa: ninguna caja puede aceptarla ni entregarla en efectivo hasta que se añadan.
 
-**FR-SA-DEN-3 · Añadir.** «Añadir» pide el **tipo** (billete o moneda) y el **valor**, mayor que cero, con hasta **2 decimales** y coma o punto. No pide motivo. Desde ese momento, toda caja con esa moneda la acepta y el sistema puede proponerla para pagar.
+**FR-SA-DEN-3 · Añadir.** «Añadir» pide el **tipo** (billete o moneda) y el **valor**, mayor que cero, con hasta **2 decimales**; se lee según **FR-SA-FMT-1**. No pide motivo. Desde ese momento, toda caja con esa moneda la acepta y el sistema puede proponerla para pagar.
 
 **FR-SA-DEN-4 · Retirar.** Tocar una vigente abre «Retirar». Pide **motivo** y antes de confirmar dice **cuántas unidades quedan y en cuántas cajas abiertas**, o que ninguna caja abierta tiene. Si es la última vigente de la moneda, lo advierte: ninguna caja podrá operarla en efectivo. Se permite igual.
 
@@ -857,7 +860,7 @@ Filtros: búsqueda de sede, operador y moneda (con moneda, cada tarjeta muestra 
 | Sin ella, la tarifa de giros de la moneda no se podría cobrar | `la-usa-una-tarifa` |
 | Alcance que no es global | `alcance-insuficiente` |
 
-**Ver en la demo:** Monedas y tasas → Denominaciones → USD: retirar la moneda de 0,25 (dice cuántas quedan en las cajas abiertas), reincorporarla; añadir un billete de 200. Añadir una moneda nueva al catálogo y ver su tarjeta «Sin denominaciones».
+**Ver en la demo:** Monedas y tasas → Denominaciones → USD: retirar la moneda de 0.25 (dice cuántas quedan en las cajas abiertas), reincorporarla; añadir un billete de 200. Añadir una moneda nueva al catálogo y ver su tarjeta «Sin denominaciones».
 
 ### 9.8 Auditoría
 
@@ -899,7 +902,7 @@ Que un servicio lleve tarifa o no es una regla del producto, no un dato: no se c
 
 **FR-SA-TAR-3 · Tramos.**
 
-- **Sin huecos ni solapes.** El primero empieza en el giro mínimo. Cada tramo llega hasta su límite, **incluido**, y el siguiente empieza justo por encima: «de 10,00 a 100,00», «más de 100,00 hasta 500,00». El último no tiene límite.
+- **Sin huecos ni solapes.** El primero empieza en el giro mínimo. Cada tramo llega hasta su límite, **incluido**, y el siguiente empieza justo por encima: «de 10.00 a 100.00», «más de 100.00 hasta 500.00». El último no tiene límite.
 - Cada tramo tiene un **fijo** y un **porcentaje**. Uno de los dos puede ser cero; **los dos no**.
 - El tramo se busca y el porcentaje se aplica sobre **lo que recibe el beneficiario**, no sobre lo que entrega el remitente.
 - Cada giro paga la tarifa de su tramo. No se avisa de los saltos entre tramos.
@@ -910,7 +913,7 @@ Que un servicio lleve tarifa o no es una regla del producto, no un dato: no se c
 
 ### 10.3 Definir o cambiar — `/super-admin/tarifas/giros/[moneda]`
 
-**FR-SA-TAR-5 · Campos.** Giro mínimo y, por tramo, límite (salvo el último), fijo y porcentaje, con coma o punto decimal. Al cambiar, vienen los valores actuales. «Añadir tramo» lo inserta antes del último, que es el que no tiene límite; un tramo se quita mientras quede al menos uno. La pantalla comprueba mientras se escribe, con los mismos mensajes que el servidor.
+**FR-SA-TAR-5 · Campos.** Giro mínimo y, por tramo, límite (salvo el último), fijo y porcentaje; se leen según **FR-SA-FMT-1**. Al cambiar, vienen los valores actuales. «Añadir tramo» lo inserta antes del último, que es el que no tiene límite; un tramo se quita mientras quede al menos uno. La pantalla comprueba mientras se escribe, con los mismos mensajes que el servidor.
 
 **FR-SA-TAR-6 · Reglas.** «Pagable» quiere decir múltiplo de la **denominación más pequeña que circula hoy** de esa moneda (§9.7).
 
@@ -930,7 +933,7 @@ Que un servicio lleve tarifa o no es una regla del producto, no un dato: no se c
 
 Un error de un tramo lo nombra: «Tramo 2: …».
 
-**FR-SA-TAR-7 · Redondeo de lo cobrado.** Lo que se cobra —fijo más porcentaje— se redondea **al alza** al múltiplo de la denominación más pequeña que circula, para que la casa no pierda: con 1 CUP de mínimo, 29,20 → 30; con 5 USD, 23,67 → 25. Se lee la denominación vigente en el momento de cobrar.
+**FR-SA-TAR-7 · Redondeo de lo cobrado.** Lo que se cobra —fijo más porcentaje— se redondea **al alza** al múltiplo de la denominación más pequeña que circula, para que la casa no pierda: con 1 CUP de mínimo, 29.20 → 30; con 5 USD, 23.67 → 25. Se lee la denominación vigente en el momento de cobrar.
 
 **FR-SA-TAR-8 · Aviso, no prohibición.** Si en un tramo con porcentaje el porcentaje de su primer importe no llega a la denominación más pequeña, el redondeo pesa más que el porcentaje: la tarifa real queda muy por encima de lo escrito. El editor lo avisa en ese tramo, con lo que se cobraría por ese importe, y sugiere un fijo. Se puede guardar igual.
 
@@ -949,7 +952,7 @@ Un error de un tramo lo nombra: «Tramo 2: …».
 
 Una moneda **retirada** que ya tenía tarifa la conserva, y se puede cambiar y retirar, como su rango (**FR-SA-MON-8**).
 
-**Ver en la demo:** Tarifas → Giros → JPY → Definir: no pide motivo. Con giro mínimo 10 y, en el primer tramo, fijo 0 y porcentaje 2, aparece el aviso: un giro de 10,00 JPY pagaría 1,00 en vez de 0,20. USD → Cambiar: pide motivo.
+**Ver en la demo:** Tarifas → Giros → JPY → Definir: no pide motivo. Con giro mínimo 10 y, en el primer tramo, fijo 0 y porcentaje 2, aparece el aviso: un giro de 10.00 JPY pagaría 1.00 en vez de 0.20. USD → Cambiar: pide motivo.
 
 ### 10.4 Retirar
 
@@ -964,7 +967,7 @@ Una moneda **retirada** que ya tenía tarifa la conserva, y se puede cambiar y r
 
 **FR-SA-TAR-12.** No se retira una denominación si, con las que quedan, el giro mínimo, un límite o un fijo de la tarifa de esa moneda dejan de ser pagables, o si no queda ninguna denominación. El diálogo dice qué dejaría de poder cobrarse y lleva a la tarifa. Primero se corrige la tarifa; después se retira la denominación (**FR-SA-DEN-10**, código `la-usa-una-tarifa`).
 
-**Ver en la demo:** Monedas y tasas → Denominaciones → CUP: retirar el billete de 1. Con el de 3 como el más pequeño, el giro mínimo de 1.000 CUP ya no se paga: no se retira, y el diálogo lleva a la tarifa del CUP.
+**Ver en la demo:** Monedas y tasas → Denominaciones → CUP: retirar el billete de 1. Con el de 3 como el más pequeño, el giro mínimo de 1,000 CUP ya no se paga: no se retira, y el diálogo lleva a la tarifa del CUP.
 
 ### 10.6 Auditoría
 

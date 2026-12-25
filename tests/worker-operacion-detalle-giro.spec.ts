@@ -7,7 +7,7 @@ test.use({ historial: true });
 
 
 /*
- * La jornada se siembra con 50.000 CUP, que es lo que abría el fondeo que
+ * La jornada se siembra con 50,000 CUP, que es lo que abría el fondeo que
  * había aquí: las dieciocho pruebas la necesitan abierta y ninguna trata de
  * abrirla.
  */
@@ -54,7 +54,7 @@ async function irAGiros(page: Page) {
   await page.getByRole("link", { name: /Giros/ }).click();
 }
 
-/** Registers a giro of 2.500,00 CUP and returns to Operaciones. Returns its Giro code. */
+/** Registers a giro of 2,500.00 CUP and returns to Operaciones. Returns its Giro code. */
 async function sendGiro(page: Page): Promise<string> {
   await entrarAGiros(page);
   await page.getByRole("link", { name: /Enviar giro/ }).click();
@@ -158,7 +158,7 @@ test.describe("Operation Detail — giro enviado", () => {
     await expect(onScreen(page, /^TR-/).first()).toBeVisible();
     await expect(onScreen(page, "Recogida")).toBeVisible();
     await expect(onScreen(page, "Importe enviado")).toBeVisible();
-    await expect(onScreen(page, "2.500,00 CUP").first()).toBeVisible();
+    await expect(onScreen(page, "2,500.00 CUP").first()).toBeVisible();
     await expect(onScreen(page, "CUP · Peso cubano").first()).toBeVisible();
     await expect(onScreen(page, "Lista para pago")).toBeVisible();
 
@@ -173,14 +173,14 @@ test.describe("Operation Detail — giro enviado", () => {
     await expect(onScreen(page, "Entrada en caja — Giro")).toBeVisible();
     /* La cuenta: lo que llega, la tarifa y el total cobrado. */
     await expect(onScreen(page, "Recibe el beneficiario")).toBeVisible();
-    await expect(onScreen(page, "150,00 CUP")).toBeVisible();
+    await expect(onScreen(page, "150.00 CUP")).toBeVisible();
     await expect(onScreen(page, "Total cobrado")).toBeVisible();
-    /* Entra el giro más su tarifa: 2.500 + 150 del primer tramo del peso cubano. */
-    await expect(onScreen(page, "+2.650,00 CUP")).toBeVisible();
+    /* Entra el giro más su tarifa: 2,500 + 150 del primer tramo del peso cubano. */
+    await expect(onScreen(page, "+2,650.00 CUP")).toBeVisible();
     /* Worker opera a ciegas (6/11/2026). */
     await expect(onScreen(page, "Saldo anterior")).toHaveCount(0);
     await expect(onScreen(page, "Saldo resultante")).toHaveCount(0);
-    await expect(onScreen(page, "52.500,00 CUP")).toHaveCount(0);
+    await expect(onScreen(page, "52,500.00 CUP")).toHaveCount(0);
   });
 
   test("shows no raw provider enums anywhere", async ({ page }) => {
@@ -282,17 +282,17 @@ test.describe("Operation Detail — giro cobrado", () => {
     await expect(onScreen(page, "REF-GIRO-245")).toBeVisible();
     await expect(onScreen(page, "Recogida")).toBeVisible();
     await expect(onScreen(page, "Importe entregado")).toBeVisible();
-    await expect(onScreen(page, "2.500,00 CUP").first()).toBeVisible();
+    await expect(onScreen(page, "2,500.00 CUP").first()).toBeVisible();
     await expect(onScreen(page, "Completado")).toBeVisible();
   });
 
   test("shows the cash exit, without any balance", async ({ page }) => {
     await expect(onScreen(page, "Salida de caja — Giro")).toBeVisible();
     await expect(onScreen(page, "Importe del giro")).toBeVisible();
-    await expect(onScreen(page, "−2.500,00 CUP")).toBeVisible();
+    await expect(onScreen(page, "−2,500.00 CUP")).toBeVisible();
     await expect(onScreen(page, "Saldo anterior")).toHaveCount(0);
     await expect(onScreen(page, "Saldo resultante")).toHaveCount(0);
-    await expect(onScreen(page, "47.500,00 CUP")).toHaveCount(0);
+    await expect(onScreen(page, "47,500.00 CUP")).toHaveCount(0);
     await expect(onScreen(page, "Salida").last()).toBeVisible();
   });
 

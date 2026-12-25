@@ -6,7 +6,7 @@ PuntoCash is a network of agents that provide financial services.
 
 The official visual and UI source of truth is:
 
-- `PuntoCash_Manual_de_Marca_y_UI_v1.pdf`
+- `PuntoCash_Manual_de_Marca_y_UI_v1.3.pdf`
 
 Additional visual reference:
 

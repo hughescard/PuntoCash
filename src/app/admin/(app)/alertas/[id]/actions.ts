@@ -7,15 +7,14 @@ import { getAdminSession } from "@/features/admin/session-server";
 import { registrarEvento } from "@/features/network/audit";
 import { definirReglas, resumenDeReglas, type ReglaDeMoneda } from "@/features/network/alertas";
 import { mensaje } from "../../mensajes";
+import { leerCifra } from "@/lib/format";
 
 export type ResultadoDeAlertas = { ok: false; error: string } | null;
 
-/** «1.250,5» y «1250.5» son el mismo número; vacío es «sin límite». */
+/** «1,250.5» y «1250.5» son el mismo número; vacío es «sin límite». */
 function numero(texto: string): number | null | "mal" {
-  const t = texto.trim().replace(/\s+/g, "");
-  if (t === "") return null;
-  const normal = /,/.test(t) ? t.replace(/\./g, "").replace(",", ".") : t;
-  const n = Number(normal);
+  if (texto.trim() === "") return null;
+  const n = leerCifra(texto);
   return Number.isFinite(n) ? n : "mal";
 }
 
@@ -36,7 +35,7 @@ export async function guardarAlertasAction(_previo: ResultadoDeAlertas, formData
     const minimo = numero(String(formData.get(`min-${currency}`) ?? ""));
     const maximo = numero(String(formData.get(`max-${currency}`) ?? ""));
     if (minimo === "mal" || maximo === "mal") {
-      return { ok: false, error: `${currency}: escribe un importe válido, por ejemplo 1.500,00.` };
+      return { ok: false, error: `${currency}: escribe un importe válido, por ejemplo 1,500.00.` };
     }
     const billetesMinimos: Record<string, number> = {};
     for (const [campo, valor] of formData.entries()) {

@@ -89,7 +89,7 @@ export function cotizar(
       destinationCurrency,
       sourceAmount,
       destinationAmount,
-      /* La tasa tal cual, sin el redondeo del importe: «1 USD = 326,00 CUP». */
+      /* La tasa tal cual, sin el redondeo del importe: «1 USD = 326.00 CUP». */
       appliedRate: destino / sourceAmount,
       tasasAplicadas: usadas,
     },

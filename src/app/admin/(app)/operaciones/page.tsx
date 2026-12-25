@@ -74,7 +74,7 @@ export default async function AdminOperacionesPage({
   );
 }
 
-/** «250,00 USD → 79.000,00 CUP» en un cambio; el importe, en lo demás. */
+/** «250.00 USD → 79,000.00 CUP» en un cambio; el importe, en lo demás. */
 function importe(o: OperacionDeRed): string {
   return o.amount.kind === "exchange"
     ? `${formatMoney(o.amount.source)} → ${formatMoney(o.amount.destination)}`

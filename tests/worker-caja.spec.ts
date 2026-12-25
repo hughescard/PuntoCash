@@ -12,7 +12,7 @@ import { type Page } from "@playwright/test";
 const GIROS = Array.from({ length: 18 }, (_, i) => 1_000 + i * 100);
 test.use({ fondos: { CUP: 245_000, USD: 3_850, EUR: 2_120, GBP: 950 }, giros: GIROS, monedas: ["CHF"] });
 const CUP_FINAL = 245_000 + GIROS.reduce((a, b) => a + b, 0);
-const fmt = (n: number) => n.toLocaleString("es-ES", { minimumFractionDigits: 2, useGrouping: "always" } as Intl.NumberFormatOptions);
+const fmt = (n: number) => n.toLocaleString("es-CU", { minimumFractionDigits: 2, useGrouping: "always" } as Intl.NumberFormatOptions);
 
 /**
  * The print-only "Imprimir resumen" section repeats several of these same

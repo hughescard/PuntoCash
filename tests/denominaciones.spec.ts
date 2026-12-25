@@ -28,7 +28,7 @@ test.describe("Denominaciones", () => {
 
     const billetesUsd = main.getByRole("list", { name: "Billetes del USD" });
     await expect(billetesUsd.getByRole("button", { name: "Retirar el billete de 100 USD" })).toBeVisible();
-    await expect(main.getByRole("list", { name: "Monedas del USD" }).getByRole("button", { name: "Retirar la moneda de 0,25 USD" })).toBeVisible();
+    await expect(main.getByRole("list", { name: "Monedas del USD" }).getByRole("button", { name: "Retirar la moneda de 0.25 USD" })).toBeVisible();
     if (CAPTURAS) await page.screenshot({ path: `${CAPTURAS}/sa-denominaciones.png`, fullPage: true });
 
     /* Añadir: valores inválidos y repetidos, rechazados con su motivo. */

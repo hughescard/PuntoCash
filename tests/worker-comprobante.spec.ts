@@ -32,10 +32,10 @@ test.describe("comprobante térmico", () => {
     const primera = papel(page).locator(".pc-ticket").nth(0);
     const segunda = papel(page).locator(".pc-ticket").nth(1);
 
-    for (const texto of ["PuntoCash Vedado", "Tel. +53 7 838 1234", "Cambio de moneda", EXCHANGE_CODE, "18/08/2026 10:00", "Trabajador", "Juan Pérez", "1.000,00 USD", "1 USD = 0,9200 EUR", "Caja 03"]) {
+    for (const texto of ["PuntoCash Vedado", "Tel. +53 7 838 1234", "Cambio de moneda", EXCHANGE_CODE, "18/08/2026 10:00", "Trabajador", "Juan Pérez", "1,000.00 USD", "1 USD = 0.9200 EUR", "Caja 03"]) {
       await expect(primera.getByText(texto, { exact: true })).toBeVisible();
     }
-    await expect(primera.locator(".pc-ticket__total dd")).toHaveText(["920,00 EUR"]);
+    await expect(primera.locator(".pc-ticket__total dd")).toHaveText(["920.00 EUR"]);
     await expect(primera.locator(".pc-ticket__logo")).toBeVisible();
     expect(await segunda.innerText()).toBe(await primera.innerText());
   });

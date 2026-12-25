@@ -39,7 +39,7 @@ test.describe("Cambio con vuelto", () => {
     await page.getByRole("button", { name: "Confirmar cambio" }).click();
 
     await expect(onScreen(page, "Vuelto al cliente").first()).toBeVisible({ timeout: 10_000 });
-    await expect(onScreen(page, "50,00 USD").first()).toBeVisible();
+    await expect(onScreen(page, "50.00 USD").first()).toBeVisible();
   });
 
   test("con billetes que no alcanzan no se puede continuar", async ({ page }) => {
@@ -64,7 +64,7 @@ test.describe("Cambio con vuelto", () => {
     await expect(page.getByRole("heading", { name: "Movimientos de caja" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Cómo se movió el efectivo" })).toHaveCount(0);
     await expect(onScreen(page, "Entregó el cliente").first()).toBeVisible();
-    await expect(onScreen(page, "−50,00 USD").first()).toBeVisible();
+    await expect(onScreen(page, "−50.00 USD").first()).toBeVisible();
   });
 });
 
@@ -81,7 +81,7 @@ test.describe("Recibir un importe", () => {
 
     const entregar = page.getByLabel("Monto a entregar (calculado)");
     await expect(entregar).not.toHaveValue("");
-    await expect(entregar).not.toHaveValue("0,00");
+    await expect(entregar).not.toHaveValue("0.00");
   });
 });
 

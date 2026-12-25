@@ -31,7 +31,7 @@ test("Tarifas está en el menú, junto a Tasas, y es de solo lectura", async ({ 
 
   const usd = page.getByRole("table", { name: "Tramos de la tarifa de giros en USD" });
   await expect(usd.getByRole("row")).toHaveCount(4);
-  await expect(usd.getByRole("row").nth(2)).toContainText("Más de 100,00 hasta 500,00");
+  await expect(usd.getByRole("row").nth(2)).toContainText("Más de 100.00 hasta 500.00");
   await expect(page.getByText("En vigor desde").first()).toBeVisible();
 
   /* Nada se cambia desde aquí. */

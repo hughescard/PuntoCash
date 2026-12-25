@@ -4,7 +4,7 @@ import { type Page } from "@playwright/test";
 import { abrirPorPantalla, continuarAConfirmar, identificarRemitente, marcarBilletes } from "./worker-helpers";
 
 /*
- * La jornada se siembra con 1.200 EUR, que es lo que abría el fondeo que había
+ * La jornada se siembra con 1,200 EUR, que es lo que abría el fondeo que había
  * aquí. El grupo de encaminamiento trata justo de la caja cerrada y de la
  * transición al abrirla, así que se sale de la siembra y abre por la interfaz.
  */
@@ -249,10 +249,10 @@ test.describe("Registrar giro — form", () => {
     await expect(summary.getByText("La Habana / Plaza de la Revolución")).toBeVisible();
     await expect(summary.getByText("Recogida")).toBeVisible();
     /* 500 EUR caen en el segundo tramo del euro: 1 + 2 % = 11. */
-    await expect(summary.getByText("500,00 EUR")).toBeVisible();
-    await expect(summary.getByText("11,00 EUR", { exact: true })).toBeVisible();
-    await expect(summary.getByText("1,00 EUR + 2 %")).toBeVisible();
-    await expect(summary.getByText("511,00 EUR")).toBeVisible();
+    await expect(summary.getByText("500.00 EUR")).toBeVisible();
+    await expect(summary.getByText("11.00 EUR", { exact: true })).toBeVisible();
+    await expect(summary.getByText("1.00 EUR + 2 %")).toBeVisible();
+    await expect(summary.getByText("511.00 EUR")).toBeVisible();
     await expect(summary.getByText("Entrada de efectivo")).toBeVisible();
   });
 
@@ -275,29 +275,29 @@ test.describe("Tarifa del giro", () => {
     /* Con 103 llegan 100: el primer tramo del euro cobra 3 fijos. */
     await fillValidForm(page, { amount: "103" });
     const summary = page.locator("dl").filter({ hasText: "Impacto en caja" });
-    await expect(summary.getByText("100,00 EUR", { exact: true })).toBeVisible();
-    await expect(summary.getByText("3,00 EUR", { exact: true })).toBeVisible();
-    await expect(summary.getByText("103,00 EUR", { exact: true })).toBeVisible();
+    await expect(summary.getByText("100.00 EUR", { exact: true })).toBeVisible();
+    await expect(summary.getByText("3.00 EUR", { exact: true })).toBeVisible();
+    await expect(summary.getByText("103.00 EUR", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Continuar" }).click();
     await expect(page.getByText("Enviar un importe")).toBeVisible();
   });
 
   test("lo que sobra de lo que entrega se le devuelve, y se dice por qué", async ({ page }) => {
     await page.getByLabel("Enviar un importe").check();
-    /* Con 200,42 llegan 195,50 (1 + 2 % = 4,91) y sobra 0,01: 195,51 ya pide 200,43. */
-    await fillValidForm(page, { amount: "200,42" });
+    /* Con 200.42 llegan 195.50 (1 + 2 % = 4.91) y sobra 0.01: 195.51 ya pide 200.43. */
+    await fillValidForm(page, { amount: "200.42" });
     const summary = page.locator("dl").filter({ hasText: "Impacto en caja" });
-    await expect(summary.getByText("195,50 EUR", { exact: true })).toBeVisible();
-    await expect(summary.getByText("0,01 EUR", { exact: true })).toBeVisible();
-    await expect(page.getByText(/con un giro de 195,51 EUR tendría que entregar 200,43 EUR/)).toBeVisible();
+    await expect(summary.getByText("195.50 EUR", { exact: true })).toBeVisible();
+    await expect(summary.getByText("0.01 EUR", { exact: true })).toBeVisible();
+    await expect(page.getByText(/con un giro de 195.51 EUR tendría que entregar 200.43 EUR/)).toBeVisible();
   });
 
   test("por debajo del giro mínimo dice cuánto hace falta", async ({ page }) => {
     await fillValidForm(page, { amount: "5" });
-    await expect(page.getByText("El giro mínimo es de 10,00 EUR.")).toBeVisible();
+    await expect(page.getByText("El giro mínimo es de 10.00 EUR.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Continuar" })).toBeDisabled();
     await page.getByLabel("Enviar un importe").check();
-    await expect(page.getByText("El giro mínimo es de 10,00 EUR; con la tarifa, el cliente tiene que entregar al menos 13,00 EUR.")).toBeVisible();
+    await expect(page.getByText("El giro mínimo es de 10.00 EUR; con la tarifa, el cliente tiene que entregar al menos 13.00 EUR.")).toBeVisible();
   });
 });
 
@@ -366,9 +366,9 @@ test.describe("Revisar giro", () => {
     await expect(page.getByText("Recogida")).toBeVisible();
     await expect(page.getByText("EUR · Euro")).toBeVisible();
     await expect(page.getByText("Que llegue un importe")).toBeVisible();
-    await expect(page.getByText("500,00 EUR").first()).toBeVisible();
-    await expect(page.getByText("1,00 EUR + 2 %")).toBeVisible();
-    await expect(page.getByText("511,00 EUR")).toBeVisible();
+    await expect(page.getByText("500.00 EUR").first()).toBeVisible();
+    await expect(page.getByText("1.00 EUR + 2 %")).toBeVisible();
+    await expect(page.getByText("511.00 EUR")).toBeVisible();
     await expect(page.getByText("Caja 03").first()).toBeVisible();
     await expect(page.getByText("Entrada de efectivo")).toBeVisible();
   });
@@ -413,8 +413,8 @@ test.describe("Confirmar envío", () => {
     await expect(page.getByText("La Habana / Plaza de la Revolución")).toBeVisible();
     await expect(page.getByText("Recogida")).toBeVisible();
     await expect(page.getByText("EUR · Euro")).toBeVisible();
-    await expect(page.getByText("500,00 EUR", { exact: true })).toBeVisible();
-    await expect(page.getByText("511,00 EUR", { exact: true })).toBeVisible();
+    await expect(page.getByText("500.00 EUR", { exact: true })).toBeVisible();
+    await expect(page.getByText("511.00 EUR", { exact: true })).toBeVisible();
     await expect(page.getByText("Caja 03").first()).toBeVisible();
   });
 
@@ -493,13 +493,13 @@ test.describe("Success — Caja, Operaciones and result", () => {
     // The result screen has no "Ir a Caja" action either — same shell nav.
     await page.getByRole("link", { name: "Caja" }).click();
     /* Worker opera a ciegas: el libro lleva el envío, nunca el saldo que deja. */
-    await expect(page.getByText("1.700,00")).toHaveCount(0);
+    await expect(page.getByText("1,700.00")).toHaveCount(0);
 
     const movementsTable = page.getByRole("table").first();
     const row = movementsTable.locator("tbody tr").filter({ hasText: "Envío de giro" }).first();
     await expect(row).toContainText("Entrada");
     /* Un solo movimiento: el giro más su tarifa. */
-    await expect(row).toContainText("+511,00");
+    await expect(row).toContainText("+511.00");
     await expect(row.getByRole("link", { name: /^Ver el movimiento/ })).toHaveCount(0);
   });
 
@@ -512,7 +512,7 @@ test.describe("Success — Caja, Operaciones and result", () => {
     const row = table.locator("tbody tr").filter({ hasText: "Giros" }).first();
     await expect(row).toContainText("Carlos Pérez Rodríguez");
     /* Lo que entró en caja: el giro más su tarifa. */
-    await expect(row).toContainText("511,00 EUR");
+    await expect(row).toContainText("511.00 EUR");
     await expect(row).toContainText("Completada");
   });
 
@@ -531,7 +531,7 @@ test.describe("Success — Caja, Operaciones and result", () => {
     await expect(onScreen(page, "Giro enviado")).toBeVisible();
     await expect(onScreen(page, "Carlos Pérez Rodríguez")).toBeVisible();
     await expect(onScreen(page, "Giros").first()).toBeVisible();
-    await expect(onScreen(page, "500,00 EUR").first()).toBeVisible();
+    await expect(onScreen(page, "500.00 EUR").first()).toBeVisible();
     await expect(onScreen(page, "Detalle del servicio")).toHaveCount(0);
   });
 
@@ -554,15 +554,15 @@ test.describe("Success — Caja, Operaciones and result", () => {
 
     const cuenta = page.getByRole("heading", { name: "Movimiento de efectivo" }).locator("xpath=ancestor::div[contains(@class,'rounded-card')][1]");
     for (const [etiqueta, valor] of [
-      ["Recibe el beneficiario", "500,00 EUR"],
-      ["Total cobrado", "511,00 EUR"],
-      ["Entregó el cliente", "520,00 EUR"],
-      ["Vuelto", "−9,00 EUR"],
+      ["Recibe el beneficiario", "500.00 EUR"],
+      ["Total cobrado", "511.00 EUR"],
+      ["Entregó el cliente", "520.00 EUR"],
+      ["Vuelto", "−9.00 EUR"],
     ] as const) {
       await expect(cuenta.locator("div").filter({ has: page.getByText(etiqueta, { exact: true }) }).last()).toContainText(valor);
     }
-    await expect(cuenta.getByText("1,00 EUR + 2 %")).toBeVisible();
-    await expect(cuenta.getByText("+511,00 EUR")).toBeVisible();
+    await expect(cuenta.getByText("1.00 EUR + 2 %")).toBeVisible();
+    await expect(cuenta.getByText("+511.00 EUR")).toBeVisible();
     /* El vuelto ya está en la cuenta: no hay una segunda tarjeta para él. */
     await expect(page.getByRole("heading", { name: "Cómo se movió el efectivo" })).toHaveCount(0);
   });
@@ -578,9 +578,9 @@ test.describe("Success — Caja, Operaciones and result", () => {
     await expect(onScreen(page, "Carlos Pérez Rodríguez")).toBeVisible();
     await expect(onScreen(page, "María López García").first()).toBeVisible();
     await expect(onScreen(page, "85010112345").first()).toBeVisible();
-    await expect(onScreen(page, "500,00 EUR").first()).toBeVisible();
-    await expect(onScreen(page, "11,00 EUR").first()).toBeVisible();
-    await expect(onScreen(page, "511,00 EUR").first()).toBeVisible();
+    await expect(onScreen(page, "500.00 EUR").first()).toBeVisible();
+    await expect(onScreen(page, "11.00 EUR").first()).toBeVisible();
+    await expect(onScreen(page, "511.00 EUR").first()).toBeVisible();
     await expect(onScreen(page, "Recogida").first()).toBeVisible();
     await expect(onScreen(page, /\d{2}\/\d{2}\/\d{4} · \d{2}:\d{2}/).first()).toBeVisible();
   });

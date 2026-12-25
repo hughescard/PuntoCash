@@ -67,7 +67,7 @@ test.describe("abrir jornada — conteo", () => {
     for (const currency of ["CUP", "USD", "EUR", "GBP"]) {
       await expect(page.getByRole("region", { name: `Conteo de ${currency}` })).toHaveCount(1);
     }
-    await expect(page.getByLabel("Billetes de 1.000 CUP")).toBeVisible();
+    await expect(page.getByLabel("Billetes de 1,000 CUP")).toBeVisible();
     for (const flag of await page.locator("svg[data-currency-flag]").all()) {
       await expect(flag).toHaveAttribute("aria-hidden", "true");
     }
@@ -106,7 +106,7 @@ test.describe("abrir jornada — primera jornada de la caja", () => {
     await page.getByRole("button", { name: "Continuar" }).click();
     const aviso = page.getByRole("dialog");
     await expect(aviso.getByRole("heading", { name: "Los valores introducidos no podrán ser cambiados" })).toBeVisible();
-    await expect(aviso.getByText("4.250,00")).toBeVisible();
+    await expect(aviso.getByText("4,250.00")).toBeVisible();
     await aviso.getByRole("button", { name: "Seguir contando" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByLabel("Billetes de 50 USD")).toHaveValue("1");
@@ -119,7 +119,7 @@ test.describe("abrir jornada — primera jornada de la caja", () => {
     await page.goto("/worker/caja/fondeo-inicial");
     await expect(page.getByRole("heading", { name: "Revisión de la apertura" })).toBeVisible();
     await expect(page.getByLabel("Billetes de 100 USD")).toHaveCount(0);
-    await expect(page.getByText("4.250,00 USD")).toBeVisible();
+    await expect(page.getByText("4,250.00 USD")).toBeVisible();
   });
 
   test("confirmar abre la jornada con lo contado y un Fondeo inicial por moneda con efectivo", async ({ page }) => {
@@ -129,9 +129,9 @@ test.describe("abrir jornada — primera jornada de la caja", () => {
     await expect(page).toHaveURL(/\/worker\/caja$/);
 
     const saldos = page.getByRole("table").first();
-    await expect(saldos.getByRole("cell", { name: "200.000,00" })).toBeVisible();
-    await expect(saldos.getByRole("cell", { name: "4.250,00" })).toBeVisible();
-    await expect(saldos.getByRole("cell", { name: "1.185,00" })).toBeVisible();
+    await expect(saldos.getByRole("cell", { name: "200,000.00" })).toBeVisible();
+    await expect(saldos.getByRole("cell", { name: "4,250.00" })).toBeVisible();
+    await expect(saldos.getByRole("cell", { name: "1,185.00" })).toBeVisible();
 
     /* GBP se contó en cero: no es un hecho de efectivo y no deja movimiento. */
     const libro = page.getByRole("table").last();
@@ -155,7 +155,7 @@ test.describe("abrir jornada — primera jornada de la caja", () => {
     await abrir(page);
     await page.goto("/worker/caja/fondeo-inicial");
     await expect(page.getByText("La caja ya está abierta")).toBeVisible();
-    await expect(page.getByLabel("Billetes de 1.000 CUP")).toHaveCount(0);
+    await expect(page.getByLabel("Billetes de 1,000 CUP")).toHaveCount(0);
   });
 });
 
@@ -164,9 +164,9 @@ test.describe("abrir jornada — con totales, tras un cierre", () => {
 
   test("enseña lo entregado al cierre y trae escritos sus billetes", async ({ page }) => {
     await page.goto("/worker/caja/fondeo-inicial");
-    await expect(page.getByRole("region", { name: "Conteo de CUP" }).getByText("100.000,00 CUP").first()).toBeVisible();
-    await expect(page.getByRole("region", { name: "Conteo de USD" }).getByText("500,00 USD").first()).toBeVisible();
-    await expect(page.getByLabel("Billetes de 1.000 CUP")).toHaveValue("100");
+    await expect(page.getByRole("region", { name: "Conteo de CUP" }).getByText("100,000.00 CUP").first()).toBeVisible();
+    await expect(page.getByRole("region", { name: "Conteo de USD" }).getByText("500.00 USD").first()).toBeVisible();
+    await expect(page.getByLabel("Billetes de 1,000 CUP")).toHaveValue("100");
     await expect(page.getByLabel("Billetes de 100 USD")).toHaveValue("5");
   });
 
@@ -187,7 +187,7 @@ test.describe("abrir jornada — con totales, tras un cierre", () => {
   test("lo que coincide se dice; una diferencia pide motivo compatible con su signo", async ({ page }) => {
     await contar(page, { CUP: "100000", USD: "400" });
     await expect(page.getByText("Coincide")).toBeVisible();
-    await expect(page.getByText("−100,00 USD")).toBeVisible();
+    await expect(page.getByText("−100.00 USD")).toBeVisible();
 
     /* Un faltante no se explica como reposición ni como sobrante. */
     await page.locator("#apertura-motivo-USD").click();
@@ -224,11 +224,11 @@ test.describe("abrir jornada — con totales, tras un cierre", () => {
     await page.getByRole("button", { name: "Confirmar y abrir caja" }).click();
     await expect(page.getByRole("heading", { name: "Caja abierta correctamente" })).toBeVisible();
     await page.getByRole("link", { name: "Ir a Caja" }).click();
-    await expect(page.getByRole("table").first().getByRole("cell", { name: "600,00" })).toBeVisible();
+    await expect(page.getByRole("table").first().getByRole("cell", { name: "600.00" })).toBeVisible();
     /* El detalle del fondeo cuenta la diferencia y lo que dijo el trabajador. */
     await verFondeo(page, "USD", { yaEnCaja: true });
     await expect(page.getByText("Diferencia con el cierre anterior")).toBeVisible();
-    await expect(page.getByText("+100,00 USD")).toBeVisible();
+    await expect(page.getByText("+100.00 USD")).toBeVisible();
     await expect(page.getByText("Reposición de fondos")).toBeVisible();
     await expect(page.getByText("Supervisor", { exact: true })).toBeVisible();
   });

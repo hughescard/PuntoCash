@@ -31,8 +31,8 @@ test("el kiosco enseña las tarifas de su sede y no lleva a ninguna operación",
   const usd = kiosco.getByRole("listitem", { name: "Tarifa de giros en USD" });
   await expect(usd).toBeVisible();
   await expect(usd).toContainText("Giro mínimo");
-  await expect(usd).toContainText("3,00 USD");
-  await expect(usd).toContainText("1,00 USD + 2 %");
+  await expect(usd).toContainText("3.00 USD");
+  await expect(usd).toContainText("1.00 USD + 2 %");
   /* Consulta pura: ni un botón ni un enlace de servicio dentro del contenido. */
   await expect(kiosco.getByRole("main").getByRole("link")).toHaveCount(0);
   await kiosco.context().close();
@@ -46,7 +46,7 @@ test("la pantalla informativa rota hasta las tarifas de giros de su sede", async
   /* Cada diapositiva dura 12 s: las tasas van primero y las tarifas, justo después. */
   const seccion = pantalla.getByRole("region", { name: "Tarifa de giros en USD" });
   await expect(seccion).toBeVisible({ timeout: 30_000 });
-  await expect(seccion).toContainText("3,00 USD");
+  await expect(seccion).toContainText("3.00 USD");
   await context.close();
 });
 

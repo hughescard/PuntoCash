@@ -1,5 +1,5 @@
 # PuntoCash — Pantalla informativa de la sede
-## Documento de Requisitos Funcionales (FRD) · v2.1
+## Documento de Requisitos Funcionales (FRD) · v2.2
 
 **Alcance:** la pantalla informativa no táctil de una sede, `/kiosk/pantalla`: elegir su sede, y mostrar en rotación sus tasas, sus datos y sus promociones. El kiosco táctil de autoservicio tiene su propio documento.
 
@@ -25,6 +25,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.2 | 25/12/2026 | **Formato de las cifras.** `1,250.00 USD` y `318.50` en los tableros de tasas y de tarifas (Worker **FR-FMT-1** y **FR-FMT-6**) |
 | 2.1 | 24/11/2026 | **Diapositiva de tarifas de giros.** Entra en el carrusel justo después de Tasas del día cuando la sede ofrece Giros y tiene al menos una moneda con tarifa (**FR-PANT-CAR-1**, **FR-PANT-TARIFAS-1** a **TARIFAS-3**, nuevos). Sus datos llegan y se refrescan como los demás (**FR-PANT-DATA-9**, nuevo) |
 | 2.0 | 23/11/2026 | **Documento reescrito** en el formato de los FRD de Worker y de administración, describiendo el sistema y no la demostración. Lo que cambia de fondo: (1) **Los datos son de la red**: el tablero es el que fija el operador de la sede, los datos de la sede salen del registro de sedes y las promociones son las vigentes de esa sede; la pantalla los vuelve a pedir cada 30 s y los cambios aparecen sin recargar (§7). (2) **El tablero coincide con lo que se aplica**: son las mismas tasas en vigor con las que cotizan la caja y el kiosco (**FR-PANT-TASAS-1**, **TASAS-3**). (3) **Cada promoción es su propia diapositiva**, con imagen si la tiene, y sin promociones no hay diapositiva; la de tasas solo entra si la sede publica tasas (**FR-PANT-CAR-1**, **FR-PANT-PROMO-1**). (4) **Sede que no atiende**: la pantalla lo dice en lugar de anunciar tasas y promociones (**FR-PANT-SEDE-8**, nuevo). (5) **Sede cerrada**: desaparece del selector, y una pantalla que la mostraba vuelve a pedir sede con un aviso (**FR-PANT-SEDE-2**, **SEDE-4**). (6) **La pantalla guarda solo qué sede eligió**; el nombre, la ficha y si atiende los da el servidor cada vez (**FR-PANT-SEDE-4**) |
 | 1.4 | 22/09/2026 | Selección de sede en el propio equipo |
@@ -120,7 +121,7 @@ La pantalla no se vincula ni tiene sesión: solo exhibe información pública. B
 
 ### Tarifas de giros
 
-**FR-PANT-TARIFAS-1 · Diapositiva.** Las tarifas de giro **de la sede de la pantalla** (**FR-SA-TAR-***): una columna por moneda de la lista de la sede con tarifa, con su bandera, código y nombre; el **giro mínimo**; y cada tramo, por lo que recibe quien cobra, con lo que se paga de tarifa («3,00 USD», «1,00 USD + 2 %», «1,5 %»). Es lo mismo que enseña la consulta del kiosco (FRD de Autoservicio **FR-AS-TAR-1**). Solo entra en la rotación si la sede ofrece Giros y tiene al menos una moneda con tarifa; si no, no hay diapositiva.
+**FR-PANT-TARIFAS-1 · Diapositiva.** Las tarifas de giro **de la sede de la pantalla** (**FR-SA-TAR-***): una columna por moneda de la lista de la sede con tarifa, con su bandera, código y nombre; el **giro mínimo**; y cada tramo, por lo que recibe quien cobra, con lo que se paga de tarifa («3.00 USD», «1.00 USD + 2 %», «1.5 %»). Es lo mismo que enseña la consulta del kiosco (FRD de Autoservicio **FR-AS-TAR-1**). Solo entra en la rotación si la sede ofrece Giros y tiene al menos una moneda con tarifa; si no, no hay diapositiva.
 
 **FR-PANT-TARIFAS-2** Solo lectura. Un pie dice quién la paga y sobre qué se calcula, que cobrar un giro no tiene tarifa, y que las fija PuntoCash, iguales en todas las sucursales.
 
