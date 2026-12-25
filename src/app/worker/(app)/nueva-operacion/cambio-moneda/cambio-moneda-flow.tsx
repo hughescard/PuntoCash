@@ -1,6 +1,5 @@
 "use client";
 
-import { entregadoAlCliente } from "@/features/operations/entregado";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -20,7 +19,7 @@ import {
   DialogTitle,
 } from "@/components/ui";
 import { Stepper } from "@/components/patterns/stepper";
-import { formatAmount, formatDateTime, formatMoney, parseAmountInput } from "@/lib/format";
+import { formatAmount, formatMoney, parseAmountInput } from "@/lib/format";
 import { type ExchangeQuote } from "@/features/exchange/quote";
 import { cotizar, cotizarParaRecibir, monedasCotizables } from "@/features/exchange/cotizacion";
 import { denominacionMinima } from "@/features/caja/pagos";
@@ -29,25 +28,19 @@ import { EfectivoDeOperacion } from "../efectivo-de-operacion";
 import { useCaja } from "@/features/caja/use-caja";
 import { useVistaDeCaja } from "@/features/worker/caja-context";
 import { opcionesParaRecibirAction, registrarCambioAction, type AccionDeCaja } from "../../../_actions";
-import {
-  customerFullName,
-  documentTypeShortLabel,
-  type Customer,
-} from "@/features/customers/customers";
-import { ExchangeSummaryCard, formatAppliedRate } from "./exchange-summary";
+import { customerFullName, type Customer } from "@/features/customers/customers";
+import { ExchangeSummaryCard } from "./exchange-summary";
 import {
   FLOW_STEPS,
   createInitialState,
   flowReducer,
   hasMeaningfulData,
   stepIndex,
-  type CompletedOperation,
 } from "./flow-state";
 import { StepCambio, type AjusteParaRecibir } from "./step-cambio";
 import { StepCliente } from "./step-cliente";
 import { clearPendingWorkerHandoff } from "@/features/kiosk/self-service-request";
 import { StepRevision } from "./step-revision";
-import { liquidacionComoLineas } from "../liquidacion";
 import { OperationComplete } from "./operation-complete";
 import { useIrArribaAlCambiarDePaso } from "@/lib/foco";
 
@@ -370,8 +363,7 @@ function CambioMonedaOperation(): React.JSX.Element {
 
   return (
     <>
-      {/* The receipt view is what printing captures; everything else is hidden
-          by the print rules in globals.css. */}
+      {/* Al imprimir sale solo el comprobante térmico (globals.css, .pc-comprobante-impreso). */}
       <div className="flex flex-col gap-6 print:hidden">
         {!completed ? (
           <div className="flex flex-col gap-4">
@@ -613,9 +605,6 @@ function CambioMonedaOperation(): React.JSX.Element {
         ) : null}
       </div>
 
-      {/* Print-only receipt. */}
-      {completed && state.completed ? <PrintableReceipt operation={state.completed} /> : null}
-
       <CancelDialog
         open={cancelOpen}
         onOpenChange={setCancelOpen}
@@ -665,60 +654,6 @@ function CancelDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-/**
- * Print-only comprobante. Hidden on screen; `globals.css` hides the app shell
- * when printing so this is all that reaches the paper. Deliberately plain
- * markup — a real PDF pipeline is out of scope.
- */
-function PrintableReceipt({ operation }: { operation: CompletedOperation }): React.JSX.Element {
-  const { quote, customer } = operation;
-
-  return (
-    <section className="hidden print:block" aria-hidden="true">
-      <h1 style={{ fontSize: "18px", fontWeight: 700 }}>PuntoCash · Comprobante de operación</h1>
-      <p style={{ marginTop: 4 }}>Cambio de moneda</p>
-
-      <dl style={{ marginTop: 16, lineHeight: 1.7 }}>
-        <ReceiptLine label="Código de operación" value={operation.code} />
-        <ReceiptLine label="Fecha y hora" value={formatDateTime(new Date(operation.completedAt))} />
-        <ReceiptLine label="Cliente" value={customerFullName(customer)} />
-        <ReceiptLine
-          label="Documento"
-          value={`${documentTypeShortLabel(customer.documentType)} · ${customer.documentNumber}`}
-        />
-        <ReceiptLine
-          label="Cliente entrega"
-          value={formatMoney({ amount: quote.sourceAmount, currency: quote.sourceCurrency })}
-        />
-        <ReceiptLine
-          label="Cliente recibe"
-          value={entregadoAlCliente(
-            { amount: quote.destinationAmount, currency: quote.destinationCurrency },
-            operation.liquidacion,
-          )
-            .map(formatMoney)
-            .join(" + ")}
-        />
-        <ReceiptLine label="Tasa aplicada" value={formatAppliedRate(quote)} />
-        {liquidacionComoLineas(operation.liquidacion).map((l) => (
-          <ReceiptLine key={l.etiqueta} label={l.etiqueta} value={l.valor} />
-        ))}
-        <ReceiptLine label="Caja" value={operation.register} />
-        <ReceiptLine label="Trabajador" value={operation.worker} />
-      </dl>
-    </section>
-  );
-}
-
-function ReceiptLine({ label, value }: { label: string; value: string }) {
-  return (
-    <div style={{ display: "flex", justifyContent: "space-between", gap: 24 }}>
-      <dt style={{ color: "#6B7280" }}>{label}</dt>
-      <dd style={{ fontWeight: 600 }}>{value}</dd>
-    </div>
   );
 }
 

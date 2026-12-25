@@ -2,14 +2,15 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Check, FileText, Printer } from "lucide-react";
+import { Check, FileText } from "lucide-react";
 
 import { Button, Card, CardContent } from "@/components/ui";
-import { formatDateTime, formatMoney } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import { MoneyWithFlag, currencyLabel } from "./cobrar-giro-parts";
 import type { GiroPayoutCompleted } from "./confirm-payout";
 import { liquidacionComoLineas } from "../../liquidacion";
 import { entregadoAlCliente, difiereDeLoDebido } from "@/features/operations/entregado";
+import { ImprimirComprobante } from "../../../_comprobante/imprimir-comprobante";
 
 /** Step 4 — Giro entregado correctamente. */
 export function GiroPayoutResult({ completed }: { completed: GiroPayoutCompleted }): React.JSX.Element {
@@ -69,10 +70,7 @@ export function GiroPayoutResult({ completed }: { completed: GiroPayoutCompleted
         </p>
 
         <div className="pc-botonera mt-7 sm:justify-center">
-          <Button variant="secondary" onClick={() => window.print()}>
-            <Printer aria-hidden="true" />
-            Imprimir comprobante
-          </Button>
+          <ImprimirComprobante codigo={completed.operationCode} />
           <Button asChild>
             <Link href="/worker/operaciones">
               <FileText aria-hidden="true" />
@@ -81,66 +79,10 @@ export function GiroPayoutResult({ completed }: { completed: GiroPayoutCompleted
           </Button>
         </div>
       </div>
-
-      <PrintablePayoutReceipt completed={completed} currency={currency} />
     </>
   );
 }
 
-/**
- * Browser print only — no PDF engine, the same mechanism every other
- * PuntoCash receipt uses. Internal ids and provider metadata are deliberately
- * absent: a receipt carries the operation code and the Giro code, nothing the
- * beneficiary has no business holding.
- */
-function PrintablePayoutReceipt({
-  completed,
-  currency,
-}: {
-  completed: GiroPayoutCompleted;
-  currency: string;
-}) {
-  return (
-    <section className="hidden print:block" aria-hidden="true">
-      <h1 style={{ fontSize: "18px", fontWeight: 700 }}>PuntoCash · Comprobante de entrega de giro</h1>
-      <p style={{ marginTop: 4 }}>Giros</p>
-
-      <dl style={{ marginTop: 16, lineHeight: 1.7 }}>
-        <ReceiptLine label="Código de operación" value={completed.operationCode} />
-        <ReceiptLine label="Código del giro" value={completed.giroCode} />
-        {completed.giroReference ? <ReceiptLine label="Referencia" value={completed.giroReference} /> : null}
-        <ReceiptLine label="Beneficiario" value={completed.beneficiaryName} />
-        <ReceiptLine label="Documento de identidad" value={completed.beneficiaryIdentification} />
-        <ReceiptLine
-          label="Importe entregado"
-          value={entregadoAlCliente(
-            { amount: completed.payoutAmount, currency: completed.payoutCurrency },
-            completed.liquidacion,
-          )
-            .map(formatMoney)
-            .join(" + ")}
-        />
-        <ReceiptLine label="Moneda" value={currency} />
-        {liquidacionComoLineas(completed.liquidacion).map((l) => (
-          <ReceiptLine key={l.etiqueta} label={l.etiqueta} value={l.valor} />
-        ))}
-        <ReceiptLine label="Método de entrega" value="Recogida" />
-        <ReceiptLine label="Caja" value={completed.caja} />
-        <ReceiptLine label="Trabajador" value={completed.worker} />
-        <ReceiptLine label="Fecha y hora" value={formatDateTime(new Date(completed.completedAt))} />
-      </dl>
-    </section>
-  );
-}
-
-function ReceiptLine({ label, value }: { label: string; value: string }) {
-  return (
-    <div style={{ display: "flex", justifyContent: "space-between", gap: 24 }}>
-      <dt style={{ color: "#6B7280" }}>{label}</dt>
-      <dd style={{ fontWeight: 600 }}>{value}</dd>
-    </div>
-  );
-}
 
 function SummaryRow({
   label,

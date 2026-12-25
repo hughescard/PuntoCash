@@ -183,7 +183,7 @@ function GiroCard({ operation, isPayout }: { operation: OperationRecord; isPayou
                 value={
                   isPayout
                     ? entregadoAlCliente({ amount: snapshot.deliveryAmount, currency: snapshot.senderCurrency }, operation.liquidacion)
-                        .map(formatMoney)
+                        .map((m) => formatMoney(m))
                         .join(" + ")
                     : formatMoney({ amount: snapshot.deliveryAmount, currency: snapshot.senderCurrency })
                 }

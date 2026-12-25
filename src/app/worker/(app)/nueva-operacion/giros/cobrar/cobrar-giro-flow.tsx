@@ -188,6 +188,8 @@ export function CobrarGiroFlow(): React.JSX.Element {
       }
       return;
     }
+    /* La caja se recarga para que el comprobante salga del registro de la operación (FR-PRINT-1). */
+    router.refresh();
     setCompleted(outcome.completed);
     setStep("resultado");
   }
