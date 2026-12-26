@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { PageHeader } from "@/components/shell/app-shell";
-import { Pagination } from "@/components/patterns/pagination";
+import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
 import { useVistaDeCaja } from "@/features/worker/caja-context";
 import {
   operationMatchesDateFilter,
@@ -13,8 +13,6 @@ import {
 } from "@/features/operations/operations-history";
 import { OperationsFilters, type OperationsFiltersValue } from "./operations-filters";
 import { OperationsTable } from "./operations-table";
-
-const PAGE_SIZE = 20;
 
 const INITIAL_FILTERS: OperationsFiltersValue = {
   query: "",
@@ -47,7 +45,6 @@ export function OperationsList(): React.JSX.Element {
      jornada, también las de otros trabajadores que la operaron antes. */
   const OPERATIONS = useVistaDeCaja().operaciones;
   const [filters, setFilters] = React.useState<OperationsFiltersValue>(INITIAL_FILTERS);
-  const [page, setPage] = React.useState(1);
 
   const filtered = React.useMemo(
     () =>
@@ -63,22 +60,15 @@ export function OperationsList(): React.JSX.Element {
     [filters, OPERATIONS],
   );
 
-  // Any filter change can invalidate the current page (e.g. page 3 of a list
-  // that just shrank to one page), so filtering always returns to page 1.
   function updateFilters(next: OperationsFiltersValue) {
     setFilters(next);
-    setPage(1);
   }
 
   function clearFilters() {
     setFilters(INITIAL_FILTERS);
-    setPage(1);
   }
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const start = (currentPage - 1) * PAGE_SIZE;
-  const pageItems = filtered.slice(start, start + PAGE_SIZE);
+  const { filas: pageItems, pie } = usePaginacion(filtered, JSON.stringify(filters));
 
   return (
     <>
@@ -97,21 +87,7 @@ export function OperationsList(): React.JSX.Element {
 
         <OperationsTable operations={pageItems} onClearFilters={clearFilters} />
 
-        {filtered.length > 0 ? (
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="text-body-sm text-text-secondary">
-              Mostrando{" "}
-              <span className="pc-numeric font-medium text-text-primary">
-                {start + 1}–{Math.min(start + PAGE_SIZE, filtered.length)}
-              </span>{" "}
-              de{" "}
-              <span className="pc-numeric font-medium text-text-primary">{filtered.length}</span>{" "}
-              operaciones
-            </p>
-
-            <Pagination page={currentPage} totalPages={totalPages} onPageChange={setPage} />
-          </div>
-        ) : null}
+        <PieDeLista pie={pie} nombre={["operación", "operaciones"]} className="mt-0" />
       </div>
     </>
   );

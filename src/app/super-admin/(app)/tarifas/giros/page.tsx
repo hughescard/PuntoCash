@@ -1,10 +1,13 @@
+import { randomUUID } from "node:crypto";
+
 import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
+import { NotificarAlLlegar } from "@/components/patterns/notificaciones";
 import { PageHeader } from "@/components/shell/app-shell";
-import { Alert, Button } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { CATALOGO_MONEDAS } from "@/features/network/currencies";
 import { inicioDeTramo, menorDenominacion, tarifaDeGiro } from "@/features/network/tarifas";
 import { getSuperAdminSession } from "@/features/super-admin/session-server";
@@ -68,11 +71,14 @@ export default async function SuperAdminTarifasDeGirosPage({
       />
 
       {recienGuardada ? (
-        <Alert variant="success" title={nueva ? "Tarifa definida" : "Tarifa guardada"} className="mb-8">
-          {nueva
+        <NotificarAlLlegar
+          vez={randomUUID()}
+          titulo={nueva ? "Tarifa definida" : "Tarifa guardada"}
+          texto={nueva
             ? `Ya se pueden enviar giros en ${recienGuardada.code} en todas las sedes que tienen Giros.`
             : `Los giros en ${recienGuardada.code} que se envíen desde ahora pagan la tarifa nueva. Los ya enviados no cambian.`}
-        </Alert>
+          parametros={["guardada", "nueva"]}
+        />
       ) : null}
 
       <TarifasDeGiros con={con} sin={sin} />

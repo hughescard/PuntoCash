@@ -62,7 +62,7 @@ test.describe("worker operaciones — render and shell", () => {
     ]) {
       await expect(page.getByRole("columnheader", { name: heading })).toBeVisible();
     }
-    await expect(page.locator("tbody tr")).toHaveCount(20);
+    await expect(page.locator("tbody tr")).toHaveCount(25);
   });
 
   test("shows Cliente as plain text, never an avatar or initials chip", async ({ page }) => {
@@ -250,7 +250,7 @@ test.describe("worker operaciones — filters", () => {
     await expect(clearButton).toBeEnabled();
 
     await clearButton.click();
-    await expect(page.locator("tbody tr")).toHaveCount(20);
+    await expect(page.locator("tbody tr")).toHaveCount(25);
     await expect(page.getByPlaceholder("Buscar por código, cliente o documento")).toHaveValue("");
   });
 
@@ -266,7 +266,7 @@ test.describe("worker operaciones — filters", () => {
 
     /* El del vacío, no el de la barra de filtros: es el último en el orden del documento. */
     await page.getByRole("button", { name: "Limpiar filtros" }).last().click();
-    await expect(page.locator("tbody tr")).toHaveCount(20);
+    await expect(page.locator("tbody tr")).toHaveCount(25);
   });
 });
 
@@ -383,18 +383,18 @@ test.describe("worker operaciones — custom date range", () => {
 
     await expect(page.getByLabel("Fecha")).toHaveText("Todos");
     await expect(page.getByLabel("Desde")).toHaveCount(0);
-    await expect(page.getByText(/Mostrando/)).toContainText("Mostrando 1–20 de 128 operaciones");
+    await expect(page.getByText(/^\d+–\d+ de \d+/)).toContainText("1–25 de 128 operaciones");
   });
 
   test("changing the custom range resets pagination to page 1", async ({ page }) => {
     await page.getByRole("navigation", { name: "Paginación" }).getByRole("button", { name: "2", exact: true }).click();
-    await expect(page.getByText(/Mostrando/)).toContainText("21–40");
+    await expect(page.getByText(/^\d+–\d+ de \d+/)).toContainText("26–50");
 
     await page.getByLabel("Fecha").click();
     await page.getByRole("option", { name: "Personalizado" }).click();
     await page.getByLabel("Desde").fill("2026-08-01");
 
-    await expect(page.getByText(/Mostrando/)).toContainText("Mostrando 1–");
+    await expect(page.getByText(/^\d+–\d+ de \d+/)).toContainText("1–");
   });
 });
 
@@ -407,10 +407,10 @@ test.describe("worker operaciones — pagination", () => {
     await page.getByRole("main").waitFor();
   });
 
-  test('shows "Mostrando 1–20 de 128 operaciones" and the numbered page window', async ({
+  test('shows "1–25 de 128 operaciones" and the numbered page window', async ({
     page,
   }) => {
-    await expect(page.getByText("Mostrando")).toContainText("Mostrando 1–20 de 128 operaciones");
+    await expect(page.getByText(/^\d+–\d+ de \d+/)).toContainText("1–25 de 128 operaciones");
 
     const nav = page.getByRole("navigation", { name: "Paginación" });
     await expect(nav.getByRole("button", { name: "Anterior" })).toBeDisabled();
@@ -418,7 +418,7 @@ test.describe("worker operaciones — pagination", () => {
       "aria-current",
       "page",
     );
-    await expect(nav.getByRole("button", { name: "7", exact: true })).toBeVisible();
+    await expect(nav.getByRole("button", { name: "6", exact: true })).toBeVisible();
     await expect(nav.getByText("…")).toBeVisible();
   });
 
@@ -427,19 +427,19 @@ test.describe("worker operaciones — pagination", () => {
 
     await page.getByRole("navigation", { name: "Paginación" }).getByRole("button", { name: "2", exact: true }).click();
 
-    await expect(page.getByText("Mostrando")).toContainText("Mostrando 21–40 de 128 operaciones");
+    await expect(page.getByText(/^\d+–\d+ de \d+/)).toContainText("26–50 de 128 operaciones");
     const firstCodePage2 = await page.locator("tbody tr td:nth-child(1)").first().textContent();
     expect(firstCodePage2).not.toEqual(firstCodePage1);
   });
 
   test("changing a filter resets pagination back to page 1", async ({ page }) => {
     await page.getByRole("navigation", { name: "Paginación" }).getByRole("button", { name: "2", exact: true }).click();
-    await expect(page.getByText("Mostrando")).toContainText("21–40");
+    await expect(page.getByText(/^\d+–\d+ de \d+/)).toContainText("26–50");
 
     await page.getByLabel("Servicio").click();
     await page.getByRole("option", { name: "Cambio de moneda" }).click();
 
-    await expect(page.getByText("Mostrando")).toContainText("Mostrando 1–");
+    await expect(page.getByText(/^\d+–\d+ de \d+/)).toContainText("1–");
   });
 });
 

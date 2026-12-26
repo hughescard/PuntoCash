@@ -1,8 +1,11 @@
+import { randomUUID } from "node:crypto";
+
 import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Bell, CircleCheck } from "lucide-react";
 
+import { NotificarAlLlegar } from "@/components/patterns/notificaciones";
 import { PageHeader, Section } from "@/components/shell/app-shell";
 import { Alert, Badge, Button, Card, CardContent } from "@/components/ui";
 import { ElementoDeLista } from "@/components/patterns/elemento-de-lista";
@@ -74,11 +77,16 @@ export default async function AdminAlertasPage({ searchParams }: { searchParams:
         }
       />
 
-      {guardado === "1" || guardado === "0" ? (
-        <Alert variant="success" title={guardado === "1" ? "Alertas guardadas" : "Sin cambios en las alertas"} className="mb-8">
-          {guardado === "1"
-            ? `Rigen desde ahora en todas las cajas${nombreGuardada ? ` de ${nombreGuardada}` : ""}. Lo ocurrido antes se sigue leyendo con las reglas de entonces.`
-            : "Las alertas eran ya esas."}
+      {guardado === "1" ? (
+        <NotificarAlLlegar
+          vez={randomUUID()}
+          titulo="Alertas guardadas"
+          texto={`Rigen desde ahora en todas las cajas${nombreGuardada ? ` de ${nombreGuardada}` : ""}. Lo ocurrido antes se sigue leyendo con las reglas de entonces.`}
+          parametros={["guardado", "sede"]}
+        />
+      ) : guardado === "0" ? (
+        <Alert variant="info" title="Sin cambios en las alertas" className="mb-8">
+          Las alertas eran ya esas.
         </Alert>
       ) : null}
 

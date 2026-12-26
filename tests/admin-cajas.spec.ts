@@ -130,5 +130,5 @@ test("crear una caja encamina a vincularle un equipo, y retirarla pide motivo", 
   await dialogo.getByRole("button", { name: "Retirar caja" }).click();
 
   // **FR-AD-CAJA-11**: no se borra nada, y la pantalla lo dice.
-  await expect(dialogo.getByText(/Su histórico sigue accesible/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Notificaciones" }).getByText(/Su histórico sigue accesible/)).toBeVisible();
 });

@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { Search } from "lucide-react";
 
+import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
 import { Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import type { EstadoDeSede } from "@/features/network/assignments";
@@ -100,6 +101,7 @@ export function SedesList({
     )
     .slice()
     .sort((a, b) => PRIORIDAD[a.estado] - PRIORIDAD[b.estado] || a.nombre.localeCompare(b.nombre, "es"));
+  const { filas, pie } = usePaginacion(visibles, JSON.stringify([texto, estado, provincia, operador, sinCajas, sinEquipo]));
 
   const columnas: readonly ResponsiveColumn<SedeRow>[] = [
     {
@@ -226,7 +228,7 @@ export function SedesList({
       </div>
 
       <ResponsiveTable
-        rows={visibles}
+        rows={filas}
         columns={columnas}
         rowKey={(r) => r.id}
         rowLink={(r) => ({ href: `/super-admin/sedes/${r.id}`, label: `Ver la sede ${r.nombre}` })}
@@ -241,6 +243,7 @@ export function SedesList({
           </p>
         }
       />
+      <PieDeLista pie={pie} nombre={["sede", "sedes"]} totalArriba />
     </>
   );
 }

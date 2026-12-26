@@ -21,6 +21,7 @@ import {
   Input,
   type FieldSpec,
 } from "@/components/ui";
+import { useNotificar } from "@/components/patterns/notificaciones";
 import { MonedaDeTarifa, TramosDeTarifa, type TramoMostrado } from "@/components/patterns/tarifa-de-giro";
 import { useHydrated } from "@/lib/use-hydrated";
 import { enviarSinReiniciar } from "@/lib/enviar-sin-reiniciar";
@@ -57,20 +58,15 @@ export function TarifasDeGiros({
 }): React.JSX.Element {
   const hydrated = useHydrated();
   const [retirando, setRetirando] = React.useState<MonedaConTarifa | null>(null);
-  const [hecho, setHecho] = React.useState<string | null>(null);
+  const notificar = useNotificar();
   const cerrar = React.useCallback(() => setRetirando(null), []);
   const terminar = React.useCallback((m: string) => {
     setRetirando(null);
-    setHecho(m);
-  }, []);
+    notificar({ titulo: "Tarifa retirada", texto: m });
+  }, [notificar]);
 
   return (
     <>
-      {hecho ? (
-        <Alert variant="success" title="Hecho" className="mb-8">
-          {hecho}
-        </Alert>
-      ) : null}
 
       <section aria-labelledby="con-tarifa" className="flex flex-col gap-6">
         <h2 id="con-tarifa" className="sr-only">
@@ -87,7 +83,6 @@ export function TarifasDeGiros({
               moneda={m}
               deshabilitado={!hydrated}
               onRetirar={() => {
-                setHecho(null);
                 setRetirando(m);
               }}
             />

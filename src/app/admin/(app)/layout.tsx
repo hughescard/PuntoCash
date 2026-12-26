@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { Alert } from "@/components/ui";
+import { Notificaciones } from "@/components/patterns/notificaciones";
 import { BloqueoDePantalla } from "@/components/patterns/bloqueo-de-pantalla";
 import { BLOQUEO_COOKIE } from "@/features/auth/bloqueo";
 import { AppHeader, AppMain, AppShell } from "@/components/shell/app-shell";
@@ -82,7 +83,8 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
       desbloquear={desbloquearSesionAdmin}
       cerrarSesion={cerrarSesionAdmin}
     >
-      <AppShell
+      <Notificaciones>
+        <AppShell
         fluid
         header={
           <>
@@ -131,6 +133,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
           {children}
         </AppMain>
       </AppShell>
+      </Notificaciones>
     </BloqueoDePantalla>
   );
 }

@@ -17,6 +17,7 @@ import {
   fieldAria,
   type FieldSpec,
 } from "@/components/ui";
+import { useNotificarAlTerminar } from "@/components/patterns/notificaciones";
 import { CurrencyFlag } from "@/components/patterns/currency-flag";
 import { ResponsiveTable, type AccionesDeFila, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -202,7 +203,7 @@ function DialogoAnadir({
   );
   const formulario = React.useRef<HTMLFormElement>(null);
   useEnfocarErrorAlResponder(estado, formulario);
-  const hecho = estado?.ok === true;
+  useNotificarAlTerminar(estado, "Moneda añadida", onCerrar);
 
   return (
     <Dialog open onOpenChange={(valor) => (valor ? undefined : onCerrar())}>
@@ -216,56 +217,43 @@ function DialogoAnadir({
           </DialogDescription>
         </DialogHeader>
 
-        {hecho ? (
-          <>
-            <DialogBody>
-              <Alert variant="success" title="Moneda añadida">
-                {estado.mensaje}
+        <form ref={formulario} onSubmit={enviarSinReiniciar(accion)}>
+          <input type="hidden" name="sede" value={sede.id} />
+          <DialogBody className="flex flex-col gap-4">
+            {estado && !estado.ok ? (
+              <Alert variant="error" title="No se pudo añadir">
+                {estado.error}
               </Alert>
-            </DialogBody>
-            <DialogFooter>
-              <Button onClick={onCerrar}>Cerrar</Button>
-            </DialogFooter>
-          </>
-        ) : (
-          <form ref={formulario} onSubmit={enviarSinReiniciar(accion)}>
-            <input type="hidden" name="sede" value={sede.id} />
-            <DialogBody className="flex flex-col gap-4">
-              {estado && !estado.ok ? (
-                <Alert variant="error" title="No se pudo añadir">
-                  {estado.error}
-                </Alert>
-              ) : null}
-              <Field {...MONEDA}>
-                <select
-                  {...fieldAria(MONEDA)}
-                  name="moneda"
-                  defaultValue=""
-                  disabled={enviando}
-                  className={SELECT_CLASS}
-                >
-                  <option value="" disabled>
-                    Elige una moneda
+            ) : null}
+            <Field {...MONEDA}>
+              <select
+                {...fieldAria(MONEDA)}
+                name="moneda"
+                defaultValue=""
+                disabled={enviando}
+                className={SELECT_CLASS}
+              >
+                <option value="" disabled>
+                  Elige una moneda
+                </option>
+                {disponibles.map((m) => (
+                  <option key={m.code} value={m.code}>
+                    {m.code} — {m.name}
                   </option>
-                  {disponibles.map((m) => (
-                    <option key={m.code} value={m.code}>
-                      {m.code} — {m.name}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            </DialogBody>
-            <DialogFooter>
-              <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
-                Cancelar
-              </Button>
-              <Button type="submit" loading={enviando}>
-                <CirclePlus aria-hidden="true" />
-                Añadir
-              </Button>
-            </DialogFooter>
-          </form>
-        )}
+                ))}
+              </select>
+            </Field>
+          </DialogBody>
+          <DialogFooter>
+            <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={enviando}>
+              <CirclePlus aria-hidden="true" />
+              Añadir
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );
@@ -290,7 +278,7 @@ function DialogoRetirar({
   );
   const formulario = React.useRef<HTMLFormElement>(null);
   useEnfocarErrorAlResponder(estado, formulario);
-  const hecho = estado?.ok === true;
+  useNotificarAlTerminar(estado, "Moneda retirada", onCerrar);
 
   /* Lo que impide retirarla se sabe antes de abrir, y se dice en vez de
      ofrecer el botón. El dominio lo vuelve a comprobar al enviar. */
@@ -315,18 +303,7 @@ function DialogoRetirar({
           </DialogDescription>
         </DialogHeader>
 
-        {hecho ? (
-          <>
-            <DialogBody>
-              <Alert variant="success" title="Moneda retirada">
-                {estado.mensaje}
-              </Alert>
-            </DialogBody>
-            <DialogFooter>
-              <Button onClick={onCerrar}>Cerrar</Button>
-            </DialogFooter>
-          </>
-        ) : bloqueo ? (
+        {bloqueo ? (
           <>
             <DialogBody>
               <Alert variant="warning" title="Todavía no se puede retirar">

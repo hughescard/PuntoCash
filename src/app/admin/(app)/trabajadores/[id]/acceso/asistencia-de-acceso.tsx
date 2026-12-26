@@ -13,6 +13,7 @@ import {
   Input,
   type FieldSpec,
 } from "@/components/ui";
+import { useNotificarAlTerminar } from "@/components/patterns/notificaciones";
 import { Section } from "@/components/shell/app-shell";
 import { cambiarCorreoAction, type ResultadoAsistencia } from "../../_actions";
 import { useEnfocarErrorAlResponder } from "@/lib/foco";
@@ -96,6 +97,7 @@ function CambiarCorreo({
   );
   const formulario = React.useRef<HTMLFormElement>(null);
   useEnfocarErrorAlResponder(estado, formulario);
+  useNotificarAlTerminar(estado, "Correo cambiado");
 
   return (
     <Card>
@@ -103,11 +105,6 @@ function CambiarCorreo({
         <form ref={formulario} action={accion} className="flex flex-col gap-5" noValidate>
           <input type="hidden" name="trabajador" value={trabajador.id} />
 
-          {estado?.ok ? (
-            <Alert variant="success" title="Correo cambiado">
-              {estado.mensaje}
-            </Alert>
-          ) : null}
           {estado && !estado.ok ? (
             <Alert variant="error" title="No se pudo cambiar el correo">
               {estado.error}

@@ -55,7 +55,7 @@ test.describe("Usuarios de la consola · principal", () => {
 
     await dialogo.getByLabel(/^Motivo\*?$/).fill("Cese de funciones en la consola");
     await dialogo.getByRole("button", { name: "Desactivar" }).click();
-    await expect(dialogo.getByText("ya no puede entrar en la consola")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Notificaciones" }).getByText("ya no puede entrar en la consola")).toBeVisible();
   });
 
   test("el principal no tiene botón de desactivar y la razón queda visible", async ({ page }) => {

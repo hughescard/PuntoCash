@@ -90,7 +90,8 @@ test.describe("Tasas", () => {
     /* **FR-AD-TASA-10**: el resumen va antes de guardar. */
     await expect(dialogo.getByText("Ninguna operación ya registrada cambia.", { exact: false })).toBeVisible();
     await dialogo.getByRole("button", { name: "Confirmar la tasa" }).click();
-    await expect(dialogo.getByText("Tasa guardada")).toBeVisible();
+    await expect(page.getByText("Tasa guardada")).toBeVisible();
+    await expect(dialogo).toBeHidden();
 
     const kiosco = await kioscoDe(browser, KIOSCO_DE_VEDADO);
     await kiosco.goto("/kiosk/autoservicio/tasas");

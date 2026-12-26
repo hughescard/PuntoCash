@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import type { Route } from "next";
 
+import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
 import { Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import type { EstadoJornada } from "@/features/network/jornadas";
@@ -104,6 +105,7 @@ export function JornadasDeRedList({
       (estado === TODAS || r.estado === estado) &&
       (!trabajador || r.workerId === trabajador),
   );
+  const { filas, pie } = usePaginacion(visibles, JSON.stringify([desde, hasta, operador, sede, estado, trabajador]));
 
   const columnas: readonly ResponsiveColumn<JornadaDeRedRow>[] = [
     {
@@ -268,7 +270,7 @@ export function JornadasDeRedList({
       </div>
 
       <ResponsiveTable
-        rows={visibles}
+        rows={filas}
         columns={columnas}
         rowKey={(r) => r.id}
         tablaDesde="xl"
@@ -279,6 +281,7 @@ export function JornadasDeRedList({
         cardBadge={(r) => <EstadoDeJornadaBadge estado={r.estado} />}
         empty={<p className="text-body text-text-primary">Ninguna jornada coincide con estos filtros.</p>}
       />
+      <PieDeLista pie={pie} nombre={["jornada", "jornadas"]} totalArriba />
     </>
   );
 }

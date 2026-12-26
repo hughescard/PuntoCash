@@ -2,6 +2,7 @@ import * as React from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { Notificaciones } from "@/components/patterns/notificaciones";
 import { BloqueoDePantalla } from "@/components/patterns/bloqueo-de-pantalla";
 import { BLOQUEO_COOKIE } from "@/features/auth/bloqueo";
 import { AppHeader, AppMain, AppShell } from "@/components/shell/app-shell";
@@ -39,6 +40,7 @@ export default async function WorkerAppLayout({ children }: { children: React.Re
       cerrarSesion={cerrarSesionTrabajador}
     >
       <CajaProvider vista={vista}>
+        <Notificaciones>
         <AppShell
           header={
             <AppHeader
@@ -59,6 +61,7 @@ export default async function WorkerAppLayout({ children }: { children: React.Re
         >
           <AppMain>{children}</AppMain>
         </AppShell>
+      </Notificaciones>
         <AvisoDeCierreForzado />
       </CajaProvider>
     </BloqueoDePantalla>

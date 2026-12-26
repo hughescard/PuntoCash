@@ -1,9 +1,12 @@
+import { randomUUID } from "node:crypto";
+
 import * as React from "react";
 import Link from "next/link";
 import type { Metadata, Route } from "next";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Lock, MonitorSmartphone, Pencil } from "lucide-react";
 
+import { NotificarAlLlegar } from "@/components/patterns/notificaciones";
 import { PageHeader, Section } from "@/components/shell/app-shell";
 import { Alert, Badge, Button, Card, CardContent } from "@/components/ui";
 import { CurrencyFlag } from "@/components/patterns/currency-flag";
@@ -86,7 +89,7 @@ export default async function SuperAdminSedePage({
   const suspensiones = listarEventos({ branchId: sede.id }).filter(
     (e) => e.type === "sede.suspendida" || e.type === "sede.reactivada",
   );
-  const aviso = hecho ? AVISOS[hecho] : guardado === "1" ? AVISOS.guardado : undefined;
+  const aviso = hecho ? AVISOS[hecho] : undefined;
 
   return (
     <>
@@ -103,6 +106,9 @@ export default async function SuperAdminSedePage({
         }
       />
 
+      {guardado === "1" ? (
+        <NotificarAlLlegar vez={randomUUID()} titulo="Datos guardados" texto="La pantalla y el kiosco de la sucursal pasan a mostrarlos." parametros={["guardado"]} />
+      ) : null}
       <div className="mb-8 flex flex-col gap-4">
         {aviso ? (
           <Alert variant="success" title={aviso.titulo}>
@@ -598,7 +604,6 @@ function quienPublicaPromocion(id: string): string {
 
 /** Lo que dice la ficha al volver de una acción (`?hecho=`). */
 const AVISOS: Readonly<Record<string, { titulo: string; texto: string }>> = {
-  guardado: { titulo: "Datos guardados", texto: "La pantalla y el kiosco de la sucursal pasan a mostrarlos." },
   servicios: { titulo: "Servicios actualizados", texto: "La sede los ofrece o deja de ofrecerlos desde ahora." },
   asignada: { titulo: "Sede asignada", texto: "Sus administradores ya la ven en su consola y pueden ponerla en marcha." },
   revocada: {

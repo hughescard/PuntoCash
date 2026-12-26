@@ -5,7 +5,7 @@ import { History } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 import { PageHeader } from "@/components/shell/app-shell";
-import { Pagination } from "@/components/patterns/pagination";
+import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
 import {
   getCajaActions,
   metricasDelDia,
@@ -24,8 +24,6 @@ import { CajaMovementsFilters, type CajaMovementsFiltersValue } from "./caja-mov
 import { CajaMovementsTable } from "./caja-movements-table";
 import { CajaPrintableSummary } from "./caja-printable-summary";
 import { CajaSummaryCard } from "./caja-summary-card";
-
-const PAGE_SIZE = 20;
 
 const INITIAL_FILTERS: CajaMovementsFiltersValue = {
   query: "",
@@ -55,7 +53,6 @@ export function CajaView(): React.JSX.Element {
   const caja = useCaja();
   const vista = useVistaDeCaja();
   const [filters, setFilters] = React.useState<CajaMovementsFiltersValue>(INITIAL_FILTERS);
-  const [page, setPage] = React.useState(1);
 
   const filtered = React.useMemo(
     () =>
@@ -71,18 +68,13 @@ export function CajaView(): React.JSX.Element {
 
   function updateFilters(next: CajaMovementsFiltersValue) {
     setFilters(next);
-    setPage(1);
   }
 
   function clearFilters() {
     setFilters(INITIAL_FILTERS);
-    setPage(1);
   }
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const start = (currentPage - 1) * PAGE_SIZE;
-  const pageItems = filtered.slice(start, start + PAGE_SIZE);
+  const { filas: pageItems, pie } = usePaginacion(filtered, JSON.stringify(filters));
 
   return (
     <>
@@ -126,23 +118,7 @@ export function CajaView(): React.JSX.Element {
 
             <CajaMovementsTable movements={pageItems} onClearFilters={clearFilters} />
 
-            {filtered.length > 0 ? (
-              <div className="flex flex-wrap items-center justify-between gap-4 px-6">
-                <p className="text-body-sm text-text-secondary">
-                  Mostrando{" "}
-                  <span className="pc-numeric font-medium text-text-primary">
-                    {start + 1}–{Math.min(start + PAGE_SIZE, filtered.length)}
-                  </span>{" "}
-                  de{" "}
-                  <span className="pc-numeric font-medium text-text-primary">
-                    {filtered.length}
-                  </span>{" "}
-                  movimientos
-                </p>
-
-                <Pagination page={currentPage} totalPages={totalPages} onPageChange={setPage} />
-              </div>
-            ) : null}
+            <PieDeLista pie={pie} nombre={["movimiento", "movimientos"]} className="mt-0 px-6" />
           </CardContent>
         </Card>
 

@@ -22,6 +22,7 @@ test("la pestaña de cajas dice de qué sede y de qué operador es cada una", as
     await expect(tabla.getByRole("columnheader", { name: columna, exact: true })).toBeVisible();
   }
   /* Una caja montada de verdad: la 03 del Vedado tiene equipo y jornadas. */
+  await page.getByLabel("Filas por página").selectOption("100");
   const fila = tabla.getByRole("row").filter({ hasText: "CA-1A0E7C03" });
   await expect(fila).toHaveCount(1);
   await expect(fila.getByRole("link", { name: "PuntoCash Vedado", exact: true })).toBeVisible();

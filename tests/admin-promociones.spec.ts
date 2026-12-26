@@ -76,7 +76,7 @@ test.describe("Promociones", () => {
     await expect(main.getByText(/^PuntoCash Cerro: coincidiría con/)).toBeVisible();
     await main.getByRole("button", { name: "Publicar promoción" }).click();
 
-    await expect(main.getByText("Ya está en la pantalla informativa de sus sedes.")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Notificaciones" }).getByText("Ya está en la pantalla informativa de sus sedes.")).toBeVisible();
     await expect(main.getByRole("link", { name: titulo })).toBeVisible();
 
     const pantalla = await browser.newContext({
@@ -105,7 +105,7 @@ test.describe("Promociones", () => {
     /* **FR-AD-PROM-9**: retirar no borra; pasa a Vencidas. */
     await main.getByRole("button", { name: "Retirar" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Retirar la promoción" }).click();
-    await expect(main.getByText("Promoción retirada")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Notificaciones" }).getByText("Promoción retirada")).toBeVisible();
     await expect(main.getByRole("link", { name: titulo })).toBeVisible();
   });
 });

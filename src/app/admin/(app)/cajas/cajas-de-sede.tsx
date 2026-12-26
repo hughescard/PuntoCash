@@ -21,6 +21,7 @@ import {
   Input,
   type FieldSpec,
 } from "@/components/ui";
+import { useNotificarAlTerminar } from "@/components/patterns/notificaciones";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import { useHydrated } from "@/lib/use-hydrated";
 import { MOTIVO_MIN_LENGTH } from "@/features/network/sedes";
@@ -233,6 +234,7 @@ function DialogoRetirar({
   useEnfocarErrorAlResponder(estado, formulario);
 
   const hecho = estado?.ok === true;
+  useNotificarAlTerminar(estado, "Caja retirada", onCerrar);
 
   return (
     <Dialog open onOpenChange={(abierto) => (abierto ? undefined : onCerrar())}>
@@ -295,17 +297,6 @@ function DialogoRetirar({
               )}
             </DialogFooter>
           </>
-        ) : hecho ? (
-          <>
-            <DialogBody>
-              <Alert variant="success" title="Caja retirada">
-                {estado.mensaje}
-              </Alert>
-            </DialogBody>
-            <DialogFooter>
-              <Button onClick={onCerrar}>Cerrar</Button>
-            </DialogFooter>
-          </>
         ) : (
           <form ref={formulario} action={accion}>
             <input type="hidden" name="caja" value={caja.id} />
@@ -358,7 +349,7 @@ function DialogoReactivar({
   const formulario = React.useRef<HTMLFormElement>(null);
   useEnfocarErrorAlResponder(estado, formulario);
 
-  const hecho = estado?.ok === true;
+  useNotificarAlTerminar(estado, "Caja reactivada", onCerrar);
 
   return (
     <Dialog open onOpenChange={(abierto) => (abierto ? undefined : onCerrar())}>
@@ -371,40 +362,27 @@ function DialogoReactivar({
           </DialogDescription>
         </DialogHeader>
 
-        {hecho ? (
-          <>
+        <form ref={formulario} action={accion}>
+          <input type="hidden" name="caja" value={caja.id} />
+
+          {estado && !estado.ok ? (
             <DialogBody>
-              <Alert variant="success" title="Caja reactivada">
-                {estado.mensaje}
+              <Alert variant="error" title="No se pudo reactivar">
+                {estado.error}
               </Alert>
             </DialogBody>
-            <DialogFooter>
-              <Button onClick={onCerrar}>Cerrar</Button>
-            </DialogFooter>
-          </>
-        ) : (
-          <form ref={formulario} action={accion}>
-            <input type="hidden" name="caja" value={caja.id} />
+          ) : null}
 
-            {estado && !estado.ok ? (
-              <DialogBody>
-                <Alert variant="error" title="No se pudo reactivar">
-                  {estado.error}
-                </Alert>
-              </DialogBody>
-            ) : null}
-
-            <DialogFooter>
-              <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
-                Cancelar
-              </Button>
-              <Button type="submit" loading={enviando}>
-                <RotateCcw aria-hidden="true" />
-                Reactivar
-              </Button>
-            </DialogFooter>
-          </form>
-        )}
+          <DialogFooter>
+            <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={enviando}>
+              <RotateCcw aria-hidden="true" />
+              Reactivar
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

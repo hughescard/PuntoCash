@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Search } from "lucide-react";
 
+import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
 import { Badge, Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import type { SedeStatus } from "@/features/network/sedes";
@@ -85,6 +86,7 @@ export function SedesList({
       row.locality.toLowerCase().includes(busqueda)
     );
   });
+  const { filas, pie } = usePaginacion(visibles, JSON.stringify([texto, estado]));
 
   const columnas: readonly ResponsiveColumn<SedeRow>[] = [
     {
@@ -169,7 +171,7 @@ export function SedesList({
       </div>
 
       <ResponsiveTable
-        rows={visibles}
+        rows={filas}
         columns={columnas}
         rowKey={(row) => row.id}
         rowLink={(row) => ({ href: `/admin/sedes/${row.id}`, label: `Ver la sede ${row.name}` })}
@@ -189,6 +191,7 @@ export function SedesList({
           </>
         }
       />
+      <PieDeLista pie={pie} nombre={["sede", "sedes"]} />
     </>
   );
 }

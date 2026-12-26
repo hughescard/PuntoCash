@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { SlidersHorizontal } from "lucide-react";
 
+import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
 import { Button, Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
@@ -96,6 +97,7 @@ export function AprobacionesList({
     if (hasta && r.dia > hasta) return false;
     return true;
   });
+  const { filas, pie } = usePaginacion(visibles, JSON.stringify([tipo, caja, trabajador, desde, hasta]));
 
   const limpiar = () => {
     setTipo("todos");
@@ -219,7 +221,7 @@ export function AprobacionesList({
       </div>
 
       <ResponsiveTable
-        rows={visibles}
+        rows={filas}
         columns={columnas}
         rowKey={(r) => r.id}
         rowLink={(r) => ({ href: `/admin/aprobaciones/${r.id}`, label: `Ver solicitud: ${r.tipoLabel}, ${r.caja}, ${r.trabajador}, ${r.fecha}` })}
@@ -247,6 +249,7 @@ export function AprobacionesList({
           )
         }
       />
+      <PieDeLista pie={pie} nombre={["solicitud", "solicitudes"]} />
 
       {!resueltas && rows.length === 0 && hayAlguna ? (
         <p className="mt-4 text-body-sm text-text-secondary">

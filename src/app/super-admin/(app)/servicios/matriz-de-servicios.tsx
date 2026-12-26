@@ -22,6 +22,7 @@ import {
   Input,
   type FieldSpec,
 } from "@/components/ui";
+import { useNotificar } from "@/components/patterns/notificaciones";
 import { cn } from "@/lib/utils";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useFiltrosEnUrl } from "@/lib/filtros-en-url";
@@ -82,7 +83,7 @@ export function MatrizDeServicios({
   const [operador, setOperador] = React.useState(inicial.operador ?? TODOS);
   const [provincia, setProvincia] = React.useState(inicial.provincia ?? TODOS);
   const [cambio, setCambio] = React.useState<{ fila: FilaDeServicios; servicio: Servicio } | null>(null);
-  const [hecho, setHecho] = React.useState<string | null>(null);
+  const notificar = useNotificar();
   useFiltrosEnUrl({ texto, operador, provincia }, { operador: TODOS, provincia: TODOS });
 
   const operadores = React.useMemo(() => {
@@ -104,7 +105,6 @@ export function MatrizDeServicios({
     .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
 
   const abrir = (fila: FilaDeServicios, servicio: Servicio) => {
-    setHecho(null);
     setCambio({ fila, servicio });
   };
 
@@ -145,11 +145,6 @@ export function MatrizDeServicios({
         </Field>
       </div>
 
-      {hecho ? (
-        <Alert variant="success" title="Hecho" className="mb-6">
-          {hecho}
-        </Alert>
-      ) : null}
 
       {visibles.length === 0 ? (
         <Card>
@@ -240,7 +235,7 @@ export function MatrizDeServicios({
           onCerrar={() => setCambio(null)}
           onHecho={(m) => {
             setCambio(null);
-            setHecho(m);
+            notificar({ titulo: "Servicios actualizados", texto: m });
           }}
         />
       ) : null}

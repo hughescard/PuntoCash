@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { Search } from "lucide-react";
 
+import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
 import { Badge, Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import type { WorkerStatus } from "@/features/network/workers";
@@ -108,6 +109,7 @@ export function TrabajadoresList({
       row.identifier.toLowerCase().includes(busqueda)
     );
   });
+  const { filas, pie } = usePaginacion(visibles, JSON.stringify([texto, sede, estado]));
 
   const columnas: readonly ResponsiveColumn<TrabajadorRow>[] = [
     {
@@ -226,7 +228,7 @@ export function TrabajadoresList({
       </div>
 
       <ResponsiveTable
-        rows={visibles}
+        rows={filas}
         columns={columnas}
         rowKey={(row) => row.id}
         rowLink={(row) => ({ href: `/admin/trabajadores/${row.id}`, label: `Ver la ficha de ${row.fullName}` })}
@@ -248,6 +250,7 @@ export function TrabajadoresList({
           </>
         }
       />
+      <PieDeLista pie={pie} nombre={["trabajador", "trabajadores"]} />
     </>
   );
 }

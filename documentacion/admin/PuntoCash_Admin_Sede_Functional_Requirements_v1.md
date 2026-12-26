@@ -1,5 +1,5 @@
 # PuntoCash — Administración de sede
-## Documento de Requisitos Funcionales (FRD) · v9.9
+## Documento de Requisitos Funcionales (FRD) · v9.10
 
 **Alcance:** la consola de administración de sede, `/admin`. No cubre la consola de PuntoCash (`/super-admin`).
 
@@ -29,6 +29,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 9.10 | 26/12/2026 | **Listados, notificaciones y carga** (manual de marca v1.5). (1) Todos los listados van de **25 en 25**, con 50 y 100 (**FR-AD-STATE-9**, nuevo; **FR-AD-OPS-1** deja «Mostrar 50 más»). (2) **Notificaciones** que solo se cierran con la X; las ventanas se cierran solas al guardar (**FR-AD-STATE-10**, nuevo). (3) Estado de **carga** a partir de 300 ms (**FR-AD-STATE-11**, nuevo) |
 | 9.9 | 25/12/2026 | **Manual de marca v1.4.** (1) **Bloqueo por inactividad** a los 10 minutos (**FR-AD-ACC-12**, nuevo). (2) **Fechas** `05/12/2026` y `05/12/2026 14:05` en pantallas, reportes y nombre de la jornada, por **FR-FMT-2** de Worker. El horario de la sede sigue en 12 horas (**FR-AD-SEDE-14**), porque lo lee el público. (3) El logotipo de los reportes deja de llevar «CASA DE CAMBIO»; cabecera de tabla crema |
 | 9.8 | 25/12/2026 | **Formato de las cifras.** `1,250.00 USD` y `318.00`, en pantallas y en los reportes exportados, por **FR-FMT-1** y **FR-FMT-6** de Worker 2.14. Tasas y límites de alerta leen lo tecleado según **FR-FMT-8**: «1,250» son mil doscientos cincuenta, no 1.25 |
 | 9.7 | 21/12/2026 | **Avisos de tarifa también a las sedes suspendidas.** Se avisa a toda sede **no cerrada** —activa o suspendida— con Giros y esa moneda: una suspendida que se reactiva tiene que saber que la tarifa cambió mientras estaba parada. Las cerradas no los reciben (**FR-AD-TAR-5**) |
@@ -2665,7 +2666,7 @@ Las operaciones de las cajas con sus clientes: cambios de moneda, pagos de remes
 
 - Muestra todas las operaciones de las cajas de las sedes que deja ver el selector de alcance (**FR-AD-SCOPE-4**), en cualquier estado: completadas, en proceso, rechazadas, fallidas y canceladas. Una rechazada o fallida se lista igual que una completada.
 - Orden: de la más reciente a la más antigua.
-- Se muestran de 50 en 50, con el recuento («50 de 312 operaciones») y «Mostrar 50 más».
+- Se ven por páginas (**FR-AD-STATE-9**).
 
 Datos de cada operación:
 
@@ -3213,10 +3214,10 @@ Las consultas se acotan por alcance (**FR-AD-DOM-5**). Las escrituras son las qu
 **FR-AD-STATE-1 · Estados de una tabla.**
 
 - Toda tabla tiene cuatro estados: con datos, cargando, vacía por ausencia de datos y vacía por filtros sin resultados. Los dos vacíos tienen mensajes distintos.
-- «Cargando» se aplica a lo que se carga dentro de una pantalla ya mostrada.
+- «Cargando» (**FR-AD-STATE-11**) se aplica a lo que se carga dentro de una pantalla ya mostrada.
 - Una pantalla que se resuelve en el servidor no empieza a responder antes de saber si la ruta existe, para que un recurso ajeno siga respondiendo 404 (**FR-AD-NAV-2**).
 
-**FR-AD-STATE-2 · Envío.** Toda acción que escribe muestra que se está enviando, impide el doble envío y confirma el resultado.
+**FR-AD-STATE-2 · Envío.** Toda acción que escribe muestra que se está enviando, impide el doble envío y confirma el resultado (**FR-AD-STATE-10**).
 
 **FR-AD-STATE-3 · Confirmación.** Estas acciones se confirman en un diálogo que resume qué va a pasar:
 
@@ -3252,6 +3253,25 @@ Vincular un equipo no lleva diálogo: su paso 2 muestra el equipo, la sede y la 
 **FR-AD-STATE-7 · Anchos de aceptación.** Toda pantalla se comprueba a **360px, 390px, 1280px y 1440px** antes de aceptarse (1280 es el mínimo de escritorio, y el ancho donde una tabla con una columna de más empieza a desbordar) (**FR-AD-SHELL-6**).
 
 **FR-AD-STATE-8 · Sin desplazamiento horizontal.** Ninguna pantalla produce desplazamiento horizontal a 360px.
+
+**FR-AD-STATE-9 · Listados por páginas.** Sedes, Trabajadores, Administradores, Jornadas y sus movimientos, Operaciones y Aprobaciones se ven por páginas.
+
+- **25 filas** por página, con «Filas por página» para ver 50 o 100. La elección no se guarda.
+- Al pie, el tramo y el total: «26–50 de 186 operaciones». A la derecha, Anterior, los números de página y Siguiente. En el teléfono, «2 de 8» en lugar de los números.
+- Con 25 filas o menos no hay páginas ni selector: solo el total.
+- **Cambiar de página conserva los filtros y el orden**, y lleva al principio de la lista. Cambiar un filtro vuelve a la primera página. Cambiar las filas por página deja a la vista la primera fila que se veía.
+- **Servidor:** devuelve la página pedida y el total de lo filtrado. El orden necesita un desempate fijo (por identificador), para que ninguna fila se repita ni se salte entre páginas.
+
+**FR-AD-STATE-10 · Notificaciones.** Confirman que algo salió bien cuando el resultado ya se ve en la pantalla: una tasa, una moneda, una caja retirada o reactivada, un equipo desvinculado, una etiqueta, un trabajador o un administrador, una promoción, las alertas, los datos de una sede o la propia contraseña.
+
+- Salen arriba a la derecha con un título y una línea que dice qué ha cambiado. En el teléfono ocupan el ancho, bajo la cabecera.
+- **No desaparecen solas.** Las cierra el usuario con la **X** de su esquina superior derecha. Siguen ahí al cambiar de pantalla; si hay varias, la más reciente va arriba. Al recargar la página o cerrar la sesión se descartan, y ninguna se repite al volver atrás.
+- **No tapan nada**: mientras haya alguna, el contenido de la página baja lo que ocupan, y vuelve a su sitio al cerrarla.
+- La ventana donde se hizo el cambio **se cierra sola** al salir bien.
+- **Siguen siendo avisos fijos de la pantalla** los que piden un paso más o explican el estado de lo que se mira: caja creada sin equipo, jornada cerrada a la fuerza, solicitud resuelta. El traspaso del administrador principal y la credencial nueva también terminan en su ventana
+- **Un error no es una notificación**: se queda donde ocurrió, con lo escrito, hasta que se resuelve.
+
+**FR-AD-STATE-11 · Carga.** Si lo que se espera tarda más de **300 ms**, en su sitio salen bloques grises animados con la forma de lo que va a aparecer (filas de la tabla, tarjetas). Antes de 300 ms no sale nada, para que no parpadee. Al cambiar un filtro o de página se sustituye solo la lista: la cabecera y los filtros siguen a la vista y se pueden usar. El indicador giratorio queda para los botones. Un lector de pantalla oye «Cargando». *El demo no los tiene: sus datos no tardan.*
 
 ---
 

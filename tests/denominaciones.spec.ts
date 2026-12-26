@@ -40,7 +40,7 @@ test.describe("Denominaciones", () => {
     await dialogo.getByLabel(/^Valor/).fill(String(valor));
     if (CAPTURAS) await page.screenshot({ path: `${CAPTURAS}/sa-anadir.png` });
     await dialogo.getByRole("button", { name: "Añadir la denominación" }).click();
-    await expect(main.getByText(`Billete de ${v} CHF en el catálogo`, { exact: false })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Notificaciones" }).getByText(`Billete de ${v} CHF en el catálogo`, { exact: false })).toBeVisible();
     const billetesChf = main.getByRole("list", { name: "Billetes del CHF" });
     await expect(billetesChf.getByRole("button", { name: `Retirar el billete de ${v} CHF` })).toBeVisible();
 
@@ -52,7 +52,7 @@ test.describe("Denominaciones", () => {
     await expect(dialogo.getByText("Escribe el motivo: al menos 10 caracteres.")).toBeVisible();
     await dialogo.getByLabel(/^Motivo/).fill("Añadido por error, no circula");
     await dialogo.getByRole("button", { name: "Retirar la denominación" }).click();
-    await expect(main.getByText(`Billete de ${v} CHF fuera del catálogo`, { exact: false })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Notificaciones" }).getByText(`Billete de ${v} CHF fuera del catálogo`, { exact: false })).toBeVisible();
     await expect(billetesChf.getByRole("button", { name: `Reincorporar el billete de ${v} CHF (retirada)` })).toBeVisible();
 
     /* Una que sí está en cajas lo dice antes de retirarla. */
@@ -65,7 +65,7 @@ test.describe("Denominaciones", () => {
     /* Reincorporar, y luego dejarla retirada como estaba. */
     await billetesChf.getByRole("button", { name: `Reincorporar el billete de ${v} CHF (retirada)` }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Reincorporar la denominación" }).click();
-    await expect(main.getByText(`Billete de ${v} CHF vuelve a aceptarse`, { exact: false })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Notificaciones" }).getByText(`Billete de ${v} CHF vuelve a aceptarse`, { exact: false })).toBeVisible();
     await billetesChf.getByRole("button", { name: `Retirar el billete de ${v} CHF` }).click();
     await page.getByRole("dialog").getByLabel(/^Motivo/).fill("Añadido por error, no circula");
     await page.getByRole("dialog").getByRole("button", { name: "Retirar la denominación" }).click();

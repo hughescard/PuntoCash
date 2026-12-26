@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Search } from "lucide-react";
 
+import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
 import { Badge, Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import type { AdminUserStatus } from "@/features/network/operators";
@@ -69,6 +70,7 @@ export function UsuariosList({
       row.fullName.toLowerCase().includes(busqueda) ||
       row.identifier.toLowerCase().includes(busqueda),
   );
+  const { filas, pie } = usePaginacion(visibles, JSON.stringify([texto]));
 
   const columnas: readonly ResponsiveColumn<UsuarioRow>[] = [
     {
@@ -140,7 +142,7 @@ export function UsuariosList({
       </div>
 
       <ResponsiveTable
-        rows={visibles}
+        rows={filas}
         columns={columnas}
         rowKey={(row) => row.id}
         rowLink={(row) => ({ href: `/admin/usuarios/${row.id}`, label: `Ver la ficha de ${row.fullName}` })}
@@ -155,6 +157,7 @@ export function UsuariosList({
           <p className="text-body text-text-primary">Ningún administrador coincide con esa búsqueda.</p>
         }
       />
+      <PieDeLista pie={pie} nombre={["administrador", "administradores"]} />
     </>
   );
 }

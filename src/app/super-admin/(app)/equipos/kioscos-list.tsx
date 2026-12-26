@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { Search } from "lucide-react";
 
+import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
 import { Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -79,6 +80,7 @@ export function KioscosDeRedList({
     )
     .slice()
     .sort((a, b) => a.sede.localeCompare(b.sede, "es") || a.label.localeCompare(b.label, "es"));
+  const { filas, pie } = usePaginacion(visibles, JSON.stringify([texto, operador, provincia]));
 
   const columnas: readonly ResponsiveColumn<KioscoRow>[] = [
     {
@@ -185,7 +187,7 @@ export function KioscosDeRedList({
       </div>
 
       <ResponsiveTable
-        rows={visibles}
+        rows={filas}
         columns={columnas}
         rowKey={(r) => r.id}
         tablaDesde="xl"
@@ -198,6 +200,7 @@ export function KioscosDeRedList({
           </p>
         }
       />
+      <PieDeLista pie={pie} nombre={["kiosco", "kioscos"]} totalArriba />
     </>
   );
 }

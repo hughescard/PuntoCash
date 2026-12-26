@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { Search } from "lucide-react";
 
+import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
 import { Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import { OperationStatusBadge, OPERATION_STATUSES, type OperationStatus } from "@/components/patterns/operation-status-badge";
@@ -117,6 +118,7 @@ export function OperacionesDeRedList({
         sinTildes(r.cliente).includes(busqueda) ||
         sinTildes(r.documento).includes(busqueda)),
   );
+  const { filas, pie } = usePaginacion(visibles, JSON.stringify([texto, desde, hasta, operador, sede, servicio, estado]));
 
   const columnas: readonly ResponsiveColumn<OperacionDeRedRow>[] = [
     {
@@ -294,7 +296,7 @@ export function OperacionesDeRedList({
       </div>
 
       <ResponsiveTable
-        rows={visibles}
+        rows={filas}
         columns={columnas}
         rowKey={(r) => r.codigo}
         tablaDesde="xl"
@@ -305,6 +307,7 @@ export function OperacionesDeRedList({
         cardBadge={(r) => <OperationStatusBadge status={r.estado} />}
         empty={<p className="text-body text-text-primary">Ninguna operación coincide con estos filtros.</p>}
       />
+      <PieDeLista pie={pie} nombre={["operación", "operaciones"]} totalArriba />
     </>
   );
 }

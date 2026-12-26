@@ -1,8 +1,11 @@
+import { randomUUID } from "node:crypto";
+
 import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { KeyRound, Pencil } from "lucide-react";
 
+import { NotificarAlLlegar } from "@/components/patterns/notificaciones";
 import { PageHeader, Section } from "@/components/shell/app-shell";
 import { Alert, Button, Card, CardContent } from "@/components/ui";
 import { maskEmail } from "@/features/auth/two-factor";
@@ -42,18 +45,24 @@ export default async function WorkerPerfilPage({
       <PageHeader title="Perfil" />
 
       {datos === "guardados" ? (
-        <Alert variant="success" title="Datos guardados" className="mb-8">
-          Desde ahora entras con «{worker.identifier}» o con tu correo.
-        </Alert>
+        <NotificarAlLlegar
+          vez={randomUUID()}
+          titulo="Datos guardados"
+          texto={`Desde ahora entras con «${worker.identifier}» o con tu correo.`}
+          parametros={["contrasena", "datos"]}
+        />
       ) : datos === "sin-cambios" ? (
         <Alert variant="info" title="Sin cambios" className="mb-8">
           Tus datos eran ya esos.
         </Alert>
       ) : null}
       {contrasena === "cambiada" ? (
-        <Alert variant="success" title="Tu contraseña está cambiada" className="mb-8">
-          La próxima vez que inicies sesión, usa la nueva. Esta sesión sigue abierta.
-        </Alert>
+        <NotificarAlLlegar
+          vez={randomUUID()}
+          titulo="Tu contraseña está cambiada"
+          texto="La próxima vez que inicies sesión, usa la nueva. Esta sesión sigue abierta."
+          parametros={["contrasena", "datos"]}
+        />
       ) : null}
 
       <Section

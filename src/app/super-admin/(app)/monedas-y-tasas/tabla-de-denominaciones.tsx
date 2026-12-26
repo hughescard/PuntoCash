@@ -23,6 +23,7 @@ import {
   Input,
   type FieldSpec,
 } from "@/components/ui";
+import { useNotificar } from "@/components/patterns/notificaciones";
 import { CurrencyFlag } from "@/components/patterns/currency-flag";
 import { cn } from "@/lib/utils";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -77,14 +78,13 @@ const nombreDe = (d: { tipo: "billete" | "moneda"; valor: number }, code: string
 export function TablaDeDenominaciones({ filas }: { filas: readonly FilaDeDenominaciones[] }): React.JSX.Element {
   const hydrated = useHydrated();
   const [abierto, setAbierto] = React.useState<Abierto | null>(null);
-  const [hecho, setHecho] = React.useState<string | null>(null);
+  const notificar = useNotificar();
   const cerrar = React.useCallback(() => setAbierto(null), []);
   const terminar = React.useCallback((m: string) => {
     setAbierto(null);
-    setHecho(m);
-  }, []);
+    notificar({ titulo: "Denominaciones actualizadas", texto: m });
+  }, [notificar]);
   const abrir = (a: Abierto) => {
-    setHecho(null);
     setAbierto(a);
   };
 
@@ -94,11 +94,6 @@ export function TablaDeDenominaciones({ filas }: { filas: readonly FilaDeDenomin
         Los billetes y monedas de cada divisa que las cajas de toda la red aceptan y entregan. Con ellos lleva cada caja su
         inventario y el sistema propone con qué billetes pagar. Toca una denominación para retirarla o reincorporarla.
       </p>
-      {hecho ? (
-        <Alert variant="success" title="Hecho" className="mb-6">
-          {hecho}
-        </Alert>
-      ) : null}
       <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2" aria-label="Denominaciones por moneda">
         {filas.map((f) => {
           const activas = f.denominaciones.filter((d) => !d.retirada);

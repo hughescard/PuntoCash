@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import type { Route } from "next";
 
+import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
 import { Badge, Field, fieldAria, type FieldSpec } from "@/components/ui";
 import { CurrencyFlag } from "@/components/patterns/currency-flag";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
@@ -58,6 +59,7 @@ export function MovimientosDeJornada({
   const [moneda, setMoneda] = React.useState("todas");
   const monedas = [...new Set(rows.map((r) => r.currency))];
   const visibles = rows.filter((r) => (tipo === "todos" || r.tipo === tipo) && (moneda === "todas" || r.currency === moneda));
+  const { filas, pie } = usePaginacion(visibles, JSON.stringify([tipo, moneda]));
 
   const enlace = (r: MovimientoRow) => <span className="font-semibold text-text-primary">{r.concepto}</span>;
 
@@ -128,7 +130,7 @@ export function MovimientosDeJornada({
         </Field>
       </div>
       <ResponsiveTable
-        rows={visibles}
+        rows={filas}
         columns={columnas}
         rowKey={(r) => r.id}
         rowLink={(r) => (conDetalle ? { href: `${base}/jornadas/${jornadaId}/movimientos/${r.id}`, label: `Ver el movimiento: ${r.concepto}, ${r.hora}` } : null)}
@@ -136,6 +138,7 @@ export function MovimientosDeJornada({
         cardBadge={(r) => <BadgeDeTipo tipo={r.tipo} />}
         empty={<p className="text-body text-text-secondary">Ningún movimiento coincide con esos filtros.</p>}
       />
+      <PieDeLista pie={pie} nombre={["movimiento", "movimientos"]} />
     </>
   );
 }

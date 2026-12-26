@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { FileSpreadsheet, Search } from "lucide-react";
 
+import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
 import { Button, Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -30,7 +31,6 @@ import { filtrarAuditoria, filtroDeParametros, SIN_FILTRO, TODOS, type FilaDeAud
  * **[RP-21]**: lo único que sale de esta pantalla es la lectura y el archivo.
  */
 
-const TANDA = 50;
 
 const BUSCAR: FieldSpec = { id: "sa-aud-buscar", label: "Buscar" };
 const DESDE: FieldSpec = { id: "sa-aud-desde", label: "Desde" };
@@ -61,13 +61,6 @@ export function AuditoriaList({
   const valores = { texto, desde, hasta, rol, tipo, actor, operador, sede };
   useFiltrosEnUrl(valores, { ...SIN_FILTRO });
 
-  /* Cuántos eventos se enseñan. Vuelve a una tanda al cambiar un filtro, y se
-     calcula en el render —guardando con qué filtros se pidió— en vez de
-     corregirlo en un efecto, que pintaría dos veces. */
-  const clave = JSON.stringify(valores);
-  const [tanda, setTanda] = React.useState({ clave, n: TANDA });
-  const limite = tanda.clave === clave ? tanda.n : TANDA;
-
   const personas = React.useMemo(() => distintos(rows.map((r) => [r.actorId, r.actor])), [rows]);
   const operadores = React.useMemo(
     () => distintos(rows.flatMap((r) => (r.operadorId && r.operador ? [[r.operadorId, r.operador] as const] : []))),
@@ -79,7 +72,7 @@ export function AuditoriaList({
   );
 
   const visibles = filtrarAuditoria(rows, valores);
-  const mostradas = visibles.slice(0, limite);
+  const { filas, pie } = usePaginacion(visibles, JSON.stringify([valores]));
 
   /* El archivo lleva lo que hay en pantalla: los mismos filtros, por dirección. */
   const consulta = new URLSearchParams();
@@ -248,7 +241,6 @@ export function AuditoriaList({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-body-sm text-text-secondary" aria-live="polite">
             {visibles.length === 1 ? "1 evento" : `${visibles.length} eventos`}
-            {visibles.length > mostradas.length ? ` · se muestran los ${mostradas.length} más recientes` : ""}
           </p>
           <Button variant="secondary" asChild>
             <a href={exportar}>
@@ -260,7 +252,7 @@ export function AuditoriaList({
       </div>
 
       <ResponsiveTable
-        rows={mostradas}
+        rows={filas}
         columns={columnas}
         rowKey={(e) => e.id}
         tablaDesde="xl"
@@ -270,14 +262,7 @@ export function AuditoriaList({
         cardSubtitle={(e) => `${e.fecha} · ${e.objeto}`}
         empty={<p className="text-body text-text-primary">Ningún evento coincide con estos filtros.</p>}
       />
-
-      {visibles.length > mostradas.length ? (
-        <div className="mt-6 flex justify-center">
-          <Button variant="secondary" onClick={() => setTanda({ clave, n: limite + TANDA })}>
-            Mostrar más eventos
-          </Button>
-        </div>
-      ) : null}
+      <PieDeLista pie={pie} nombre={["evento", "eventos"]} totalArriba />
     </>
   );
 }

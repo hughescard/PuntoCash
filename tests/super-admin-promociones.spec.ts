@@ -143,8 +143,9 @@ async function publicarEnSantiago(page: Page, titulo: string): Promise<string> {
   const hoy = await main.getByLabel(/^Desde/).inputValue();
   await main.getByLabel(/^Hasta/).fill(hoy);
   await main.getByRole("button", { name: "Publicar promoción" }).click();
-  await expect(main.getByText("Promoción guardada")).toBeVisible();
-  const id = new URL(page.url()).searchParams.get("guardada");
+  await expect(page.getByRole("region", { name: "Notificaciones" }).getByText("Promoción guardada")).toBeVisible();
+  const enlace = await main.getByRole("link", { name: titulo }).first().getAttribute("href");
+  const id = enlace?.split("/").pop()?.split("?")[0];
   expect(id).toBeTruthy();
   return id!;
 }
@@ -159,7 +160,7 @@ async function retirar(page: Page, id: string): Promise<void> {
   await expect(dialogo.getByText(/Escribe el motivo/)).toBeVisible();
   await dialogo.getByLabel(/^Motivo/).fill("Prueba automática: la campaña se suspende");
   await dialogo.getByRole("button", { name: "Retirar la promoción" }).click();
-  await expect(main.getByText("Promoción retirada")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Notificaciones" }).getByText("Promoción retirada")).toBeVisible();
 }
 
 /* 1280 es el ancho de escritorio mínimo que soporta el producto y el más

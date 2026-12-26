@@ -20,6 +20,7 @@ import {
   Input,
   type FieldSpec,
 } from "@/components/ui";
+import { useNotificarAlTerminar } from "@/components/patterns/notificaciones";
 import { useHydrated } from "@/lib/use-hydrated";
 import {
   cambiarCorreoUsuarioSuperAdminAction,
@@ -149,7 +150,7 @@ function CambiarCorreoSA({
   );
   const formulario = React.useRef<HTMLFormElement>(null);
   useEnfocarErrorAlResponder(estado, formulario);
-  const hecho = estado?.ok === true;
+  useNotificarAlTerminar(estado, "Correo cambiado", onCerrar);
 
   return (
     <Dialog open onOpenChange={(valor) => (valor ? undefined : onCerrar())}>
@@ -159,53 +160,40 @@ function CambiarCorreoSA({
           <DialogDescription>Es la dirección a la que llega el código en cada inicio de sesión.</DialogDescription>
         </DialogHeader>
 
-        {hecho ? (
-          <>
-            <DialogBody>
-              <Alert variant="success" title="Correo cambiado">
-                {estado.mensaje}
+        <form ref={formulario} onSubmit={enviarSinReiniciar(accion)} noValidate>
+          <input type="hidden" name="usuario" value={usuario.id} />
+          <DialogBody className="flex flex-col gap-4">
+            {estado && !estado.ok ? (
+              <Alert variant="error" title="No se pudo cambiar el correo">
+                {estado.error}
               </Alert>
-            </DialogBody>
-            <DialogFooter>
-              <Button onClick={onCerrar}>Cerrar</Button>
-            </DialogFooter>
-          </>
-        ) : (
-          <form ref={formulario} onSubmit={enviarSinReiniciar(accion)} noValidate>
-            <input type="hidden" name="usuario" value={usuario.id} />
-            <DialogBody className="flex flex-col gap-4">
-              {estado && !estado.ok ? (
-                <Alert variant="error" title="No se pudo cambiar el correo">
-                  {estado.error}
-                </Alert>
-              ) : null}
-              {esYo ? (
-                <Alert variant="warning" title="Asegúrate de poder entrar en ese correo">
-                  El próximo código irá ahí. Si te equivocas al escribirlo no podrás entrar, y nadie más puede cambiar tu correo.
-                </Alert>
-              ) : null}
-              <Field {...CORREO}>
-                <Input
-                  {...fieldAria(CORREO)}
-                  name="correo"
-                  type="email"
-                  inputMode="email"
-                  disabled={enviando}
-                  defaultValue={usuario.correo}
-                  autoFocus
-                />
-              </Field>
-            </DialogBody>
-            <DialogFooter>
-              <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
-                Cancelar
-              </Button>
-              <Button type="submit" loading={enviando}>
-                Guardar el correo
-              </Button>
-            </DialogFooter>
-          </form>
-        )}
+            ) : null}
+            {esYo ? (
+              <Alert variant="warning" title="Asegúrate de poder entrar en ese correo">
+                El próximo código irá ahí. Si te equivocas al escribirlo no podrás entrar, y nadie más puede cambiar tu correo.
+              </Alert>
+            ) : null}
+            <Field {...CORREO}>
+              <Input
+                {...fieldAria(CORREO)}
+                name="correo"
+                type="email"
+                inputMode="email"
+                disabled={enviando}
+                defaultValue={usuario.correo}
+                autoFocus
+              />
+            </Field>
+          </DialogBody>
+          <DialogFooter>
+            <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={enviando}>
+              Guardar el correo
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );
@@ -292,7 +280,7 @@ function EstadoSA({
   );
   const formulario = React.useRef<HTMLFormElement>(null);
   useEnfocarErrorAlResponder(estado, formulario);
-  const hecho = estado?.ok === true;
+  useNotificarAlTerminar(estado, modo === "desactivar" ? "Usuario desactivado" : "Usuario reactivado", onCerrar);
   const titulo = modo === "desactivar" ? `Desactivar a ${usuario.nombre}` : `Reactivar a ${usuario.nombre}`;
 
   return (
@@ -307,40 +295,27 @@ function EstadoSA({
           </DialogDescription>
         </DialogHeader>
 
-        {hecho ? (
-          <>
-            <DialogBody>
-              <Alert variant="success" title={modo === "desactivar" ? "Usuario desactivado" : "Usuario reactivado"}>
-                {estado.mensaje}
+        <form ref={formulario} onSubmit={enviarSinReiniciar(accion)} noValidate>
+          <input type="hidden" name="usuario" value={usuario.id} />
+          <DialogBody className="flex flex-col gap-4">
+            {estado && !estado.ok ? (
+              <Alert variant="error" title="No se pudo completar">
+                {estado.error}
               </Alert>
-            </DialogBody>
-            <DialogFooter>
-              <Button onClick={onCerrar}>Cerrar</Button>
-            </DialogFooter>
-          </>
-        ) : (
-          <form ref={formulario} onSubmit={enviarSinReiniciar(accion)} noValidate>
-            <input type="hidden" name="usuario" value={usuario.id} />
-            <DialogBody className="flex flex-col gap-4">
-              {estado && !estado.ok ? (
-                <Alert variant="error" title="No se pudo completar">
-                  {estado.error}
-                </Alert>
-              ) : null}
-              <Field {...MOTIVO}>
-                <Input {...fieldAria(MOTIVO)} name="motivo" disabled={enviando} autoFocus />
-              </Field>
-            </DialogBody>
-            <DialogFooter>
-              <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
-                Cancelar
-              </Button>
-              <Button type="submit" variant={modo === "desactivar" ? "destructive" : "primary"} loading={enviando}>
-                {modo === "desactivar" ? "Desactivar" : "Reactivar"}
-              </Button>
-            </DialogFooter>
-          </form>
-        )}
+            ) : null}
+            <Field {...MOTIVO}>
+              <Input {...fieldAria(MOTIVO)} name="motivo" disabled={enviando} autoFocus />
+            </Field>
+          </DialogBody>
+          <DialogFooter>
+            <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
+              Cancelar
+            </Button>
+            <Button type="submit" variant={modo === "desactivar" ? "destructive" : "primary"} loading={enviando}>
+              {modo === "desactivar" ? "Desactivar" : "Reactivar"}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

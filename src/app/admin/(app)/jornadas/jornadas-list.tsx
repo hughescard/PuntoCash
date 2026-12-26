@@ -6,6 +6,7 @@ import type { Route } from "next";
 
 import { SlidersHorizontal } from "lucide-react";
 
+import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
 import { Button, Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
@@ -107,6 +108,7 @@ export function JornadasList({
     if (conDiferencia && !((r.diferencias?.length ?? 0) > 0 || (r.alAbrir?.length ?? 0) > 0)) return false;
     return true;
   });
+  const { filas, pie } = usePaginacion(visibles, JSON.stringify([desde, hasta, caja, trabajador, estado, conDiferencia]));
 
   const limpiar = () => {
     setDesde(desdePorDefecto);
@@ -246,7 +248,7 @@ export function JornadasList({
       </div>
 
       <ResponsiveTable
-        rows={visibles}
+        rows={filas}
         columns={columnas}
         rowKey={(r) => r.id}
         cardTitle={(r) => <Caja row={r} varias={varias} />}
@@ -265,6 +267,7 @@ export function JornadasList({
           )
         }
       />
+      <PieDeLista pie={pie} nombre={["jornada", "jornadas"]} />
     </>
   );
 }

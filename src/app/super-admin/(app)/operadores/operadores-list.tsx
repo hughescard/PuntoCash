@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Search } from "lucide-react";
 
+import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
 import { Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import type { OperatorStatus } from "@/features/network/operators";
@@ -62,6 +63,7 @@ export function OperadoresList({
     )
     .slice()
     .sort((a, b) => ORDEN[a.estado] - ORDEN[b.estado] || a.nombre.localeCompare(b.nombre, "es"));
+  const { filas, pie } = usePaginacion(visibles, JSON.stringify([texto, estado, sinSedes]));
 
   const columnas: readonly ResponsiveColumn<OperadorRow>[] = [
     {
@@ -158,7 +160,7 @@ export function OperadoresList({
       </div>
 
       <ResponsiveTable
-        rows={visibles}
+        rows={filas}
         columns={columnas}
         rowKey={(r) => r.id}
         rowLink={(r) => ({ href: `/super-admin/operadores/${r.id}`, label: `Ver el operador ${r.nombre}` })}
@@ -169,6 +171,7 @@ export function OperadoresList({
         cardBadge={(r) => <EstadoDeOperadorBadge estado={r.estado} />}
         empty={<p className="text-body text-text-primary">Ningún operador coincide con estos filtros.</p>}
       />
+      <PieDeLista pie={pie} nombre={["operador", "operadores"]} />
     </>
   );
 }

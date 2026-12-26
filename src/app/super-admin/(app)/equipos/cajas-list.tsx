@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { Search } from "lucide-react";
 
+import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
 import { Badge, Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import type { RegisterStatus } from "@/features/network/registers";
@@ -95,6 +96,7 @@ export function CajasDeRedList({
     )
     .slice()
     .sort((a, b) => a.sede.localeCompare(b.sede, "es") || a.nombre.localeCompare(b.nombre, "es"));
+  const { filas, pie } = usePaginacion(visibles, JSON.stringify([texto, operador, sede, provincia, vinculo, retiradas]));
 
   const columnas: readonly ResponsiveColumn<CajaRow>[] = [
     {
@@ -260,7 +262,7 @@ export function CajasDeRedList({
       </div>
 
       <ResponsiveTable
-        rows={visibles}
+        rows={filas}
         columns={columnas}
         rowKey={(r) => r.id}
         rowLink={(r) => ({ href: `/super-admin/sedes/${r.sedeId}/cajas/${encodeURIComponent(r.id)}`, label: `Ver la caja ${r.nombre} de ${r.sede}` })}
@@ -275,6 +277,7 @@ export function CajasDeRedList({
           </p>
         }
       />
+      <PieDeLista pie={pie} nombre={["caja", "cajas"]} totalArriba />
     </>
   );
 }

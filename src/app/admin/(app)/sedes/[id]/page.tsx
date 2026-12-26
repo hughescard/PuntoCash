@@ -1,9 +1,12 @@
+import { randomUUID } from "node:crypto";
+
 import * as React from "react";
 import Link from "next/link";
 import type { Metadata, Route } from "next";
 import { notFound, redirect } from "next/navigation";
 import { ArrowRight, Bell, Info, Lock, MonitorSmartphone, Pencil } from "lucide-react";
 
+import { NotificarAlLlegar } from "@/components/patterns/notificaciones";
 import { PageHeader, Section } from "@/components/shell/app-shell";
 import { Alert, Badge, Button, Card, CardContent } from "@/components/ui";
 import { cifraDeTablero, formatDate, formatDateTime } from "@/lib/format";
@@ -106,9 +109,12 @@ export default async function AdminSedePage({
 
       {/* Tras guardar, se dice dónde se va a ver: es la razón de editarlo. */}
       {guardado === "1" ? (
-        <Alert variant="success" title="Datos guardados" className="mb-8">
-          La pantalla informativa de la sucursal pasa a mostrarlos.
-        </Alert>
+        <NotificarAlLlegar
+          vez={randomUUID()}
+          titulo="Datos guardados"
+          texto="La pantalla informativa de la sucursal pasa a mostrarlos."
+          parametros={["guardado"]}
+        />
       ) : null}
 
       <Section

@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, CirclePlus, MinusCircle, Pencil } from "lucide-react";
 
+import { useNotificar, useNotificarAlTerminar } from "@/components/patterns/notificaciones";
 import { Section } from "@/components/shell/app-shell";
 import {
   Alert,
@@ -101,7 +102,7 @@ export function TasasDeSede({
   editable: boolean;
 }): React.JSX.Element {
   const [abierto, setAbierto] = React.useState<Abierto>(null);
-  const [confirmada, setConfirmada] = React.useState<string | null>(null);
+  const notificar = useNotificar();
   const hydrated = useHydrated();
 
   const fijadas = filas.filter((f) => f.fijada);
@@ -178,17 +179,12 @@ export function TasasDeSede({
               fila={fila}
               hydrated={hydrated}
               onElegirOtra={() => abrirFijar(fila)}
-              onConfirmada={setConfirmada}
+              onConfirmada={(texto) => notificar({ titulo: "Tasa confirmada", texto })}
             />
           ))
         : null}
 
       {/* El aviso desaparece al confirmar; esto dice que fue a propósito. */}
-      {confirmada ? (
-        <Alert variant="success" title="Tasa confirmada" className="mb-8">
-          {confirmada}
-        </Alert>
-      ) : null}
 
       <Section title="Tasas en CUP">
         <ResponsiveTable
@@ -432,7 +428,7 @@ function DialogoFijar({
     ...(errorVenta || errorCruce ? { error: (errorVenta ?? errorCruce)! } : {}),
   };
 
-  const hecho = estado?.ok === true;
+  useNotificarAlTerminar(estado, "Tasa guardada", onCerrar);
   const titulo = actual ? `Cambiar la tasa de ${code}` : `Fijar la tasa de ${code}`;
 
   return (
@@ -447,124 +443,111 @@ function DialogoFijar({
           </DialogDescription>
         </DialogHeader>
 
-        {hecho ? (
-          <>
-            <DialogBody>
-              <Alert variant="success" title="Tasa guardada">
-                {estado.mensaje}
-              </Alert>
-            </DialogBody>
-            <DialogFooter>
-              <Button onClick={onCerrar}>Cerrar</Button>
-            </DialogFooter>
-          </>
-        ) : (
-          <form ref={formulario} action={accion}>
-            <input type="hidden" name="sede" value={sede.id} />
-            <input type="hidden" name="moneda" value={code} />
-            <input type="hidden" name="version" value={rango.version} />
-            <input type="hidden" name="compra" value={compra} />
-            <input type="hidden" name="venta" value={venta} />
+        <form ref={formulario} action={accion}>
+          <input type="hidden" name="sede" value={sede.id} />
+          <input type="hidden" name="moneda" value={code} />
+          <input type="hidden" name="version" value={rango.version} />
+          <input type="hidden" name="compra" value={compra} />
+          <input type="hidden" name="venta" value={venta} />
 
-            {!revisando ? (
-              <>
-                <DialogBody className="flex flex-col gap-5">
-                  {estado && !estado.ok ? (
-                    <Alert variant="error" title="No se pudo guardar">
-                      {estado.error}
-                    </Alert>
-                  ) : null}
-                  <Field {...COMPRA}>
-                    <Input
-                      {...fieldAria(COMPRA)}
-                      inputMode="decimal"
-                      autoFocus
-                      value={compra}
-                      onChange={(e) => setCompra(e.target.value)}
-                      invalid={Boolean(errorCompra)}
-                      suffix="CUP"
-                      numeric
-                    />
-                  </Field>
-                  <Field {...VENTA}>
-                    <Input
-                      {...fieldAria(VENTA)}
-                      inputMode="decimal"
-                      value={venta}
-                      onChange={(e) => setVenta(e.target.value)}
-                      invalid={Boolean(errorVenta || errorCruce)}
-                      suffix="CUP"
-                      numeric
-                    />
-                  </Field>
-                </DialogBody>
-                <DialogFooter>
-                  <Button key="cancelar" type="button" variant="secondary" onClick={onCerrar}>
-                    Cancelar
-                  </Button>
-                  {/* Las claves no son decorativas: sin ellas React reutiliza este
-                      mismo botón como el «Confirmar» del paso siguiente, le cambia
-                      el tipo a `submit` dentro del propio clic, y el navegador
-                      envía el formulario saltándose la revisión. */}
-                  <Button
-                    key="revisar"
-                    type="button"
-                    disabled={!valida || sinCambios}
-                    onClick={() => setRevisando(true)}
-                  >
-                    Revisar el cambio
-                    <ArrowRight aria-hidden="true" />
-                  </Button>
-                </DialogFooter>
-              </>
-            ) : (
-              <>
-                <DialogBody className="flex flex-col gap-5">
-                  {/* **FR-AD-TASA-10**: moneda, sede, antes y después. */}
-                  <div className="grid grid-cols-[auto_1fr_1fr] gap-x-6 gap-y-2 rounded-card border border-border px-5 py-4">
-                    <span aria-hidden="true" />
-                    <span className="text-caption uppercase text-text-secondary">Antes</span>
-                    <span className="text-caption uppercase text-text-secondary">Ahora</span>
-                    <span className="text-body text-text-primary">Compra</span>
-                    <span className="pc-numeric text-body text-text-secondary">
-                      {actual ? cifra(actual.compra) : "—"}
-                    </span>
-                    <span className="pc-numeric text-body font-semibold text-text-primary">{cifra(nCompra)}</span>
-                    <span className="text-body text-text-primary">Venta</span>
-                    <span className="pc-numeric text-body text-text-secondary">
-                      {actual ? cifra(actual.venta) : "—"}
-                    </span>
-                    <span className="pc-numeric text-body font-semibold text-text-primary">{cifra(nVenta)}</span>
-                  </div>
-                  <p className="text-body text-text-primary">
-                    Las operaciones de {code} que se coticen en {sede.name} a partir de ahora usarán esta
-                    tasa, y el tablero de la sucursal —kiosco y pantalla informativa— pasa a mostrarla.
-                    Ninguna operación ya registrada cambia.
-                  </p>
-                  {estado && !estado.ok ? (
-                    <Alert variant="error" title="No se pudo guardar">
-                      {estado.error}
-                    </Alert>
-                  ) : null}
-                </DialogBody>
-                <DialogFooter>
-                  <Button
-                    key="volver"
-                    type="button"
-                    variant="secondary"
-                    onClick={() => setRevisando(false)}
-                    disabled={enviando}
-                  >
-                    Volver
-                  </Button>
-                  <Button key="confirmar" type="submit" loading={enviando}>
-                    Confirmar la tasa
-                  </Button>
-                </DialogFooter>
-              </>
-            )}
-          </form>
-        )}
+          {!revisando ? (
+            <>
+              <DialogBody className="flex flex-col gap-5">
+                {estado && !estado.ok ? (
+                  <Alert variant="error" title="No se pudo guardar">
+                    {estado.error}
+                  </Alert>
+                ) : null}
+                <Field {...COMPRA}>
+                  <Input
+                    {...fieldAria(COMPRA)}
+                    inputMode="decimal"
+                    autoFocus
+                    value={compra}
+                    onChange={(e) => setCompra(e.target.value)}
+                    invalid={Boolean(errorCompra)}
+                    suffix="CUP"
+                    numeric
+                  />
+                </Field>
+                <Field {...VENTA}>
+                  <Input
+                    {...fieldAria(VENTA)}
+                    inputMode="decimal"
+                    value={venta}
+                    onChange={(e) => setVenta(e.target.value)}
+                    invalid={Boolean(errorVenta || errorCruce)}
+                    suffix="CUP"
+                    numeric
+                  />
+                </Field>
+              </DialogBody>
+              <DialogFooter>
+                <Button key="cancelar" type="button" variant="secondary" onClick={onCerrar}>
+                  Cancelar
+                </Button>
+                {/* Las claves no son decorativas: sin ellas React reutiliza este
+                    mismo botón como el «Confirmar» del paso siguiente, le cambia
+                    el tipo a `submit` dentro del propio clic, y el navegador
+                    envía el formulario saltándose la revisión. */}
+                <Button
+                  key="revisar"
+                  type="button"
+                  disabled={!valida || sinCambios}
+                  onClick={() => setRevisando(true)}
+                >
+                  Revisar el cambio
+                  <ArrowRight aria-hidden="true" />
+                </Button>
+              </DialogFooter>
+            </>
+          ) : (
+            <>
+              <DialogBody className="flex flex-col gap-5">
+                {/* **FR-AD-TASA-10**: moneda, sede, antes y después. */}
+                <div className="grid grid-cols-[auto_1fr_1fr] gap-x-6 gap-y-2 rounded-card border border-border px-5 py-4">
+                  <span aria-hidden="true" />
+                  <span className="text-caption uppercase text-text-secondary">Antes</span>
+                  <span className="text-caption uppercase text-text-secondary">Ahora</span>
+                  <span className="text-body text-text-primary">Compra</span>
+                  <span className="pc-numeric text-body text-text-secondary">
+                    {actual ? cifra(actual.compra) : "—"}
+                  </span>
+                  <span className="pc-numeric text-body font-semibold text-text-primary">{cifra(nCompra)}</span>
+                  <span className="text-body text-text-primary">Venta</span>
+                  <span className="pc-numeric text-body text-text-secondary">
+                    {actual ? cifra(actual.venta) : "—"}
+                  </span>
+                  <span className="pc-numeric text-body font-semibold text-text-primary">{cifra(nVenta)}</span>
+                </div>
+                <p className="text-body text-text-primary">
+                  Las operaciones de {code} que se coticen en {sede.name} a partir de ahora usarán esta
+                  tasa, y el tablero de la sucursal —kiosco y pantalla informativa— pasa a mostrarla.
+                  Ninguna operación ya registrada cambia.
+                </p>
+                {estado && !estado.ok ? (
+                  <Alert variant="error" title="No se pudo guardar">
+                    {estado.error}
+                  </Alert>
+                ) : null}
+              </DialogBody>
+              <DialogFooter>
+                <Button
+                  key="volver"
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setRevisando(false)}
+                  disabled={enviando}
+                >
+                  Volver
+                </Button>
+                <Button key="confirmar" type="submit" loading={enviando}>
+                  Confirmar la tasa
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </form>
       </DialogContent>
     </Dialog>
   );
@@ -589,7 +572,7 @@ function DialogoRetirar({
   );
   const formulario = React.useRef<HTMLFormElement>(null);
   useEnfocarErrorAlResponder(estado, formulario);
-  const hecho = estado?.ok === true;
+  useNotificarAlTerminar(estado, "Tasa retirada", onCerrar);
 
   return (
     <Dialog open onOpenChange={(valor) => (valor ? undefined : onCerrar())}>
@@ -605,39 +588,26 @@ function DialogoRetirar({
           </DialogDescription>
         </DialogHeader>
 
-        {hecho ? (
-          <>
+        <form ref={formulario} action={accion}>
+          <input type="hidden" name="sede" value={sede.id} />
+          <input type="hidden" name="moneda" value={fila.code} />
+          {estado && !estado.ok ? (
             <DialogBody>
-              <Alert variant="success" title="Tasa retirada">
-                {estado.mensaje}
+              <Alert variant="error" title="No se pudo retirar">
+                {estado.error}
               </Alert>
             </DialogBody>
-            <DialogFooter>
-              <Button onClick={onCerrar}>Cerrar</Button>
-            </DialogFooter>
-          </>
-        ) : (
-          <form ref={formulario} action={accion}>
-            <input type="hidden" name="sede" value={sede.id} />
-            <input type="hidden" name="moneda" value={fila.code} />
-            {estado && !estado.ok ? (
-              <DialogBody>
-                <Alert variant="error" title="No se pudo retirar">
-                  {estado.error}
-                </Alert>
-              </DialogBody>
-            ) : null}
-            <DialogFooter>
-              <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
-                Cancelar
-              </Button>
-              <Button type="submit" variant="destructive" loading={enviando}>
-                <MinusCircle aria-hidden="true" />
-                Retirar la tasa
-              </Button>
-            </DialogFooter>
-          </form>
-        )}
+          ) : null}
+          <DialogFooter>
+            <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
+              Cancelar
+            </Button>
+            <Button type="submit" variant="destructive" loading={enviando}>
+              <MinusCircle aria-hidden="true" />
+              Retirar la tasa
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

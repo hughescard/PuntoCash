@@ -168,7 +168,7 @@ test("se exporta a Excel lo que hay en pantalla, y la exportación queda en el r
   await expect(esta).toContainText("Elena Marrero Fonseca");
 });
 
-test("con más de una tanda de eventos, se enseñan 50 y se pide el resto", async ({ page }) => {
+test("los eventos se ven por páginas y cambiar un filtro vuelve a la primera", async ({ page }) => {
   test.setTimeout(120_000);
   const total = async () => {
     await page.goto("/super-admin/auditoria");
@@ -182,15 +182,14 @@ test("con más de una tanda de eventos, se enseñan 50 y se pide el resto", asyn
     n = await total();
   }
   const main = page.getByRole("main");
-  await expect(filas(page)).toHaveCount(50);
-  await expect(main.getByText(/se muestran los 50 más recientes/)).toBeVisible();
-  await main.getByRole("button", { name: "Mostrar más eventos" }).click();
-  expect(await filas(page).count()).toBeGreaterThan(50);
+  await expect(filas(page)).toHaveCount(25);
+  await main.getByRole("navigation", { name: "Paginación" }).getByRole("button", { name: "2", exact: true }).click();
+  await expect(main.getByText(/^26–50 de \d+ eventos/)).toBeVisible();
 
-  /* Cambiar un filtro vuelve a la primera tanda. */
+  /* Cambiar un filtro vuelve a la primera página. */
   await main.getByRole("searchbox", { name: "Buscar" }).fill("Registro de auditoría en Excel");
   await expect(filas(page).first()).toContainText("Auditoría exportada");
-  expect(await filas(page).count()).toBeLessThanOrEqual(50);
+  await expect(main.getByText(/^1–\d+ de \d+ eventos?/)).toBeVisible();
 });
 
 test("sin sesión, exportar lleva al acceso y no entrega nada", async ({ request }) => {

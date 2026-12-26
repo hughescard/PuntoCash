@@ -6,10 +6,10 @@ import { type Page } from "@playwright/test";
  *
  * Saldos, indicadores del día, libro de movimientos y acciones, sobre la caja
  * del puesto de la prueba en la red: jornada abierta con estos fondos y
- * dieciocho giros enviados, que dan un libro de más de una página.
+ * veintiséis giros enviados, que dan un libro de más de una página.
  */
 
-const GIROS = Array.from({ length: 18 }, (_, i) => 1_000 + i * 100);
+const GIROS = Array.from({ length: 26 }, (_, i) => 1_000 + i * 100);
 test.use({ fondos: { CUP: 245_000, USD: 3_850, EUR: 2_120, GBP: 950 }, giros: GIROS, monedas: ["CHF"] });
 const CUP_FINAL = 245_000 + GIROS.reduce((a, b) => a + b, 0);
 const fmt = (n: number) => n.toLocaleString("es-CU", { minimumFractionDigits: 2, useGrouping: "always" } as Intl.NumberFormatOptions);
@@ -128,7 +128,7 @@ test.describe("worker caja — movements", () => {
     for (const heading of ["Fecha y hora", "Operación", "Tipo", "Concepto", "Moneda", "Importe"]) {
       await expect(movementsTable.getByRole("columnheader", { name: heading })).toBeVisible();
     }
-    await expect(page.getByText(/Mostrando \d+–\d+ de \d+ movimientos/)).toBeVisible();
+    await expect(page.getByText(/^\d+–\d+ de \d+ movimientos/)).toBeVisible();
   });
 
   test("filters by Tipo = Entrada", async ({ page }) => {
@@ -206,7 +206,7 @@ test.describe("worker caja — movements", () => {
     const firstDatePage1 = await table.locator("tbody tr").first().textContent();
 
     await page.getByRole("navigation", { name: "Paginación" }).getByRole("button", { name: "2", exact: true }).click();
-    await expect(page.getByText(/Mostrando 21–\d+/)).toBeVisible();
+    await expect(page.getByText(/^26–\d+/)).toBeVisible();
 
     const firstDatePage2 = await table.locator("tbody tr").first().textContent();
     expect(firstDatePage2).not.toEqual(firstDatePage1);
@@ -218,9 +218,9 @@ test.describe("worker caja — libro sin saldos", () => {
     await page.goto("/worker/caja");
     const table = page.getByRole("table").first();
     await expect(table.getByRole("columnheader", { name: "Saldo después" })).toHaveCount(0);
-    const row = table.locator("tbody tr").filter({ hasText: "Envío de giro" }).filter({ hasText: `+${fmt(GIROS[0]!)}` });
+    const row = table.locator("tbody tr").filter({ hasText: "Envío de giro" }).filter({ hasText: `+${fmt(GIROS.at(-1)!)}` });
     await expect(row).toBeVisible();
-    await expect(row.getByText(fmt(245_000 + GIROS[0]!), { exact: true })).toHaveCount(0);
+    await expect(row.getByText(fmt(CUP_FINAL), { exact: true })).toHaveCount(0);
   });
 });
 

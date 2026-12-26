@@ -14,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui";
+import { useNotificarAlTerminar } from "@/components/patterns/notificaciones";
 import { ResponsiveTable, type AccionesDeFila, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import { useHydrated } from "@/lib/use-hydrated";
 import { desvincularEquipoAction, type ResultadoAccion } from "./_actions";
@@ -151,7 +152,7 @@ function DialogoDesvincular({
   const formulario = React.useRef<HTMLFormElement>(null);
   useEnfocarErrorAlResponder(estado, formulario);
 
-  const hecho = estado?.ok === true;
+  useNotificarAlTerminar(estado, "Kiosco desvinculado", onCerrar);
 
   return (
     <Dialog open onOpenChange={(abierto) => (abierto ? undefined : onCerrar())}>
@@ -165,45 +166,32 @@ function DialogoDesvincular({
           </DialogDescription>
         </DialogHeader>
 
-        {hecho ? (
-          <>
-            <DialogBody>
-              <Alert variant="success" title="Kiosco desvinculado">
-                {estado.mensaje}
+        <form ref={formulario} action={accion}>
+          <input type="hidden" name="equipo" value={kiosco.id} />
+
+          <DialogBody className="flex flex-col gap-4">
+            {estado && !estado.ok ? (
+              <Alert variant="error" title="No se pudo desvincular">
+                {estado.error}
               </Alert>
-            </DialogBody>
-            <DialogFooter>
-              <Button onClick={onCerrar}>Cerrar</Button>
-            </DialogFooter>
-          </>
-        ) : (
-          <form ref={formulario} action={accion}>
-            <input type="hidden" name="equipo" value={kiosco.id} />
+            ) : null}
 
-            <DialogBody className="flex flex-col gap-4">
-              {estado && !estado.ok ? (
-                <Alert variant="error" title="No se pudo desvincular">
-                  {estado.error}
-                </Alert>
-              ) : null}
+            <Alert variant="info" title="Las solicitudes ya generadas no se ven afectadas">
+              Los códigos que este kiosco entregó siguen siendo válidos en caja. Desvincularlo no
+              cancela ninguna solicitud.
+            </Alert>
+          </DialogBody>
 
-              <Alert variant="info" title="Las solicitudes ya generadas no se ven afectadas">
-                Los códigos que este kiosco entregó siguen siendo válidos en caja. Desvincularlo no
-                cancela ninguna solicitud.
-              </Alert>
-            </DialogBody>
-
-            <DialogFooter>
-              <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
-                Cancelar
-              </Button>
-              <Button type="submit" loading={enviando}>
-                {enviando ? null : <Unlink aria-hidden="true" />}
-                Desvincular kiosco
-              </Button>
-            </DialogFooter>
-          </form>
-        )}
+          <DialogFooter>
+            <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={enviando}>
+              {enviando ? null : <Unlink aria-hidden="true" />}
+              Desvincular kiosco
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

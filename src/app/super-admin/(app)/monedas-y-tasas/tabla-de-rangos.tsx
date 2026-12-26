@@ -19,6 +19,7 @@ import {
   Input,
   type FieldSpec,
 } from "@/components/ui";
+import { useNotificar } from "@/components/patterns/notificaciones";
 import { CurrencyFlag } from "@/components/patterns/currency-flag";
 import { SELECT } from "../equipos/controles";
 import { type AccionDeMenu } from "@/components/patterns/action-menu";
@@ -76,12 +77,12 @@ export function TablaDeRangos({ filas }: { filas: readonly FilaDeRango[] }): Rea
   const [abierto, setAbierto] = React.useState<
     { accion: "anadir" } | { fila: FilaDeRango; accion: "editar" | "retirar" | "retirar-moneda" | "reincorporar" } | null
   >(null);
-  const [hecho, setHecho] = React.useState<string | null>(null);
+  const notificar = useNotificar();
   const cerrar = React.useCallback(() => setAbierto(null), []);
   const terminar = React.useCallback((m: string) => {
     setAbierto(null);
-    setHecho(m);
-  }, []);
+    notificar({ titulo: "Catálogo actualizado", texto: m });
+  }, [notificar]);
 
   const columnas: readonly ResponsiveColumn<FilaDeRango>[] = [
     {
@@ -159,7 +160,6 @@ export function TablaDeRangos({ filas }: { filas: readonly FilaDeRango[] }): Rea
           className="self-start"
           disabled={!hydrated}
           onClick={() => {
-            setHecho(null);
             setAbierto({ accion: "anadir" });
           }}
         >
@@ -167,11 +167,6 @@ export function TablaDeRangos({ filas }: { filas: readonly FilaDeRango[] }): Rea
           Añadir moneda
         </Button>
       </div>
-      {hecho ? (
-        <Alert variant="success" title="Hecho" className="mb-6">
-          {hecho}
-        </Alert>
-      ) : null}
       <ResponsiveTable
         rows={filas}
         columns={columnas}
@@ -183,7 +178,6 @@ export function TablaDeRangos({ filas }: { filas: readonly FilaDeRango[] }): Rea
           label: `Acciones de ${f.code}`,
           disabled: !hydrated,
           acciones: accionesDe(f, (accion) => {
-            setHecho(null);
             setAbierto({ fila: f, accion });
           }),
         })}

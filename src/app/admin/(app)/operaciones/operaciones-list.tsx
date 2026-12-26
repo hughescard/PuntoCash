@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import type { Route } from "next";
+import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
 import { Search, SlidersHorizontal } from "lucide-react";
 
 import { Button, Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
@@ -53,8 +54,6 @@ const TRABAJADOR: FieldSpec = { id: "ops-trabajador", label: "Trabajador" };
 const SERVICIO: FieldSpec = { id: "ops-servicio", label: "Servicio" };
 const ESTADO: FieldSpec = { id: "ops-estado", label: "Estado" };
 
-const POR_PAGINA = 50;
-
 export function OperacionesList({
   rows,
   inicial = {},
@@ -83,11 +82,7 @@ export function OperacionesList({
     { desde: desdePorDefecto, hasta: hoy, caja: "todas", trabajador: "todos", servicio: "todos", estado: "todos" },
   );
   const [verFiltros, setVerFiltros] = React.useState(false);
-  /* La página vuelve a la primera cuando cambia un filtro: se guarda junto a
-     la firma de los filtros con que se amplió. */
   const firma = JSON.stringify([buscar, desde, hasta, caja, trabajador, servicio, estado]);
-  const [pagina, setPagina] = React.useState({ firma, n: POR_PAGINA });
-  const mostradas = pagina.firma === firma ? pagina.n : POR_PAGINA;
 
   const activos =
     Number(desde !== desdePorDefecto) + Number(hasta !== hoy) + Number(caja !== "todas") +
@@ -109,6 +104,8 @@ export function OperacionesList({
     if (estado !== "todos" && r.estado !== estado) return false;
     return true;
   });
+
+  const { filas, pie } = usePaginacion(visibles, firma);
 
   const limpiar = () => {
     setBuscar("");
@@ -266,7 +263,7 @@ export function OperacionesList({
       </div>
 
       <ResponsiveTable
-        rows={visibles.slice(0, mostradas)}
+        rows={filas}
         columns={columnas}
         rowKey={(r) => r.codigo}
         rowLink={(r) => ({ href: `/admin/operaciones/${r.codigo}`, label: `Ver operación ${r.codigo}` })}
@@ -287,18 +284,7 @@ export function OperacionesList({
         }
       />
 
-      {visibles.length > 0 ? (
-        <div className="mt-4 flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
-          <p className="text-body-sm text-text-secondary">
-            {Math.min(mostradas, visibles.length)} de {visibles.length} operaciones
-          </p>
-          {visibles.length > mostradas ? (
-            <Button variant="secondary" onClick={() => setPagina({ firma, n: mostradas + POR_PAGINA })}>
-              Mostrar {Math.min(POR_PAGINA, visibles.length - mostradas)} más
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
+      <PieDeLista pie={pie} nombre={["operación", "operaciones"]} />
     </>
   );
 }

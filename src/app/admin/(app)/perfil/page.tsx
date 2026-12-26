@@ -1,11 +1,14 @@
+import { randomUUID } from "node:crypto";
+
 import * as React from "react";
 import Link from "next/link";
 import type { Metadata, Route } from "next";
 import { redirect } from "next/navigation";
 import { KeyRound, Pencil } from "lucide-react";
 
+import { NotificarAlLlegar } from "@/components/patterns/notificaciones";
 import { PageHeader, Section } from "@/components/shell/app-shell";
-import { Alert, Button, Card, CardContent } from "@/components/ui";
+import { Button, Card, CardContent } from "@/components/ui";
 import { maskEmail } from "@/features/auth/two-factor";
 import { getAdminSession } from "@/features/admin/session-server";
 import { redEnAlcance } from "@/features/network/scoped-reads";
@@ -57,9 +60,12 @@ export default async function AdminPerfilPage({
           la pantalla, así que sin esta confirmación no habría forma de saber
           que se hizo. */}
       {contrasena === "cambiada" ? (
-        <Alert variant="success" title="Tu contraseña está cambiada" className="mb-12">
-          La próxima vez que inicies sesión, usa la nueva. Esta sesión sigue abierta.
-        </Alert>
+        <NotificarAlLlegar
+          vez={randomUUID()}
+          titulo="Tu contraseña está cambiada"
+          texto="La próxima vez que inicies sesión, usa la nueva. Esta sesión sigue abierta."
+          parametros={["contrasena"]}
+        />
       ) : null}
 
       <Section

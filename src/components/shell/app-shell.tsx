@@ -152,8 +152,12 @@ export function AppMain({
        `sr-only` labels, for one): without it they are placed against the
        page, below the fold, and the page itself scrolls past the shell
        leaving a blank band at the bottom. */
-    <main className={cn("pc-scroll-y relative min-h-0 min-w-0 flex-1 bg-canvas p-5 sm:p-6 lg:p-8", className)}>
-      <div className={cn(constrained && "max-w-form-max")}>{children}</div>
+    <main className={cn("pc-scroll-y relative min-h-0 min-w-0 flex-1 scroll-pt-[var(--pc-alto-notificaciones,0px)] bg-canvas p-5 sm:p-6 lg:p-8", className)}>
+      {/* Las notificaciones se quedan hasta que alguien las cierra: el contenido
+          baja lo que ocupan para que no tapen ningún botón. */}
+      <div className={cn("pt-[var(--pc-alto-notificaciones,0px)] print:pt-0", constrained && "max-w-form-max")}>
+        {children}
+      </div>
     </main>
   );
 }

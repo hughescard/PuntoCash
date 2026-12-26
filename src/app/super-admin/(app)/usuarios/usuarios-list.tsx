@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Search } from "lucide-react";
 
+import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
 import { Badge, Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import type { PuntoCashUserStatus } from "@/features/super-admin/usuarios";
@@ -52,6 +53,7 @@ export function UsuariosSuperAdminList({
       sinTildes(row.fullName).includes(busqueda) ||
       sinTildes(row.identifier).includes(busqueda),
   );
+  const { filas, pie } = usePaginacion(visibles, JSON.stringify([texto]));
 
   const columnas: readonly ResponsiveColumn<UsuarioSuperAdminRow>[] = [
     {
@@ -118,7 +120,7 @@ export function UsuariosSuperAdminList({
       </div>
 
       <ResponsiveTable
-        rows={visibles}
+        rows={filas}
         columns={columnas}
         rowKey={(row) => row.id}
         rowLink={(row) => ({ href: `/super-admin/usuarios/${row.id}`, label: `Ver la ficha de ${row.fullName}` })}
@@ -131,6 +133,7 @@ export function UsuariosSuperAdminList({
         cardBadge={(row) => <EstadoUsuarioSA status={row.status} />}
         empty={<p className="text-body text-text-primary">Ningún usuario coincide con esa búsqueda.</p>}
       />
+      <PieDeLista pie={pie} nombre={["usuario", "usuarios"]} />
     </>
   );
 }

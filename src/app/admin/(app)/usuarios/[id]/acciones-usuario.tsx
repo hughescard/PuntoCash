@@ -20,6 +20,7 @@ import {
   Input,
   type FieldSpec,
 } from "@/components/ui";
+import { useNotificarAlTerminar } from "@/components/patterns/notificaciones";
 import { useHydrated } from "@/lib/use-hydrated";
 import {
   cambiarCorreoUsuarioAction,
@@ -196,7 +197,7 @@ function CambiarCorreo({
   );
   const formulario = React.useRef<HTMLFormElement>(null);
   useEnfocarErrorAlResponder(estado, formulario);
-  const hecho = estado?.ok === true;
+  useNotificarAlTerminar(estado, "Correo cambiado", onCerrar);
 
   return (
     <Dialog open onOpenChange={(valor) => (valor ? undefined : onCerrar())}>
@@ -210,58 +211,45 @@ function CambiarCorreo({
           </DialogDescription>
         </DialogHeader>
 
-        {hecho ? (
-          <>
-            <DialogBody>
-              <Alert variant="success" title="Correo cambiado">
-                {estado.mensaje}
+        <form ref={formulario} onSubmit={enviarSinReiniciar(accion)} noValidate>
+          <input type="hidden" name="usuario" value={usuario.id} />
+
+          <DialogBody className="flex flex-col gap-4">
+            {estado && !estado.ok ? (
+              <Alert variant="error" title="No se pudo cambiar el correo">
+                {estado.error}
               </Alert>
-            </DialogBody>
-            <DialogFooter>
-              <Button onClick={onCerrar}>Cerrar</Button>
-            </DialogFooter>
-          </>
-        ) : (
-          <form ref={formulario} onSubmit={enviarSinReiniciar(accion)} noValidate>
-            <input type="hidden" name="usuario" value={usuario.id} />
+            ) : null}
 
-            <DialogBody className="flex flex-col gap-4">
-              {estado && !estado.ok ? (
-                <Alert variant="error" title="No se pudo cambiar el correo">
-                  {estado.error}
-                </Alert>
-              ) : null}
+            {esYo ? (
+              <Alert variant="warning" title="Asegúrate de poder entrar en ese correo">
+                El próximo código irá ahí. Si te equivocas al escribirlo no podrás entrar, y solo
+                PuntoCash podrá ayudarte: nadie más en tu empresa puede cambiar tu correo.
+              </Alert>
+            ) : null}
 
-              {esYo ? (
-                <Alert variant="warning" title="Asegúrate de poder entrar en ese correo">
-                  El próximo código irá ahí. Si te equivocas al escribirlo no podrás entrar, y solo
-                  PuntoCash podrá ayudarte: nadie más en tu empresa puede cambiar tu correo.
-                </Alert>
-              ) : null}
+            <Field {...CORREO}>
+              <Input
+                {...fieldAria(CORREO)}
+                name="correo"
+                type="email"
+                inputMode="email"
+                disabled={enviando}
+                defaultValue={usuario.correo}
+                autoFocus
+              />
+            </Field>
+          </DialogBody>
 
-              <Field {...CORREO}>
-                <Input
-                  {...fieldAria(CORREO)}
-                  name="correo"
-                  type="email"
-                  inputMode="email"
-                  disabled={enviando}
-                  defaultValue={usuario.correo}
-                  autoFocus
-                />
-              </Field>
-            </DialogBody>
-
-            <DialogFooter>
-              <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
-                Cancelar
-              </Button>
-              <Button type="submit" loading={enviando}>
-                Guardar el correo
-              </Button>
-            </DialogFooter>
-          </form>
-        )}
+          <DialogFooter>
+            <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={enviando}>
+              Guardar el correo
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );
@@ -389,7 +377,7 @@ function Desactivar({
   );
   const formulario = React.useRef<HTMLFormElement>(null);
   useEnfocarErrorAlResponder(estado, formulario);
-  const hecho = estado?.ok === true;
+  useNotificarAlTerminar(estado, "Administrador desactivado", onCerrar);
 
   return (
     <Dialog open onOpenChange={(valor) => (valor ? undefined : onCerrar())}>
@@ -401,44 +389,31 @@ function Desactivar({
           </DialogDescription>
         </DialogHeader>
 
-        {hecho ? (
-          <>
-            <DialogBody>
-              <Alert variant="success" title="Administrador desactivado">
-                {estado.mensaje}
+        <form ref={formulario} onSubmit={enviarSinReiniciar(accion)}>
+          <input type="hidden" name="usuario" value={usuario.id} />
+
+          <DialogBody className="flex flex-col gap-4">
+            {estado && !estado.ok ? (
+              <Alert variant="error" title="No se pudo desactivar">
+                {estado.error}
               </Alert>
-            </DialogBody>
-            <DialogFooter>
-              <Button onClick={onCerrar}>Cerrar</Button>
-            </DialogFooter>
-          </>
-        ) : (
-          <form ref={formulario} onSubmit={enviarSinReiniciar(accion)}>
-            <input type="hidden" name="usuario" value={usuario.id} />
+            ) : null}
 
-            <DialogBody className="flex flex-col gap-4">
-              {estado && !estado.ok ? (
-                <Alert variant="error" title="No se pudo desactivar">
-                  {estado.error}
-                </Alert>
-              ) : null}
+            <Alert variant="info" title="Se puede deshacer">
+              Puedes reactivarlo desde su ficha cuando quieras, con el mismo identificador y la
+              misma contraseña.
+            </Alert>
+          </DialogBody>
 
-              <Alert variant="info" title="Se puede deshacer">
-                Puedes reactivarlo desde su ficha cuando quieras, con el mismo identificador y la
-                misma contraseña.
-              </Alert>
-            </DialogBody>
-
-            <DialogFooter>
-              <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
-                Cancelar
-              </Button>
-              <Button type="submit" variant="destructive" loading={enviando}>
-                Desactivar
-              </Button>
-            </DialogFooter>
-          </form>
-        )}
+          <DialogFooter>
+            <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
+              Cancelar
+            </Button>
+            <Button type="submit" variant="destructive" loading={enviando}>
+              Desactivar
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );
@@ -458,7 +433,7 @@ function Reactivar({
   );
   const formulario = React.useRef<HTMLFormElement>(null);
   useEnfocarErrorAlResponder(estado, formulario);
-  const hecho = estado?.ok === true;
+  useNotificarAlTerminar(estado, "Administrador reactivado", onCerrar);
 
   return (
     <Dialog open onOpenChange={(valor) => (valor ? undefined : onCerrar())}>
@@ -470,44 +445,31 @@ function Reactivar({
           </DialogDescription>
         </DialogHeader>
 
-        {hecho ? (
-          <>
-            <DialogBody>
-              <Alert variant="success" title="Administrador reactivado">
-                {estado.mensaje}
+        <form ref={formulario} onSubmit={enviarSinReiniciar(accion)}>
+          <input type="hidden" name="usuario" value={usuario.id} />
+
+          <DialogBody className="flex flex-col gap-4">
+            {estado && !estado.ok ? (
+              <Alert variant="error" title="No se pudo reactivar">
+                {estado.error}
               </Alert>
-            </DialogBody>
-            <DialogFooter>
-              <Button onClick={onCerrar}>Cerrar</Button>
-            </DialogFooter>
-          </>
-        ) : (
-          <form ref={formulario} onSubmit={enviarSinReiniciar(accion)}>
-            <input type="hidden" name="usuario" value={usuario.id} />
+            ) : null}
 
-            <DialogBody className="flex flex-col gap-4">
-              {estado && !estado.ok ? (
-                <Alert variant="error" title="No se pudo reactivar">
-                  {estado.error}
-                </Alert>
-              ) : null}
+            <Alert variant="warning" title="Recupera todas sus potestades">
+              No hay reactivación parcial: desde que entre podrá operar todas tus sedes, igual que
+              cualquier otro administrador de la empresa.
+            </Alert>
+          </DialogBody>
 
-              <Alert variant="warning" title="Recupera todas sus potestades">
-                No hay reactivación parcial: desde que entre podrá operar todas tus sedes, igual que
-                cualquier otro administrador de la empresa.
-              </Alert>
-            </DialogBody>
-
-            <DialogFooter>
-              <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
-                Cancelar
-              </Button>
-              <Button type="submit" loading={enviando}>
-                Reactivar
-              </Button>
-            </DialogFooter>
-          </form>
-        )}
+          <DialogFooter>
+            <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={enviando}>
+              Reactivar
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

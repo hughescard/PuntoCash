@@ -1,9 +1,12 @@
+import { randomUUID } from "node:crypto";
+
 import * as React from "react";
 import Link from "next/link";
 import type { Metadata, Route } from "next";
 import { redirect } from "next/navigation";
 import { CalendarClock, History, Megaphone, Plus } from "lucide-react";
 
+import { NotificarAlLlegar } from "@/components/patterns/notificaciones";
 import { PageHeader, Section } from "@/components/shell/app-shell";
 import { Alert, Badge, Button } from "@/components/ui";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
@@ -130,16 +133,22 @@ export default async function SuperAdminPromocionesPage({
       />
 
       {recienGuardada ? (
-        <Alert variant="success" title="Promoción guardada" className="mb-8">
-          {estadoDe(recienGuardada, hoy) === "vigente"
+        <NotificarAlLlegar
+          vez={randomUUID()}
+          titulo="Promoción guardada"
+          texto={estadoDe(recienGuardada, hoy) === "vigente"
             ? "Ya está en la pantalla informativa de las sedes a las que llega."
             : `Empezará a verse en la pantalla informativa de las sedes a las que llega el ${fecha(recienGuardada.desde)}.`}
-        </Alert>
+          parametros={["guardada", "retirada"]}
+        />
       ) : null}
       {retirada ? (
-        <Alert variant="success" title="Promoción retirada" className="mb-8">
-          Ya no se muestra en ninguna pantalla. Queda aquí, en Vencidas.
-        </Alert>
+        <NotificarAlLlegar
+          vez={randomUUID()}
+          titulo="Promoción retirada"
+          texto="Ya no se muestra en ninguna pantalla. Queda aquí, en Vencidas."
+          parametros={["guardada", "retirada"]}
+        />
       ) : null}
 
       {saturadas.length > 0 ? (

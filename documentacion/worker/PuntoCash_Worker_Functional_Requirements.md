@@ -1,5 +1,5 @@
 # PuntoCash — Aplicación Worker
-## Documento de Requisitos Funcionales (FRD) · v2.15
+## Documento de Requisitos Funcionales (FRD) · v2.16
 
 **Alcance:** la aplicación del trabajador de caja, `/worker`. No cubre el kiosco de autoservicio ni las consolas de administración.
 
@@ -29,6 +29,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.16 | 26/12/2026 | **Listados, notificaciones y carga** (manual de marca v1.5). (1) Operaciones y el libro de Caja van de **25 en 25**, con 50 y 100 (**FR-LIST-1**, nuevo). (2) **Notificaciones** que solo se cierran con la X (**FR-LIST-2**, nuevo). (3) Estado de **carga** a partir de 300 ms (**FR-LIST-3**, nuevo) |
 | 2.15 | 25/12/2026 | **Manual de marca v1.4.** (1) **Bloqueo por inactividad** a los 10 minutos, con solo la contraseña y sin perder la operación (**FR-AUTH-13**, nuevo). (2) **Un solo formato de fecha**: `05/12/2026`, y con hora `05/12/2026 14:05`, sin punto en medio y sin meses en letras (**FR-FMT-2**). (3) El logotipo deja de llevar «CASA DE CAMBIO», también en el correo del código |
 | 2.14 | 25/12/2026 | **Formato de las cifras.** Coma para los miles y punto para los decimales, con la moneda detrás: `1,250.00 USD`; las tasas, igual que hasta ahora, de dos a cuatro decimales: `1 USD = 318.00 CUP`. Vale para todo PuntoCash (**FR-FMT-1**, **FR-FMT-6**). Cómo se lee lo que se teclea, con las dos costumbres (**FR-FMT-8**, nuevo; **FR-CM-4**) |
 | 2.13 | 25/12/2026 | **Comprobante impreso de las operaciones.** Impresora térmica de la caja, rollo de **58 mm**, con aspecto de ticket clásico: letra de ancho fijo, solo negro. **Dos copias iguales**, cada una en su página para que la impresora corte entre ellas. Encabezado con el logotipo monocromático de PuntoCash y el nombre, la dirección y el teléfono de la sede; contenido fijado por servicio. El resultado y el detalle imprimen el mismo papel, y solo de operaciones completadas. Al imprimir sale solo el comprobante (**FR-PRINT-1**, **FR-PRINT-3**, reescritos; **FR-PRINT-4 a 8**, nuevos). Sale de §16 «Para producción» |
@@ -234,6 +235,27 @@ Lo que no se puede leer así (`1,25,0`, `12a`) se rechaza con el mensaje del cam
 **Ver en la demo:** `/design-system/comprobantes` enseña el comprobante de los cuatro servicios, a tamaño real o ampliado. En una caja, terminar una operación y pulsar «Imprimir comprobante»; la vista previa de impresión es el papel.
 
 ---
+
+### 1.8 Listados, notificaciones y carga
+
+**FR-LIST-1 · Listados por páginas.** Operaciones y el libro de movimientos de Caja se ven por páginas.
+
+- **25 filas** por página, con «Filas por página» para ver 50 o 100. La elección no se guarda.
+- Al pie, el tramo y el total: «26–50 de 186 operaciones». A la derecha, Anterior, los números de página y Siguiente. En el teléfono, «2 de 8» en lugar de los números.
+- Con 25 filas o menos no hay páginas ni selector: solo el total.
+- **Cambiar de página conserva los filtros y el orden**, y lleva al principio de la lista. Cambiar un filtro vuelve a la primera página. Cambiar las filas por página deja a la vista la primera fila que se veía.
+- **Servidor:** devuelve la página pedida y el total de lo filtrado. El orden necesita un desempate fijo (por identificador), para que ninguna fila se repita ni se salte entre páginas.
+
+**FR-LIST-2 · Notificaciones.** Confirman que algo salió bien cuando el resultado ya se ve en la pantalla: los datos y la contraseña de Perfil.
+
+- Salen arriba a la derecha con un título y una línea que dice qué ha cambiado. En el teléfono ocupan el ancho, bajo la cabecera.
+- **No desaparecen solas.** Las cierra el usuario con la **X** de su esquina superior derecha. Siguen ahí al cambiar de pantalla; si hay varias, la más reciente va arriba. Al recargar la página o cerrar la sesión se descartan, y ninguna se repite al volver atrás.
+- **No tapan nada**: mientras haya alguna, el contenido de la página baja lo que ocupan, y vuelve a su sitio al cerrarla.
+- La ventana donde se hizo el cambio **se cierra sola** al salir bien.
+- **Una operación termina en su pantalla de resultado**, no en una notificación: ahí están el código y el comprobante
+- **Un error no es una notificación**: se queda donde ocurrió, con lo escrito, hasta que se resuelve.
+
+**FR-LIST-3 · Carga.** Si lo que se espera tarda más de **300 ms**, en su sitio salen bloques grises animados con la forma de lo que va a aparecer (filas de la tabla, tarjetas). Antes de 300 ms no sale nada, para que no parpadee. Al cambiar un filtro o de página se sustituye solo la lista: la cabecera y los filtros siguen a la vista y se pueden usar. El indicador giratorio queda para los botones. Un lector de pantalla oye «Cargando». *El demo no los tiene: sus datos no tardan.*
 
 ## 2. Acceso
 

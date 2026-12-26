@@ -18,6 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui";
+import { useNotificarAlTerminar } from "@/components/patterns/notificaciones";
 import { ResponsiveTable, type AccionesDeFila, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import { useHydrated } from "@/lib/use-hydrated";
 import { JornadaCelda } from "../cajas/cajas-de-sede";
@@ -205,7 +206,7 @@ function DialogoDesvincular({
   const formulario = React.useRef<HTMLFormElement>(null);
   useEnfocarErrorAlResponder(estado, formulario);
 
-  const hecho = estado?.ok === true;
+  useNotificarAlTerminar(estado, "Equipo desvinculado", onCerrar);
 
   return (
     <Dialog open onOpenChange={(abierto) => (abierto ? undefined : onCerrar())}>
@@ -219,61 +220,48 @@ function DialogoDesvincular({
           </DialogDescription>
         </DialogHeader>
 
-        {hecho ? (
-          <>
-            <DialogBody>
-              <Alert variant="success" title="Equipo desvinculado">
-                {estado.mensaje}
+        <form ref={formulario} action={accion}>
+          <input type="hidden" name="equipo" value={equipo.id} />
+
+          <DialogBody className="flex flex-col gap-4">
+            {estado && !estado.ok ? (
+              <Alert variant="error" title="No se pudo desvincular">
+                {estado.error}
               </Alert>
-            </DialogBody>
-            <DialogFooter>
-              <Button onClick={onCerrar}>Cerrar</Button>
-            </DialogFooter>
-          </>
-        ) : (
-          <form ref={formulario} action={accion}>
-            <input type="hidden" name="equipo" value={equipo.id} />
+            ) : null}
 
-            <DialogBody className="flex flex-col gap-4">
-              {estado && !estado.ok ? (
-                <Alert variant="error" title="No se pudo desvincular">
-                  {estado.error}
+            {jornada ? (
+              <>
+                <Alert variant="warning" title={`${caja} tiene una jornada abierta`}>
+                  La tiene abierta {jornada.trabajador} {jornada.desde}. Desvincular el equipo no la
+                  cierra: seguirá abierta hasta que se haga su cierre, y para hacerlo habrá que vincular
+                  un equipo a esa caja.
                 </Alert>
-              ) : null}
 
-              {jornada ? (
-                <>
-                  <Alert variant="warning" title={`${caja} tiene una jornada abierta`}>
-                    La tiene abierta {jornada.trabajador} {jornada.desde}. Desvincular el equipo no la
-                    cierra: seguirá abierta hasta que se haga su cierre, y para hacerlo habrá que vincular
-                    un equipo a esa caja.
-                  </Alert>
+                <p className="text-body-sm text-text-secondary">
+                  Si prefieres no dejarla así, puedes{" "}
+                  <Link
+                    href={`/admin/jornadas/${jornada.id}` as Route}
+                    className="font-semibold text-primary underline underline-offset-4"
+                  >
+                    forzar el cierre de esa jornada
+                  </Link>{" "}
+                  antes de desvincular.
+                </p>
+              </>
+            ) : null}
+          </DialogBody>
 
-                  <p className="text-body-sm text-text-secondary">
-                    Si prefieres no dejarla así, puedes{" "}
-                    <Link
-                      href={`/admin/jornadas/${jornada.id}` as Route}
-                      className="font-semibold text-primary underline underline-offset-4"
-                    >
-                      forzar el cierre de esa jornada
-                    </Link>{" "}
-                    antes de desvincular.
-                  </p>
-                </>
-              ) : null}
-            </DialogBody>
-
-            <DialogFooter>
-              <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
-                Cancelar
-              </Button>
-              <Button type="submit" loading={enviando}>
-                {enviando ? null : <Unlink aria-hidden="true" />}
-                Desvincular equipo
-              </Button>
-            </DialogFooter>
-          </form>
-        )}
+          <DialogFooter>
+            <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={enviando}>
+              {enviando ? null : <Unlink aria-hidden="true" />}
+              Desvincular equipo
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

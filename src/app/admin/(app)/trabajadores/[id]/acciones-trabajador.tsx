@@ -19,6 +19,7 @@ import {
   fieldAria,
   type FieldSpec,
 } from "@/components/ui";
+import { useNotificarAlTerminar } from "@/components/patterns/notificaciones";
 import { useHydrated } from "@/lib/use-hydrated";
 import {
   desactivarTrabajadorAction,
@@ -216,6 +217,7 @@ function Desactivar({
   const formulario = React.useRef<HTMLFormElement>(null);
   useEnfocarErrorAlResponder(estado, formulario);
   const hecho = estado?.ok === true;
+  useNotificarAlTerminar(estado, "Trabajador desactivado", onCerrar);
 
   return (
     <Dialog open onOpenChange={(valor) => (valor ? undefined : onCerrar())}>
@@ -230,17 +232,6 @@ function Desactivar({
 
         {trabajador.jornadaAbierta && !hecho ? (
           <Bloqueado nombre={trabajador.nombre} jornada={trabajador.jornadaAbierta} accion="desactivarlo" onCerrar={onCerrar} />
-        ) : hecho ? (
-          <>
-            <DialogBody>
-              <Alert variant="success" title="Trabajador desactivado">
-                {estado.mensaje}
-              </Alert>
-            </DialogBody>
-            <DialogFooter>
-              <Button onClick={onCerrar}>Cerrar</Button>
-            </DialogFooter>
-          </>
         ) : (
           <form ref={formulario} onSubmit={enviarSinReiniciar(accion)}>
             <input type="hidden" name="trabajador" value={trabajador.id} />
@@ -299,7 +290,7 @@ function Reactivar({
   );
   const formulario = React.useRef<HTMLFormElement>(null);
   useEnfocarErrorAlResponder(estado, formulario);
-  const hecho = estado?.ok === true;
+  useNotificarAlTerminar(estado, "Trabajador reactivado", onCerrar);
 
   return (
     <Dialog open onOpenChange={(valor) => (valor ? undefined : onCerrar())}>
@@ -311,44 +302,31 @@ function Reactivar({
           </DialogDescription>
         </DialogHeader>
 
-        {hecho ? (
-          <>
-            <DialogBody>
-              <Alert variant="success" title="Trabajador reactivado">
-                {estado.mensaje}
+        <form ref={formulario} onSubmit={enviarSinReiniciar(accion)}>
+          <input type="hidden" name="trabajador" value={trabajador.id} />
+
+          <DialogBody className="flex flex-col gap-4">
+            {estado && !estado.ok ? (
+              <Alert variant="error" title="No se pudo reactivar">
+                {estado.error}
               </Alert>
-            </DialogBody>
-            <DialogFooter>
-              <Button onClick={onCerrar}>Cerrar</Button>
-            </DialogFooter>
-          </>
-        ) : (
-          <form ref={formulario} onSubmit={enviarSinReiniciar(accion)}>
-            <input type="hidden" name="trabajador" value={trabajador.id} />
+            ) : null}
 
-            <DialogBody className="flex flex-col gap-4">
-              {estado && !estado.ok ? (
-                <Alert variant="error" title="No se pudo reactivar">
-                  {estado.error}
-                </Alert>
-              ) : null}
+            <Alert variant="info" title={`Operará en ${trabajador.sedeName}`}>
+              Es la sede que tenía al desactivarlo. Si debe ir a otra, reactívalo y reasígnalo
+              después.
+            </Alert>
+          </DialogBody>
 
-              <Alert variant="info" title={`Operará en ${trabajador.sedeName}`}>
-                Es la sede que tenía al desactivarlo. Si debe ir a otra, reactívalo y reasígnalo
-                después.
-              </Alert>
-            </DialogBody>
-
-            <DialogFooter>
-              <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
-                Cancelar
-              </Button>
-              <Button type="submit" loading={enviando}>
-                Reactivar en {trabajador.sedeName}
-              </Button>
-            </DialogFooter>
-          </form>
-        )}
+          <DialogFooter>
+            <Button type="button" variant="secondary" onClick={onCerrar} disabled={enviando}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={enviando}>
+              Reactivar en {trabajador.sedeName}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );
@@ -376,6 +354,7 @@ function Reasignar({
   const formulario = React.useRef<HTMLFormElement>(null);
   useEnfocarErrorAlResponder(estado, formulario);
   const hecho = estado?.ok === true;
+  useNotificarAlTerminar(estado, "Trabajador reasignado", onCerrar);
 
   /* **La sede de partida se congela al abrir.** `trabajador.sedeName` viene del
      servidor y cambia en cuanto la reasignación se revalida, así que sin esto
@@ -396,17 +375,6 @@ function Reasignar({
 
         {trabajador.jornadaAbierta && !hecho ? (
           <Bloqueado nombre={trabajador.nombre} jornada={trabajador.jornadaAbierta} accion="reasignarlo" onCerrar={onCerrar} />
-        ) : hecho ? (
-          <>
-            <DialogBody>
-              <Alert variant="success" title="Trabajador reasignado">
-                {estado.mensaje}
-              </Alert>
-            </DialogBody>
-            <DialogFooter>
-              <Button onClick={onCerrar}>Cerrar</Button>
-            </DialogFooter>
-          </>
         ) : (
           <form ref={formulario} onSubmit={enviarSinReiniciar(accion)}>
             <input type="hidden" name="trabajador" value={trabajador.id} />

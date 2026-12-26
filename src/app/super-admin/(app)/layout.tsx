@@ -2,6 +2,7 @@ import * as React from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { Notificaciones } from "@/components/patterns/notificaciones";
 import { BloqueoDePantalla } from "@/components/patterns/bloqueo-de-pantalla";
 import { BLOQUEO_COOKIE } from "@/features/auth/bloqueo";
 import { AppHeader, AppMain, AppShell } from "@/components/shell/app-shell";
@@ -46,7 +47,8 @@ export default async function SuperAdminAppLayout({ children }: { children: Reac
       desbloquear={desbloquearSesionSuperAdmin}
       cerrarSesion={cerrarSesionSuperAdmin}
     >
-      <AppShell
+      <Notificaciones>
+        <AppShell
         fluid
         header={<AppHeader brand={<SuperAdminBrand />} actions={<SuperAdminIdentity session={session} />} />}
         sidebar={<SuperAdminSidebar badges={badges} principal={session.user.isPrincipal} />}
@@ -61,6 +63,7 @@ export default async function SuperAdminAppLayout({ children }: { children: Reac
       >
         <AppMain>{children}</AppMain>
       </AppShell>
+      </Notificaciones>
     </BloqueoDePantalla>
   );
 }

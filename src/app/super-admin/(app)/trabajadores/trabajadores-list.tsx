@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { Search } from "lucide-react";
 
+import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
 import { Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import type { WorkerStatus } from "@/features/network/workers";
@@ -86,6 +87,7 @@ export function TrabajadoresDeRedList({
         (estado === "activo" ? r.bloqueo === null : estado === "desactivado" ? r.estado === "desactivado" : r.bloqueo !== null)) &&
       (!busqueda || sinTildes(r.nombre).includes(busqueda) || sinTildes(r.identificador).includes(busqueda)),
   );
+  const { filas, pie } = usePaginacion(visibles, JSON.stringify([texto, operador, sede, estado]));
 
   const columnas: readonly ResponsiveColumn<TrabajadorRow>[] = [
     {
@@ -207,7 +209,7 @@ export function TrabajadoresDeRedList({
       </div>
 
       <ResponsiveTable
-        rows={visibles}
+        rows={filas}
         columns={columnas}
         rowKey={(r) => r.id}
         rowLink={(r) => ({ href: `/super-admin/trabajadores/${r.id}`, label: `Ver la ficha de ${r.nombre}` })}
@@ -226,6 +228,7 @@ export function TrabajadoresDeRedList({
           </p>
         }
       />
+      <PieDeLista pie={pie} nombre={["trabajador", "trabajadores"]} totalArriba />
     </>
   );
 }

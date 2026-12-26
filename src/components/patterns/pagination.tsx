@@ -55,7 +55,11 @@ export function Pagination({
         Anterior
       </button>
 
-      <ul className="flex items-center gap-1">
+      {/* En el teléfono los números no caben: se dice en qué página está. */}
+      <span className="px-2 text-body-sm text-text-secondary pc-numeric sm:hidden">
+        {page} de {totalPages}
+      </span>
+      <ul className="hidden items-center gap-1 sm:flex">
         {items.map((item, index) =>
           item === "ellipsis" ? (
             <li key={`ellipsis-${index}`} aria-hidden="true" className="px-1.5 text-text-secondary">
@@ -68,7 +72,7 @@ export function Pagination({
                 aria-current={item === page ? "page" : undefined}
                 onClick={() => onPageChange(item)}
                 className={cn(
-                  "grid size-9 place-items-center rounded-control text-label font-medium",
+                  "grid size-11 place-items-center rounded-control text-label font-medium",
                   "transition-colors duration-(--duration-fast) ease-(--ease-standard)",
                   "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary",
                   item === page

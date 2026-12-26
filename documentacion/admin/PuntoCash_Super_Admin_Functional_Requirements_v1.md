@@ -1,5 +1,5 @@
 # PuntoCash — Super administración
-## Documento de Requisitos Funcionales (FRD) · v7.8
+## Documento de Requisitos Funcionales (FRD) · v7.9
 
 **Alcance:** la consola de PuntoCash sobre su red, `/super-admin`. No cubre la consola del mercante (`/admin`).
 
@@ -31,6 +31,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 7.9 | 26/12/2026 | **Listados, notificaciones y carga** (manual de marca v1.5), con las reglas de la consola del mercante (**FR-AD-STATE-9 a 11**). (1) Todos los listados van de **25 en 25**, también Auditoría (**FR-SA-AUD-1**, **FR-SA-AUD-9**). (2) **Notificaciones** que solo se cierran con la X (**FR-SA-STATE-5**, nuevo) |
 | 7.8 | 25/12/2026 | **Manual de marca v1.4.** (1) **Bloqueo por inactividad** a los 10 minutos (**FR-SA-ACC-6**, nuevo). (2) **Fechas** `05/12/2026` y `05/12/2026 14:05` en toda la consola y en los reportes (**FR-SA-FMT-1**). (3) El logotipo de los reportes deja de llevar «CASA DE CAMBIO» |
 | 7.7 | 25/12/2026 | **Formato de las cifras.** `1,250.00 USD`, `318.00` y `1.5 %` en toda la consola y en los reportes exportados. Rangos, denominaciones y tarifas leen «1,250» como mil doscientos cincuenta (**FR-SA-FMT-1**; **FR-SA-TASA-4**, **FR-SA-DEN-3**, **FR-SA-TAR-5**) |
 | 7.6 | 18/12/2026 | **Trabajador de una sede cerrada.** Su ficha no ofrece asignar la sede como recurso: una sede cerrada no tiene operador ni se le puede asignar otro, así que nadie gestiona ya a sus trabajadores (**FR-SA-TRAB-6**) |
@@ -1174,7 +1175,7 @@ Filtros: búsqueda (código, cliente o documento), desde y hasta (por defecto, l
 
 ### 15.1 Registro — `/super-admin/auditoria`
 
-**FR-SA-AUD-1 · Contenido.** Todo acto de gobierno de la red —de PuntoCash y de los mercantes—, del más reciente al más antiguo, **50 a la vez** con «Mostrar más eventos». Sin ventana de fechas obligatoria: quien audita busca un acto, no un periodo.
+**FR-SA-AUD-1 · Contenido.** Todo acto de gobierno de la red —de PuntoCash y de los mercantes—, del más reciente al más antiguo, por páginas (**FR-AD-STATE-9**). Sin ventana de fechas obligatoria: quien audita busca un acto, no un periodo.
 
 | Dato | Contenido |
 | --- | --- |
@@ -1217,7 +1218,7 @@ Filtros: búsqueda (código, cliente o documento), desde y hasta (por defecto, l
 
 **FR-SA-AUD-10 · Autor.** El autor es siempre una **persona** —una cuenta de PuntoCash, un administrador de un mercante o, en lo que cambia de sí mismo, el trabajador—, nunca el nombre de un área **[RP-29]**. En la consola del mercante, un acto de PuntoCash se muestra como «PuntoCash».
 
-**FR-SA-AUD-9 · Exportar.** «Exportar a Excel» descarga **todos** los eventos que cumplen los filtros de la pantalla (no solo los 50 visibles), con los filtros escritos en la cabecera y quién lo generó. Como ese archivo **nombra a personas**, la exportación deja su propio evento, `auditoria.exportada`, con el número de eventos y los filtros.
+**FR-SA-AUD-9 · Exportar.** «Exportar a Excel» descarga **todos** los eventos que cumplen los filtros de la pantalla (no solo la página visible), con los filtros escritos en la cabecera y quién lo generó. Como ese archivo **nombra a personas**, la exportación deja su propio evento, `auditoria.exportada`, con el número de eventos y los filtros.
 
 **Ver en la demo:** Auditoría → filtro «Solo PuntoCash»; abrir «Sede suspendida» de PuntoCash Trinidad (Jorge Aguilera Ruiz).
 
@@ -1342,6 +1343,12 @@ Filtros: búsqueda (código, cliente o documento), desde y hasta (por defecto, l
 **FR-SA-STATE-3 · Antes de confirmar.** Toda acción con consecuencias muestra antes qué va a cambiar y a quién afecta. Las que se bloquean (revocar o cerrar con jornadas abiertas, dar de baja con sedes, quitar el último servicio) lo dicen en el diálogo, con lo que hay que resolver, y no piden motivo.
 
 **FR-SA-STATE-4 · Lo que no se puede cambiar.** Donde esta consola muestra algo que no puede cambiar, dice de quién es y, si sirve, ofrece el contacto del operador.
+
+**FR-SA-STATE-5 · Páginas, notificaciones y carga.** Rigen las de la consola del mercante:
+
+- **Páginas** (**FR-AD-STATE-9**): Sedes, Operadores, Cajas, Kioscos, Trabajadores, Usuarios, Jornadas, Operaciones y Auditoría.
+- **Notificaciones** (**FR-AD-STATE-10**): catálogo de monedas, rangos, denominaciones, tarifas, servicios desde su matriz, promociones de red, datos de una sede, cuentas de Usuarios y la propia contraseña. **Siguen siendo avisos fijos de la ficha** los actos sobre una sede o un operador (asignar, revocar, suspender, reactivar, cerrar, dar de baja): explican el estado de lo que se mira. La diferencia resuelta, también.
+- **Carga** (**FR-AD-STATE-11**).
 
 **FR-SA-DOM-1 · Dominio compartido.** Esta consola usa el mismo dominio que la del mercante (`src/features/network`).
 
