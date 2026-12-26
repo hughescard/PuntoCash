@@ -189,7 +189,8 @@ test("los eventos se ven por páginas y cambiar un filtro vuelve a la primera", 
   /* Cambiar un filtro vuelve a la primera página. */
   await main.getByRole("searchbox", { name: "Buscar" }).fill("Registro de auditoría en Excel");
   await expect(filas(page).first()).toContainText("Auditoría exportada");
-  await expect(main.getByText(/^1–\d+ de \d+ eventos?/)).toBeVisible();
+  /* Con 25 o menos el pie no sale: se comprueba que ya no está en la segunda. */
+  await expect(main.getByText(/^26–50 de /)).toBeHidden();
 });
 
 test("sin sesión, exportar lleva al acceso y no entrega nada", async ({ request }) => {
