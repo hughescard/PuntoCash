@@ -5,7 +5,7 @@ import Link from "next/link";
 import { CircleCheck, Clock, Plus, Printer } from "lucide-react";
 
 import { Alert, Button, Card, CardContent } from "@/components/ui";
-import { formatDateTime } from "@/lib/format";
+import { formatTime } from "@/lib/format";
 
 /**
  * La sede del kiosco, para nombrarla en la solicitud. La pone el layout de
@@ -19,7 +19,7 @@ export function KioskSedeProvider({ sede, children }: { sede: string | null; chi
 
 /** "14:35" out of the shared "dd/mm/yyyy · hh:mm" format. */
 function timeOf(iso: string): string {
-  return formatDateTime(new Date(iso)).split(" · ")[1] ?? "";
+  return formatTime(new Date(iso));
 }
 
 /**
@@ -76,8 +76,8 @@ export function KioskRequestTicket({
 
         <h1 className="mt-5 text-screen-title text-text-primary">Solicitud lista</h1>
         <p className="mt-2 max-w-md text-body text-text-secondary">
-          Preséntate en cualquier caja{sede ? ` de ${sede}` : ""} con este código y un trabajador
-          completará la operación con los datos que ya registraste. Lleva tu carné de identidad.
+          Preséntese en cualquier caja{sede ? ` de ${sede}` : ""} con este código y un trabajador
+          completará la operación con los datos que ya registró. Traiga su carné de identidad.
         </p>
 
         <Card tone="accent" className="mt-8 w-full">
@@ -94,7 +94,7 @@ export function KioskRequestTicket({
 
         {printFailed ? (
           <Alert variant="error" title="No se pudo imprimir" className="mt-6 w-full text-left">
-            Tu solicitud sigue siendo válida. Anota el código o tómale una foto y preséntalo en caja.
+            Su solicitud sigue siendo válida. Anote el código o tómele una foto y preséntelo en caja.
           </Alert>
         ) : null}
 
@@ -164,7 +164,7 @@ function PrintableRequestSlip({
       <div style={{ marginTop: 10 }}>{children}</div>
 
       <p style={{ marginTop: 14, fontSize: "12px", lineHeight: 1.5 }}>
-        Preséntate en caja con este código y tu carné de identidad. Esto no es un comprobante de operación:
+        Preséntese en caja con este código y su carné de identidad. Esto no es un comprobante de operación:
         todavía no se ha realizado ningún pago ni cambio.
       </p>
     </section>

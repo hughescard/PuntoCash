@@ -34,13 +34,13 @@ export function KioskCancelDialog({
         <DialogHeader>
           <DialogTitle>¿Salir sin terminar?</DialogTitle>
           <DialogDescription>
-            Se descartarán los datos que introdujiste. No se generará ningún código.
+            Se descartarán los datos que introdujo. No se generará ningún código.
           </DialogDescription>
         </DialogHeader>
 
         <DialogBody>
           <p className="text-body-sm text-text-secondary">
-            Puedes volver a empezar cuando quieras desde la pantalla de inicio.
+            Puede volver a empezar cuando quiera desde la pantalla de inicio.
           </p>
         </DialogBody>
 

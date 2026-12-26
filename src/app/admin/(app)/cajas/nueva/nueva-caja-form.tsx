@@ -86,7 +86,7 @@ export function NuevaCajaForm({
                 name="sede"
                 defaultValue={preseleccionada ?? ""}
                 disabled={enviando}
-                className="h-control w-full rounded-control border border-border bg-surface px-4 text-body text-text-primary outline-none hover:border-border-strong focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:bg-surface-subtle"
+                className="pc-campo h-control w-full px-4 text-body"
               >
                 <option value="" disabled>
                   Elige una sede

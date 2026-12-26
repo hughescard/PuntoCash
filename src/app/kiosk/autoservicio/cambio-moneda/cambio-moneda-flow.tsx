@@ -56,12 +56,12 @@ export function CambioMonedaAutoservicioFlow({ cambio }: { cambio: CambioDeSede 
      escrito que no sirve. */
   const amountError = React.useMemo(() => {
     if (state.amountInput.trim() === "") return undefined;
-    if (parsedAmount === null) return "Escribe un monto válido.";
+    if (parsedAmount === null) return "Escriba un monto válido.";
     if (parsedAmount <= 0) return "El monto debe ser mayor que cero.";
     /* Lo que entrega el cliente se cobra en billetes y monedas. */
     if (state.modo === "cambiar" && noSePuedeCobrar(parsedAmount, pasoDeOrigen)) {
       const paso = pasoDeOrigen ?? 1;
-      return `No se puede entregar en billetes: usa múltiplos de ${formatAmount(paso, Number.isInteger(paso) ? 0 : 2)} ${state.sourceCurrency}.`;
+      return `No se puede entregar en billetes: use múltiplos de ${formatAmount(paso, Number.isInteger(paso) ? 0 : 2)} ${state.sourceCurrency}.`;
     }
     if (!liveQuote) return "Este monto es demasiado pequeño para cambiarlo.";
     return undefined;
@@ -133,7 +133,7 @@ export function CambioMonedaAutoservicioFlow({ cambio }: { cambio: CambioDeSede 
         <TicketRow label="A nombre de">{kioskClientFullName(state.client)}</TicketRow>
         <TicketRow label="Importante">
           <span className="font-normal text-text-secondary">
-            La caja confirma la cifra al entregarte el dinero, según los billetes que tenga.
+            La caja confirma la cifra al entregarle el dinero, según los billetes que tenga.
           </span>
         </TicketRow>
       </KioskRequestTicket>
@@ -148,10 +148,10 @@ export function CambioMonedaAutoservicioFlow({ cambio }: { cambio: CambioDeSede 
             <h1 className="text-screen-title text-text-primary">Cambio de moneda</h1>
             <p className="mt-2 text-body text-text-secondary">
               {state.step === "datos"
-                ? "Elige las monedas y el monto. Usamos las tasas de hoy en esta sucursal."
+                ? "Elija las monedas y el monto. Usamos las tasas de hoy en esta sucursal."
                 : state.step === "cliente"
-                  ? "Dinos a nombre de quién dejamos la solicitud."
-                  : "Revisa todo antes de generar tu código."}
+                  ? "Díganos a nombre de quién dejamos la solicitud."
+                  : "Revise todo antes de generar su código."}
             </p>
           </div>
           <Button variant="secondary" className="shrink-0" onClick={requestCancel}>
@@ -187,7 +187,7 @@ export function CambioMonedaAutoservicioFlow({ cambio }: { cambio: CambioDeSede 
           <KioskClientForm
             formId="kiosco-cliente-form"
             title="¿A nombre de quién es esta solicitud?"
-            description="Un trabajador verificará estos datos con tu documento en caja."
+            description="Un trabajador verificará estos datos con su documento en caja."
             client={state.client}
             onChange={(client) => dispatch({ type: "set-client", client })}
             onContinue={() => dispatch({ type: "go-to-step", step: "revision" })}

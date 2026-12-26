@@ -172,7 +172,7 @@ export default async function AdminReportesPage({
               <select
                 name="trabajador"
                 defaultValue={trabajador?.id ?? ""}
-                className="h-control w-full rounded-control border border-border bg-surface px-4 text-body font-normal text-text-primary outline-none hover:border-border-strong focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+                className="pc-campo h-control w-full px-4 text-body font-normal"
               >
                 <option value="">Todos</option>
                 {trabajadores.map(({ w, sede }) => (

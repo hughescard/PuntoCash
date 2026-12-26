@@ -43,21 +43,21 @@ export const KIOSK_SERVICES: readonly KioskService[] = [
     id: "cambio-moneda",
     slug: "cambio-moneda",
     name: "Cambio de moneda",
-    description: "Cambia divisas a la tasa del día.",
+    description: "Cambie divisas a la tasa del día.",
     icon: RefreshCw,
   },
   {
     id: "remesas",
     slug: "remesas",
     name: "Cobrar remesa",
-    description: "Cobra una remesa con el código que te dieron.",
+    description: "Cobre una remesa con el código que le dieron.",
     icon: HandCoins,
   },
   {
     id: "giros",
     slug: "giros",
     name: "Giros",
-    description: "Envía dinero a otra provincia o cobra un giro.",
+    description: "Envíe dinero a otra provincia o cobre un giro.",
     icon: ArrowRightLeft,
   },
 ] as const satisfies readonly KioskService[];
@@ -66,7 +66,7 @@ export const KIOSK_SERVICES: readonly KioskService[] = [
 export const KIOSK_RATES_TILE = {
   slug: "tasas",
   name: "Consultar tasas",
-  description: "Revisa las tasas de cambio vigentes hoy.",
+  description: "Revise las tasas de cambio vigentes hoy.",
   icon: TrendingUp,
 } as const;
 
@@ -77,7 +77,7 @@ export const KIOSK_RATES_TILE = {
 export const KIOSK_TARIFAS_TILE = {
   slug: "tarifas",
   name: "Consultar tarifas",
-  description: "Revisa lo que cuesta enviar un giro.",
+  description: "Revise lo que cuesta enviar un giro.",
   icon: Receipt,
 } as const;
 

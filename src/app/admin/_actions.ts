@@ -24,6 +24,8 @@ import {
   descartarAccesoPendiente,
   registrarAccesoPendiente,
 } from "@/features/admin/pending-access";
+import { BLOQUEO_COOKIE, type Desbloqueo } from "@/features/auth/bloqueo";
+import { getAdminSession } from "@/features/admin/session-server";
 import { DEMO_CODE } from "@/features/auth/two-factor";
 import { registrarAccesoUsuarioAdmin } from "@/features/network/operators";
 
@@ -114,6 +116,7 @@ export async function abrirSesionAdmin(code: string): Promise<void> {
   // operador suspendido, entre la contraseña y el código (A14, FR-AD-ACC-6).
   if (!resolveAdminSession(userId)) return;
 
+  store.delete({ name: BLOQUEO_COOKIE, path: COOKIE_PATH });
   store.set(ADMIN_SESSION_COOKIE, serializeAdminSession({ userId }), {
     path: COOKIE_PATH,
     httpOnly: true,
@@ -144,7 +147,29 @@ export async function cerrarSesionAdmin(): Promise<void> {
   store.delete({ name: ADMIN_SESSION_COOKIE, path: COOKIE_PATH });
   store.delete({ name: ADMIN_SCOPE_COOKIE, path: COOKIE_PATH });
   store.delete({ name: ADMIN_PENDING_COOKIE, path: COOKIE_PATH });
+  store.delete({ name: BLOQUEO_COOKIE, path: COOKIE_PATH });
   redirect("/admin/login");
+}
+
+/* =========================================================================
+ * Bloqueo por inactividad (`features/auth/bloqueo.ts`)
+ * ====================================================================== */
+
+export async function bloquearSesionAdmin(): Promise<void> {
+  const store = await cookies();
+  store.set(BLOQUEO_COOKIE, "1", { path: COOKIE_PATH, httpOnly: true, sameSite: "lax", maxAge: ADMIN_SESSION_MAX_AGE_SECONDS });
+}
+
+/** Solo la contraseña: la sesión ya pasó por el segundo factor. */
+export async function desbloquearSesionAdmin(contrasena: string): Promise<Desbloqueo> {
+  const session = await getAdminSession();
+  if (!session) return "sin-acceso";
+  const check = await verificarCredencialesAdmin({ identifier: session.user.identifier, password: contrasena });
+  if (check.status === "network-error") return "sin-conexion";
+  if (check.status === "invalid-credentials") return "incorrecta";
+  const store = await cookies();
+  store.delete({ name: BLOQUEO_COOKIE, path: COOKIE_PATH });
+  return "ok";
 }
 
 /**

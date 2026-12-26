@@ -92,7 +92,7 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-/** `dd/MM/yyyy · HH:mm` — el mismo formato que la aplicación (FR-FMT-2). */
+/** `dd/MM/yyyy HH:mm` — el mismo formato que la aplicación (FR-FMT-2). */
 function formatTimestamp(date: Date, timeZone?: string): string {
   const parts = new Intl.DateTimeFormat("es-ES", {
     day: "2-digit",
@@ -107,7 +107,7 @@ function formatTimestamp(date: Date, timeZone?: string): string {
   const get = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((part) => part.type === type)?.value ?? "";
 
-  return `${get("day")}/${get("month")}/${get("year")} · ${get("hour")}:${get("minute")}`;
+  return `${get("day")}/${get("month")}/${get("year")} ${get("hour")}:${get("minute")}`;
 }
 
 export function buildVerificationCodeEmail(
@@ -123,7 +123,7 @@ export function buildVerificationCodeEmail(
   const preheader = `Vence en ${expiresInMinutes} minutos. No compartas este código con nadie.`;
 
   const text = [
-    `PUNTO CASH · Casa de cambio`,
+    `PUNTO CASH`,
     ``,
     `Hola ${firstName}:`,
     ``,
@@ -213,12 +213,6 @@ ${hiddenPreheader}
                     <td align="center"
                         style="font-family:${FONT};font-size:26px;line-height:30px;font-weight:700;letter-spacing:-0.3px;color:${WHITE};">
                       PUNTO<span style="color:${GOLD};"> CASH</span>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td align="center"
-                        style="font-family:${FONT};font-size:9px;line-height:14px;font-weight:500;letter-spacing:3.4px;text-transform:uppercase;color:#B9BEC9;padding-top:7px;">
-                      Casa de cambio
                     </td>
                   </tr>
                 </table>

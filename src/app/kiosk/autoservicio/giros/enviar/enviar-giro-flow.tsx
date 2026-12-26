@@ -55,7 +55,7 @@ export function EnviarGiroAutoservicioFlow({ giros }: { giros: GiroDeSede }): Re
     state.amountInput.trim() === ""
       ? undefined
       : parsedAmount === null
-        ? "Escribe un monto válido."
+        ? "Escriba un monto válido."
         : resultado && !resultado.ok
           ? errorDeGiro(resultado, state.senderCurrency, state.forma)
           : undefined;
@@ -138,12 +138,12 @@ export function EnviarGiroAutoservicioFlow({ giros }: { giros: GiroDeSede }): Re
             <h1 className="text-screen-title text-text-primary">Enviar giro</h1>
             <p className="mt-2 text-body text-text-secondary">
               {state.step === "remitente"
-                ? "Dinos quién envía el giro."
+                ? "Díganos quién envía el giro."
                 : state.step === "beneficiario"
-                  ? "Dinos quién va a cobrarlo."
+                  ? "Díganos quién va a cobrarlo."
                   : state.step === "monto"
-                    ? "Elige la moneda y el monto. La tarifa es la que aplica la caja."
-                    : "Revisa todo antes de generar tu código."}
+                    ? "Elija la moneda y el monto. La tarifa es la que aplica la caja."
+                    : "Revise todo antes de generar su código."}
             </p>
           </div>
           <Button variant="secondary" className="shrink-0" onClick={requestCancel}>
@@ -157,7 +157,7 @@ export function EnviarGiroAutoservicioFlow({ giros }: { giros: GiroDeSede }): Re
           <KioskClientForm
             formId="giro-remitente-form"
             title="¿Quién envía este giro?"
-            description="Un trabajador verificará estos datos con tu documento en caja."
+            description="Un trabajador verificará estos datos con su documento en caja."
             client={state.sender}
             onChange={(sender) => dispatch({ type: "set-sender", sender })}
             onContinue={() => dispatch({ type: "go-to-step", step: "beneficiario" })}

@@ -43,7 +43,7 @@ export interface SedeConTasas {
     enVigor: boolean;
     sinRango: boolean;
     rango: { compra: Intervalo; venta: Intervalo } | null;
-    /** «14 oct 2026 · 13:30 · Marta Sánchez», ya formateado. */
+    /** «14/10/2026 13:30 · Marta Sánchez», ya formateado. */
     cambio: string | null;
     fijadaAuto: boolean;
   }[];
@@ -55,7 +55,7 @@ const MONEDA: FieldSpec = { id: "tasas-moneda", label: "Moneda" };
 const TODOS = "todos";
 
 const SELECT =
-  "h-control w-full rounded-control border border-border bg-surface px-4 text-body text-text-primary outline-none hover:border-border-strong focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:text-text-secondary";
+  "pc-campo h-control w-full px-4 text-body";
 
 const tramo = (i: Intervalo) => `${cifraDeTablero(i.min)}–${cifraDeTablero(i.max)}`;
 

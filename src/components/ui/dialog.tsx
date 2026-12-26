@@ -29,7 +29,7 @@ const DialogOverlay = React.forwardRef<
     <DialogPrimitive.Overlay
       ref={ref}
       className={cn(
-        "fixed inset-0 z-50 bg-navy/45",
+        "fixed inset-0 z-50 bg-navy/60",
         "data-[state=open]:animate-in data-[state=open]:fade-in-0",
         "data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
         className,
@@ -108,12 +108,12 @@ const DialogContent = React.forwardRef<
         {hideClose ? null : (
           <DialogPrimitive.Close
             className={cn(
-              "absolute right-4 top-4 grid size-9 place-items-center rounded-control",
+              "absolute right-3 top-3 grid size-11 place-items-center rounded-control",
               "text-text-secondary transition-colors hover:bg-primary-subtle hover:text-text-primary",
               "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary",
             )}
           >
-            <X className="size-[18px]" aria-hidden="true" />
+            <X className="size-5" aria-hidden="true" />
             <span className="sr-only">Cerrar</span>
           </DialogPrimitive.Close>
         )}

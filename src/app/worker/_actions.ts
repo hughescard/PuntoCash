@@ -9,6 +9,7 @@ import {
   descartarAccesoPendiente,
   registrarAccesoPendiente,
 } from "@/features/admin/pending-access";
+import { BLOQUEO_COOKIE, type Desbloqueo } from "@/features/auth/bloqueo";
 import { DEMO_CODE } from "@/features/auth/two-factor";
 import {
   abrirJornadaDeclarada,
@@ -177,6 +178,7 @@ export async function abrirSesionTrabajador(code: string): Promise<void> {
   const terminalId = idDeEquipo("caja", store.get(WORKER_DEVICE_COOKIE)?.value);
   if (!terminalId || !contextoDe({ workerId, terminalId }).ok) return;
 
+  store.delete({ name: BLOQUEO_COOKIE, path: WORKER_COOKIE_PATH });
   store.set(WORKER_SESSION_COOKIE, serializeWorkerSession({ workerId, terminalId }), {
     path: WORKER_COOKIE_PATH,
     httpOnly: true,
@@ -204,7 +206,30 @@ export async function cerrarSesionTrabajador(): Promise<void> {
   }
   store.delete({ name: WORKER_SESSION_COOKIE, path: WORKER_COOKIE_PATH });
   store.delete({ name: WORKER_PENDING_COOKIE, path: WORKER_COOKIE_PATH });
+  store.delete({ name: BLOQUEO_COOKIE, path: WORKER_COOKIE_PATH });
   redirect("/worker/login");
+}
+
+/* =========================================================================
+ * Bloqueo por inactividad (`features/auth/bloqueo.ts`)
+ * ====================================================================== */
+
+export async function bloquearSesionTrabajador(): Promise<void> {
+  const store = await cookies();
+  store.set(BLOQUEO_COOKIE, "1", { path: WORKER_COOKIE_PATH, httpOnly: true, sameSite: "lax", maxAge: WORKER_SESSION_MAX_AGE_SECONDS });
+}
+
+/** Solo la contraseña: la sesión ya pasó por el segundo factor. */
+export async function desbloquearSesionTrabajador(contrasena: string): Promise<Desbloqueo> {
+  const ctx = await getContextoDeTrabajo();
+  if (!ctx) return "sin-acceso";
+  const check = await verificarCredencialesTrabajador({ identifier: ctx.worker.identifier, password: contrasena }, ctx.terminal.id);
+  if (check.status === "network-error") return "sin-conexion";
+  if (check.status === "invalid-credentials") return "incorrecta";
+  if (check.status !== "ok") return "sin-acceso";
+  const store = await cookies();
+  store.delete({ name: BLOQUEO_COOKIE, path: WORKER_COOKIE_PATH });
+  return "ok";
 }
 
 /** **Solo en la demostración**: lo fijado al recuperar la contraseña, al servidor. */

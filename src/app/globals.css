@@ -71,23 +71,6 @@
     caret-color: var(--color-text-primary);
   }
 
-  /* Tailwind draws `ring-2` with box-shadow, so the rule above would erase the
-     focus ring. Restore it for standalone inputs. Affixed inputs are excluded:
-     their ring belongs to the wrapper, and drawing one here would strike a
-     second outline inside the field. */
-  input:-webkit-autofill:focus:not([data-affixed]) {
-    box-shadow:
-      inset 0 0 0 100vw var(--color-surface),
-      0 0 0 2px color-mix(in oklab, var(--color-primary) 20%, transparent);
-  }
-
-  /* Disabled and read-only fields keep their muted surface when autofilled. */
-  input:-webkit-autofill:disabled,
-  input:-webkit-autofill:read-only {
-    box-shadow: inset 0 0 0 100vw var(--color-surface-subtle);
-    -webkit-text-fill-color: var(--color-text-secondary);
-  }
-
   /* Amounts must align consistently across rows and columns
      (§12 "Importes" / §17 "Números"). */
   .pc-numeric {
@@ -97,6 +80,81 @@
 }
 
 @layer components {
+  /* Un campo (§15): el mismo borde, foco, error y deshabilitado en toda la
+     aplicación, lo dibuje `Input`, `SelectTrigger` o un control nativo.
+     El segundo píxel del borde va por dentro con una sombra: así el contenido
+     no se mueve al entrar o al fallar. */
+  .pc-campo {
+    --campo-borde: var(--color-border-control);
+    --campo-fondo: var(--color-surface);
+    --campo-grueso: 0px;
+    border: 1px solid var(--campo-borde);
+    border-radius: var(--radius-control);
+    background-color: var(--campo-fondo);
+    color: var(--color-text-primary);
+    box-shadow: inset 0 0 0 var(--campo-grueso) var(--campo-borde);
+    outline: none;
+    transition: border-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .pc-campo:hover {
+    --campo-borde: var(--color-anthracite);
+  }
+
+  .pc-campo:is(:focus-visible, .pc-campo--activo),
+  .pc-campo:has(> input:focus-visible) {
+    --campo-borde: var(--color-primary);
+    --campo-grueso: 1px;
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .pc-campo:is([aria-invalid="true"], .pc-campo--error),
+  .pc-campo:has(> input[aria-invalid="true"]) {
+    --campo-borde: var(--color-error);
+    --campo-grueso: 1px;
+  }
+
+  .pc-campo:is(:disabled, .pc-campo--deshabilitado),
+  .pc-campo:has(> input:disabled) {
+    --campo-borde: var(--color-gray-light);
+    --campo-fondo: var(--color-gray-light);
+    color: var(--color-text-secondary);
+    cursor: not-allowed;
+  }
+
+  /* Solo lectura: el dato, sin caja (§15). */
+  input.pc-campo:read-only:not(:disabled),
+  .pc-campo:has(> input:read-only:not(:disabled)) {
+    --campo-borde: transparent;
+    --campo-fondo: transparent;
+    --campo-grueso: 0px;
+    padding-inline: 0 !important;
+  }
+
+  /* El autocompletado de Chrome pinta su azul: se tapa sin perder el borde. */
+  input.pc-campo:-webkit-autofill {
+    box-shadow:
+      inset 0 0 0 var(--campo-grueso) var(--campo-borde),
+      inset 0 0 0 100vw var(--campo-fondo);
+  }
+
+  /* Sobre crema el gris secundario no llega a 4.5:1: pasa a antracita (§13). */
+  .bg-surface-subtle,
+  .bg-surface-brand,
+  .hover\:bg-surface-subtle:hover {
+    --color-text-secondary: var(--color-text-primary);
+  }
+
+  /* Trazo de los iconos (§20): 1.5, y 2 desde 32 px. */
+  .lucide {
+    stroke-width: 1.5;
+  }
+
+  .lucide:is(.size-8, .size-9, .size-10, .size-12) {
+    stroke-width: 2;
+  }
+
   /* Un grupo de botones. En pantalla estrecha van uno al lado del otro
      repartiéndose el ancho; el que no cabe baja de línea y ocupa la línea
      entera, en vez de quedarse con su ancho natural flotando a la izquierda.

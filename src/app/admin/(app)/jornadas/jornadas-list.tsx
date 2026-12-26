@@ -48,7 +48,7 @@ export interface JornadaRow {
 }
 
 const SELECT_CLASS =
-  "h-control w-full rounded-control border border-border bg-surface px-4 text-body text-text-primary outline-none hover:border-border-strong focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:text-text-secondary";
+  "pc-campo h-control w-full px-4 text-body";
 
 const DESDE: FieldSpec = { id: "jor-desde", label: "Desde" };
 const HASTA: FieldSpec = { id: "jor-hasta", label: "Hasta" };

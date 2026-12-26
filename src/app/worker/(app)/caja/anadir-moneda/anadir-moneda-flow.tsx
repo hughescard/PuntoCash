@@ -184,7 +184,7 @@ export function AnadirMonedaFlow(): React.JSX.Element {
                   aria-expanded={pickerOpen}
                   aria-label={`Moneda: ${selectedEntry ? `${selectedEntry.code} — ${selectedEntry.name}` : "Selecciona una moneda"}`}
                   onClick={() => setPickerOpen((prev) => !prev)}
-                  className="flex h-control w-full items-center justify-between gap-3 rounded-control border border-border bg-surface px-4 text-left text-body text-text-primary transition-[border-color,box-shadow] duration-(--duration-fast) ease-(--ease-standard) outline-none hover:border-border-strong focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+                  className="pc-campo flex h-control w-full items-center justify-between gap-3 px-4 text-left text-body"
                 >
                   {selectedEntry ? (
                     <span className="flex min-w-0 items-center gap-2">

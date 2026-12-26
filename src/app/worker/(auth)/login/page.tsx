@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { BrandPanel } from "@/components/brand/brand-panel";
+import { OlvidarActividad } from "@/components/patterns/bloqueo-de-pantalla";
 import { Logo } from "@/components/brand/logo";
 import { LoginForm } from "./login-form";
 
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
 export default function WorkerLoginPage() {
   return (
     <main className="grid min-h-screen grid-cols-1 lg:grid-cols-[55fr_45fr]">
+      <OlvidarActividad app="worker" />
       <BrandPanel
         className="hidden lg:flex"
         highlight="Tu punto"
@@ -32,7 +34,7 @@ export default function WorkerLoginPage() {
         {/* Below the split breakpoint the brand panel is hidden, so the mark
             still needs to appear on the working surface. */}
         <div className="mb-10 flex justify-center lg:hidden">
-          <Logo size="md" showDescriptor />
+          <Logo size="md" />
         </div>
 
         {/* 448px — upper end of the 420-460px band, giving the form a little

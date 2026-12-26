@@ -70,7 +70,7 @@ export function BrandPanel({
           internal steps are deliberately tight so the logo, rule, headline and
           supporting line read as one group rather than four stacked items. */}
       <div className="relative flex max-w-xl flex-col">
-        <Logo variant="onDark" size="2xl" showDescriptor />
+        <Logo variant="onDark" size="2xl" />
 
         {/* Gold rule with a centred node — the "punto" of the brand. Held to
             ~62% of the panel so it accents the group instead of underlining the

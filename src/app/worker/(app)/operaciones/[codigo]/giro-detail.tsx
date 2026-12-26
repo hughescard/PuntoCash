@@ -4,7 +4,7 @@ import { ClipboardList, Send, UserRound } from "lucide-react";
 import { Badge, Card, CardContent } from "@/components/ui";
 import { CurrencyFlag } from "@/components/patterns/currency-flag";
 import { OperationStatusBadge } from "@/components/patterns/operation-status-badge";
-import { formatDateTime, formatMoney, parseIsoDate } from "@/lib/format";
+import { formatDateTime, formatMoney, formatIsoDate } from "@/lib/format";
 import { findCajaCurrency } from "@/features/caja/caja-data";
 import {
   DELIVERY_METHOD_LABEL,
@@ -97,7 +97,7 @@ function SenderCard({ operation }: { operation: OperationRecord }) {
         <DetailRow label="Nombre completo" value={operation.cliente.nombre} />
         <DetailRow label="Documento" value={operationDocumentLabel(operation)} numeric />
         {sender?.birthDate ? (
-          <DetailRow label="Fecha de nacimiento" value={birthDateLabel(sender.birthDate)} numeric />
+          <DetailRow label="Fecha de nacimiento" value={formatIsoDate(sender.birthDate)} numeric />
         ) : null}
         <DetailRow label="Teléfono" value={operation.cliente.telefono} numeric />
         <DetailRow label="Nacionalidad" value={nationalityText(operation.cliente.nacionalidad)} />
@@ -355,17 +355,6 @@ function transferStatusLabel(status: string): string | undefined {
 /** `"pickup"` → "Recogida". */
 function deliveryMethodLabel(method: DeliveryMethod): string {
   return DELIVERY_METHOD_LABEL[method] ?? method;
-}
-
-/**
- * "01/01/1985" — the numeric form the approved detail reference uses, which
- * is not `formatIsoDate`'s "1 ene 1985". Built from parts through
- * `parseIsoDate` so a stored calendar date never shifts across a timezone.
- */
-function birthDateLabel(isoDate: string): string {
-  const date = parseIsoDate(isoDate);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
 }
 
 /** "CUP · Peso cubano", falling back to the bare code for anything uncatalogued. */

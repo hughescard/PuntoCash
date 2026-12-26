@@ -142,5 +142,5 @@ Rules:
   by another program, so each one is rendered in an isolated `iframe` that the
   app's own styles never reach.
 
-See `PuntoCash_Manual_de_Marca_y_UI_v1.pdf` §10 and §21 for the structural and
+See `PuntoCash_Manual_de_Marca_y_UI_v1.4.pdf` §10 and §21 for the structural and
 per-product rules these segments implement.

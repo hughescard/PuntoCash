@@ -8,7 +8,7 @@ import { tarifaDelTramo } from "@/components/patterns/tarifa-de-giro";
 import { WORKER_SERVICES } from "@/features/operations/services";
 import { inicioDeTramo, TARIFA_POR_SERVICIO, type TarifaDeGiro } from "@/features/network/tarifas";
 import { importe, textoDelTramo } from "@/lib/formato-de-tarifa";
-import { formatMoney } from "@/lib/format";
+import { fechaYHoraEnCuba, formatMoney } from "@/lib/format";
 import { monedaIso } from "@/features/network/iso-monedas";
 import type { VistaDeCaja } from "@/features/worker/vista";
 
@@ -150,13 +150,9 @@ function TarifaDeMoneda({
   );
 }
 
-/** «4 dic 2026 · 12:00», en hora de Cuba: con el año, para que no haya duda de qué tarifa rige. */
+/** «04/12/2026 12:00», en hora de Cuba: con el año, para que no haya duda de qué tarifa rige. */
 function enVigorDesde(iso: string): string {
-  const zona = { timeZone: "America/Havana" } as const;
-  const d = new Date(iso);
-  const dia = d.toLocaleDateString("es-ES", { ...zona, day: "numeric", month: "short", year: "numeric" }).replace(".", "");
-  const hora = d.toLocaleTimeString("es-ES", { ...zona, hour: "2-digit", minute: "2-digit" });
-  return `${dia} · ${hora}`;
+  return fechaYHoraEnCuba(new Date(iso));
 }
 
 /** «Cambio de moneda, Remesas y Cobrar giro no tienen tarifa.» */

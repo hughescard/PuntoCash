@@ -17,7 +17,7 @@ export interface FilaDeAuditoria {
   cuando: string;
   /** «AAAA-MM-DD» en Cuba, para el filtro de fechas. */
   dia: string;
-  /** Ya formateada en el servidor: «12 oct 2026 · 14:20». */
+  /** Ya formateada en el servidor: «12/10/2026 14:20». */
   fecha: string;
   tipo: AuditEventType;
   evento: string;

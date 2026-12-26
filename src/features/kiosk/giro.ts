@@ -69,12 +69,12 @@ export function errorDeGiro(
     case "sin-tarifa":
       return `En esta sucursal no se envían giros en ${currency}.`;
     case "importe-invalido":
-      return "Escribe un monto válido.";
+      return "Escriba un monto válido.";
     case "no-pagable":
-      return `No se puede entregar en billetes: usa múltiplos de ${m(c.menor)}.`;
+      return `No se puede entregar en billetes: use múltiplos de ${m(c.menor)}.`;
     case "bajo-minimo":
       return forma === "llegar"
         ? `El giro mínimo es de ${m(c.minimo)}.`
-        : `El giro mínimo es de ${m(c.minimo)}: con la tarifa, tienes que entregar al menos ${m(c.entregaMinima)}.`;
+        : `El giro mínimo es de ${m(c.minimo)}: con la tarifa, tiene que entregar al menos ${m(c.entregaMinima)}.`;
   }
 }

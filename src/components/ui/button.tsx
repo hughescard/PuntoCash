@@ -30,22 +30,22 @@ const buttonVariants = cva(
        half-transparent navy fill leaves white text at ~2:1 contrast, which is
        unreadable on an operational screen. */
     "disabled:pointer-events-none",
-    "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-[18px]",
+    "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5",
   ],
   {
     variants: {
       variant: {
         primary:
-          "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active disabled:bg-gray-light disabled:text-text-secondary-strong",
+          "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active active:shadow-[inset_0_2px_4px_rgb(0_0_0/0.35)] disabled:bg-gray-light disabled:text-text-secondary",
         secondary:
-          "bg-surface text-primary border border-border-navy hover:bg-primary-subtle active:bg-primary-muted disabled:border-border disabled:text-text-secondary-strong",
+          "bg-surface text-primary border border-border-navy hover:bg-surface-subtle active:bg-surface-subtle active:shadow-[inset_0_0_0_1px_var(--color-primary)] disabled:bg-surface disabled:border-border-control disabled:text-text-secondary",
         tertiary:
-          "bg-transparent text-primary hover:bg-primary-subtle active:bg-primary-muted disabled:text-text-secondary-strong",
+          "bg-transparent text-primary underline-offset-4 hover:underline active:underline active:text-text-primary disabled:text-text-secondary",
         destructive:
-          "bg-error text-white hover:bg-error-hover active:bg-error-hover disabled:bg-gray-light disabled:text-text-secondary-strong",
+          "bg-error text-white hover:bg-error-hover active:bg-error-hover active:shadow-[inset_0_2px_4px_rgb(0_0_0/0.35)] disabled:bg-gray-light disabled:text-text-secondary",
         /* Gold is reserved for brand accent affordances, never for state. */
         accent:
-          "bg-accent text-accent-foreground hover:brightness-95 active:brightness-90 disabled:bg-gray-light disabled:text-text-secondary-strong",
+          "bg-accent text-accent-foreground hover:brightness-95 active:brightness-90 disabled:bg-gray-light disabled:text-text-secondary",
       },
       size: {
         /* 44px — absolute minimum touch target (§20). */
@@ -70,6 +70,15 @@ const buttonVariants = cva(
   },
 );
 
+/** Cargando no es deshabilitado: el botón conserva su color (§14). */
+const loadingColors = {
+  primary: "disabled:bg-primary disabled:text-primary-foreground",
+  secondary: "disabled:border-border-navy disabled:text-primary",
+  tertiary: "disabled:text-primary",
+  destructive: "disabled:bg-error disabled:text-white",
+  accent: "disabled:bg-accent disabled:text-accent-foreground",
+} as const;
+
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
@@ -91,7 +100,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   return (
     <Comp
       ref={ref}
-      className={cn(buttonVariants({ variant, size, block }), className)}
+      className={cn(
+        buttonVariants({ variant, size, block }),
+        showSpinner && loadingColors[variant ?? "primary"],
+        className,
+      )}
       aria-busy={loading || undefined}
       // `||`, not `??`: an explicit `disabled={false}` must not re-enable a
       // button that is mid-submit, or the control stays clickable and a second
@@ -102,10 +115,17 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
       {...props}
     >
       {showSpinner ? (
-        <>
-          <Loader2 className="animate-spin" aria-hidden="true" />
-          {children}
-        </>
+        /* «Procesando…» ocupa el sitio del texto, que sigue reservando el ancho
+           para que el botón no salte (§14). */
+        <span className="grid place-items-center [&>*]:[grid-area:1/1]">
+          <span className="invisible inline-flex items-center gap-2" aria-hidden="true">
+            {children}
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <Loader2 className="size-4! animate-spin" aria-hidden="true" />
+            Procesando…
+          </span>
+        </span>
       ) : (
         children
       )}

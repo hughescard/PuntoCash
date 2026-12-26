@@ -30,17 +30,11 @@ const SelectTrigger = React.forwardRef<
     <SelectPrimitive.Trigger
       ref={ref}
       className={cn(
-        "flex w-full items-center justify-between gap-3 rounded-control border bg-surface",
-        "text-body text-text-primary text-left",
-        "transition-[border-color,box-shadow] duration-(--duration-fast) ease-(--ease-standard)",
-        "outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20",
-        "disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:text-text-secondary",
+        "pc-campo flex w-full items-center justify-between gap-3 text-body text-left",
         "data-[placeholder]:text-text-secondary",
         "[&>span]:truncate",
         size === "lg" ? "h-control-lg px-4" : "h-control px-4",
-        invalid
-          ? "border-error focus-visible:border-error focus-visible:ring-error/20"
-          : "border-border hover:border-border-strong",
+        invalid && "pc-campo--error",
         className,
       )}
       aria-invalid={invalid || undefined}
@@ -48,7 +42,7 @@ const SelectTrigger = React.forwardRef<
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDown className="size-[18px] shrink-0 text-text-secondary" aria-hidden="true" />
+        <ChevronDown className="size-5 shrink-0 text-text-secondary" aria-hidden="true" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
@@ -135,7 +129,7 @@ const SelectItem = React.forwardRef<
       className={cn(
         "relative flex min-h-control-sm cursor-pointer items-center gap-2 rounded-[6px] py-2 pl-3 pr-9",
         "text-body text-text-primary outline-none select-none",
-        "data-[highlighted]:bg-primary-subtle",
+        "data-[highlighted]:bg-surface-subtle",
         /* Controlled gold accent marks the current selection (§17). */
         "data-[state=checked]:bg-accent-subtle data-[state=checked]:font-medium",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",

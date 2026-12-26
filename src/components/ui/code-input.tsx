@@ -106,19 +106,13 @@ const CodeInput = React.forwardRef<HTMLInputElement, CodeInputProps>(function Co
             <div
               key={index}
               className={cn(
-                "grid h-control-lg w-10 place-items-center rounded-control border bg-surface sm:w-12",
-                "text-amount font-semibold text-text-primary pc-numeric",
-                "transition-[border-color,box-shadow] duration-(--duration-fast) ease-(--ease-standard)",
+                "pc-campo grid h-control-lg w-10 place-items-center sm:w-12",
+                "text-amount font-semibold pc-numeric",
                 // Separación de lectura 3+3.
                 index === length / 2 && "ml-2 sm:ml-3",
-                invalid
-                  ? "border-error"
-                  : isActive || isLast
-                    ? "border-primary ring-2 ring-primary/20"
-                    : digit
-                      ? "border-border-strong"
-                      : "border-border",
-                disabled && "bg-surface-subtle text-text-secondary",
+                invalid && "pc-campo--error",
+                (isActive || isLast) && "pc-campo--activo",
+                disabled && "pc-campo--deshabilitado",
               )}
             >
               {digit ?? (isActive ? <Caret /> : null)}

@@ -60,9 +60,9 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
             )}
           >
             {visible ? (
-              <EyeOff className="size-[18px]" aria-hidden="true" />
+              <EyeOff className="size-5" aria-hidden="true" />
             ) : (
-              <Eye className="size-[18px]" aria-hidden="true" />
+              <Eye className="size-5" aria-hidden="true" />
             )}
           </button>
         }

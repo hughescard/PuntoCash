@@ -144,7 +144,7 @@ test("submitting locks the form, then correct credentials reach the 2FA step", a
   await signIn(page, puesto.identifier, VALID_PASSWORD);
 
   // In flight: the button reports busy and the fields are locked.
-  const submit = page.getByRole("button", { name: /Verificando|Iniciar sesión/ });
+  const submit = page.getByRole("button", { name: /Procesando|Iniciar sesión/ });
   await expect(submit).toHaveAttribute("aria-busy", "true");
   await expect(page.getByLabel("Usuario o correo electrónico")).toBeDisabled();
 

@@ -37,7 +37,7 @@ test.describe("operation detail — Cambio de moneda", () => {
   test("renders the header with code, status badge and canonical timestamp", async ({ page }) => {
     await expect(page.getByRole("heading", { name: `Operación ${EXCHANGE_CODE}` })).toBeVisible();
     await expect(page.getByText("Completada", { exact: true }).first()).toBeVisible();
-    await expect(page.getByText("18/08/2026 · 10:00").first()).toBeVisible();
+    await expect(page.getByText("18/08/2026 10:00").first()).toBeVisible();
   });
 
   test("Volver a Operaciones returns to the list", async ({ page }) => {

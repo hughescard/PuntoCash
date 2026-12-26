@@ -60,7 +60,7 @@ const SEDE_DESTINO: FieldSpec = {
 };
 
 const SELECT_CLASS =
-  "h-control w-full rounded-control border border-border bg-surface px-4 text-body text-text-primary outline-none hover:border-border-strong focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:bg-surface-subtle";
+  "pc-campo h-control w-full px-4 text-body";
 
 type Abierto = "desactivar" | "reactivar" | "reasignar" | "credencial" | null;
 
@@ -259,7 +259,7 @@ function Desactivar({
                   rows={3}
                   disabled={enviando}
                   maxLength={250}
-                  className="w-full rounded-control border border-border bg-surface px-4 py-3 text-body text-text-primary outline-none hover:border-border-strong focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:bg-surface-subtle"
+                  className="pc-campo w-full px-4 py-3 text-body"
                   placeholder="Fin de contrato temporal acordado con el trabajador"
                 />
               </Field>

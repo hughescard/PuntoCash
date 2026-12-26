@@ -9,6 +9,7 @@ import { TERMINALS } from "@/features/network/devices";
 import { findSedeById } from "@/features/network/sedes";
 import { getKiosco, huellaDeKiosco } from "@/features/kiosk/sesion-servidor";
 import { KioskWatcher } from "./kiosk-device-gate";
+import { KioskInactividad } from "./kiosk-inactividad";
 import { KioskPairingScreen } from "./kiosk-pairing-screen";
 
 /**
@@ -44,14 +45,19 @@ export default async function KioskAutoservicioLayout({ children }: { children: 
   } else if (kiosco.estado === "sede-sin-operar") {
     contenido = <KioskNoDisponible />;
   } else {
-    contenido = <KioskSedeProvider sede={kiosco.sede.name}>{children}</KioskSedeProvider>;
+    contenido = (
+      <KioskSedeProvider sede={kiosco.sede.name}>
+        {children}
+        <KioskInactividad />
+      </KioskSedeProvider>
+    );
   }
 
   return (
     <AppShell
       header={
         <AppHeader
-          brand={<Logo variant="onDark" size="md" showDescriptor />}
+          brand={<Logo variant="onDark" size="md" />}
           actions={
             kiosco.estado === "sin-vincular" ? null : (
               <KioskHeaderActions sede={kiosco.sede.name} conInicio={kiosco.estado === "operando"} />
@@ -106,7 +112,7 @@ function KioskNoDisponible(): React.JSX.Element {
       <p className="text-overline uppercase text-text-secondary">PuntoCash · Autoservicio</p>
       <h1 className="mt-3 text-screen-title text-text-primary">El autoservicio no está disponible</h1>
       <p className="mt-3 max-w-xl text-body text-text-secondary">
-        En este momento no se pueden preparar operaciones desde este kiosco. Consulta al personal de la sucursal.
+        En este momento no se pueden preparar operaciones desde este kiosco. Consulte al personal de la sucursal.
       </p>
     </div>
   );

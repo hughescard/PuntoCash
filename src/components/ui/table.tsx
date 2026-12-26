@@ -83,10 +83,9 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(function T
         "border-b border-border last:border-b-0",
         "transition-colors duration-(--duration-instant) ease-(--ease-standard)",
         interactive && "cursor-pointer hover:bg-surface-subtle",
-        /* Selection: a controlled gold accent, not a filled row (§17).
-           Secondary text darkens on the tint so it still clears AA (§20). */
+        /* Fila seleccionada: borde izquierdo dorado de 3 px (§17). */
         selected &&
-          "bg-accent-subtle hover:bg-accent-subtle [--color-text-secondary:var(--color-text-secondary-strong)]",
+          "shadow-[inset_3px_0_0_var(--color-accent)]",
         className,
       )}
       {...props}
@@ -109,7 +108,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(functio
       scope="col"
       className={cn(
         "h-12 px-4 text-left align-middle",
-        "text-overline uppercase text-text-secondary",
+        "text-overline font-medium uppercase text-text-primary",
         numeric && "text-right",
         className,
       )}
@@ -131,7 +130,7 @@ const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(functio
       ref={ref}
       className={cn(
         /* 56px row height comes from the cell's min height (§17). */
-        "h-row px-4 align-middle text-text-primary",
+        "h-row px-4 py-2 align-middle text-text-primary",
         numeric && "pc-numeric text-right",
         className,
       )}

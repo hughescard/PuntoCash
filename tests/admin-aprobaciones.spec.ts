@@ -141,7 +141,7 @@ test.describe("Aprobaciones", () => {
     await main.getByLabel("Tipo").selectOption("cierre");
     await main.locator("tbody tr").first().locator("td").nth(1).click();
     await page.waitForURL(/\/admin\/aprobaciones\/SOL-/);
-    await main.getByRole("link", { name: /^Caja \d+ · .+ · \d+ \w+ \d{4}$/ }).click();
+    await main.getByRole("link", { name: /^Caja \d+ · .+ · \d{2}\/\d{2}\/\d{4}$/ }).click();
     await page.waitForURL(/\/admin\/jornadas\/J-/);
     const enlace = main.getByRole("link", { name: /^(Aprobada|Rechazada) por / }).first();
     await expect(enlace).toBeVisible();

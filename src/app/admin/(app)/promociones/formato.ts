@@ -1,6 +1,6 @@
 import { formatDate } from "@/lib/format";
 
-/** «2026-10-18» → «18 oct 2026», sin que la zona horaria lo mueva de día. */
+/** «2026-10-18» → «18/10/2026», sin que la zona horaria lo mueva de día. */
 export function fecha(iso: string): string {
   return formatDate(new Date(`${iso}T12:00:00Z`));
 }

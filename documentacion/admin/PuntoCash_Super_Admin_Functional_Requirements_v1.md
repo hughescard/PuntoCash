@@ -1,5 +1,5 @@
 # PuntoCash — Super administración
-## Documento de Requisitos Funcionales (FRD) · v7.7
+## Documento de Requisitos Funcionales (FRD) · v7.8
 
 **Alcance:** la consola de PuntoCash sobre su red, `/super-admin`. No cubre la consola del mercante (`/admin`).
 
@@ -31,6 +31,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 7.8 | 25/12/2026 | **Manual de marca v1.4.** (1) **Bloqueo por inactividad** a los 10 minutos (**FR-SA-ACC-6**, nuevo). (2) **Fechas** `05/12/2026` y `05/12/2026 14:05` en toda la consola y en los reportes (**FR-SA-FMT-1**). (3) El logotipo de los reportes deja de llevar «CASA DE CAMBIO» |
 | 7.7 | 25/12/2026 | **Formato de las cifras.** `1,250.00 USD`, `318.00` y `1.5 %` en toda la consola y en los reportes exportados. Rangos, denominaciones y tarifas leen «1,250» como mil doscientos cincuenta (**FR-SA-FMT-1**; **FR-SA-TASA-4**, **FR-SA-DEN-3**, **FR-SA-TAR-5**) |
 | 7.6 | 18/12/2026 | **Trabajador de una sede cerrada.** Su ficha no ofrece asignar la sede como recurso: una sede cerrada no tiene operador ni se le puede asignar otro, así que nadie gestiona ya a sus trabajadores (**FR-SA-TRAB-6**) |
 | 7.5 | 02/12/2026 | **El tercer caso de una diferencia sin dueño es solo el operador suspendido.** «Dado de baja» y «sin administradores activos» no pueden darse con la sede todavía asignada: para dar de baja a un operador hay que retirarle antes todas sus sedes (`tiene-sedes`), y entonces es un cambio de operador; y un operador nunca se queda sin administradores activos, porque al principal no lo desactiva nadie (**FR-AD-USR-13**). El caso pasa a llamarse «Operador suspendido», y el detalle lo dice así (**FR-SA-APR-1**, **APR-3**, **APR-4**, Apéndice C) |
@@ -145,7 +146,7 @@
 | Porcentaje | Hasta 2 decimales, sin ceros de más: `2 %` · `1.5 %` |
 | Cifra que se teclea | Se lee según Worker **FR-FMT-8**: «1,250» son mil doscientos cincuenta; «318,5» y «318.5» son la misma cifra |
 | Tasa y límite de rango | Hasta 4 decimales, mínimo 2 si no es entera: `318` · `318.50` · `318.525` |
-| Fecha y hora | Hora de Cuba (`America/Havana`). «12 oct 2026 · 14:20» |
+| Fecha y hora | Hora de Cuba (`America/Havana`). «12/10/2026 14:20» |
 | Correo de una persona | **Enmascarado** en todo listado y ficha (`e•••@puntocash.com`), salvo donde se edita |
 | Credencial entregada | `XXXXX-XXXXX`, alfabeto sin caracteres ambiguos |
 | Moneda | Bandera SVG decorativa (de la lista ISO), código y nombre |
@@ -165,6 +166,16 @@
 **FR-SA-ACC-4 · Rechazo único.** Cuenta inexistente, contraseña incorrecta y cuenta desactivada responden con el mismo rechazo (`credenciales-incorrectas`).
 
 **Ver en la demo:** `rvaldes@puntocash.com` (desactivada) y `emarrero@puntocash.com` con una contraseña equivocada dan el mismo mensaje.
+
+**FR-SA-ACC-6 · Bloqueo por inactividad.** Tras **10 minutos** sin tocar el ratón, el teclado ni la pantalla, se tapa todo y se pide **solo la contraseña**, también en el teléfono. No se cierra la sesión: el segundo factor ya se pasó, y cerrarla obligaría a repetirlo varias veces al día y borraría lo que esté a medias.
+
+- Al desbloquear, la pantalla está **como se dejó**, con la operación o el formulario a medias.
+- La pantalla bloqueada no deja ver nada de lo que hay debajo. Muestra el nombre de la persona, el campo de contraseña, «Desbloquear» y «Cerrar sesión», y avisa de que cerrar sesión pierde lo que esté a medias.
+- **Recargar la página no la desbloquea.** Tampoco volver a abrir el navegador con la sesión viva, ni despertar un equipo que pasó dormido más de 10 minutos.
+- Una contraseña equivocada dice cuántos intentos quedan. Al **quinto** fallo seguido se cierra la sesión.
+- Si mientras tanto la cuenta dejó de poder entrar, desbloquear lleva al acceso.
+- La actividad y el bloqueo valen para todas las pestañas de la consola en ese navegador.
+- **Servidor:** mientras la sesión esté bloqueada rechaza las lecturas y las escrituras; no basta con tapar la pantalla.
 
 ### 2.2 Recuperación — `/super-admin/recuperar-acceso`
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { BrandPanel } from "@/components/brand/brand-panel";
+import { OlvidarActividad } from "@/components/patterns/bloqueo-de-pantalla";
 import { Logo } from "@/components/brand/logo";
 import { AdminLoginForm } from "./admin-login-form";
 
@@ -25,6 +26,7 @@ export const metadata: Metadata = {
 export default function AdminLoginPage() {
   return (
     <main className="grid min-h-screen grid-cols-1 lg:grid-cols-[55fr_45fr]">
+      <OlvidarActividad app="admin" />
       <BrandPanel
         className="hidden lg:flex"
         highlight="Tu sucursal"
@@ -36,7 +38,7 @@ export default function AdminLoginPage() {
         {/* Por debajo del punto de ruptura el panel de marca se oculta, así que
             la marca sigue necesitando aparecer en la superficie de trabajo. */}
         <div className="mb-10 flex justify-center lg:hidden">
-          <Logo size="md" showDescriptor />
+          <Logo size="md" />
         </div>
 
         <div className="m-auto w-full max-w-[28rem]">

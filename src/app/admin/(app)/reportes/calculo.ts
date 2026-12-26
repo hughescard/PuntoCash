@@ -205,16 +205,16 @@ export function acumular(vs: readonly Volumen[]): { operaciones: number; volumen
   return { operaciones: vs.length, volumen };
 }
 
-const DIA_LARGO = new Intl.DateTimeFormat("es-ES", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const DIA_DE_LA_SEMANA = new Intl.DateTimeFormat("es-ES", { weekday: "short", timeZone: "UTC" });
 
-/** «lun 19 oct 2026», a partir de un día del calendario de Cuba. */
+/** «lun 19/10/2026», a partir de un día del calendario de Cuba. */
 export function diaLargo(dia: string): string {
-  return DIA_LARGO.format(new Date(`${dia}T12:00:00Z`)).replaceAll(".", "").replace(",", "");
+  return `${DIA_DE_LA_SEMANA.format(new Date(`${dia}T12:00:00Z`)).replace(".", "")} ${diaCorto(dia)}`;
 }
 
-/** «19 oct 2026», para el periodo en una línea. */
+/** «19/10/2026», para el periodo en una línea. */
 export function diaCorto(dia: string): string {
-  return diaLargo(dia).split(" ").slice(1).join(" ");
+  return dia.split("-").reverse().join("/");
 }
 
 /** Cómo se titula cada corte, en la pantalla y en el archivo. */

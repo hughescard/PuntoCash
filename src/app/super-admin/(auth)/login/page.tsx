@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { BrandPanel } from "@/components/brand/brand-panel";
+import { OlvidarActividad } from "@/components/patterns/bloqueo-de-pantalla";
 import { Logo } from "@/components/brand/logo";
 import { SuperAdminLoginForm } from "./super-admin-login-form";
 
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
 export default function SuperAdminLoginPage() {
   return (
     <main className="grid min-h-screen grid-cols-1 lg:grid-cols-[55fr_45fr]">
+      <OlvidarActividad app="super-admin" />
       <BrandPanel
         className="hidden lg:flex"
         highlight="Toda la red"
@@ -29,7 +31,7 @@ export default function SuperAdminLoginPage() {
 
       <div className="flex min-h-screen flex-col bg-surface px-5 py-10 sm:px-8">
         <div className="mb-10 flex justify-center lg:hidden">
-          <Logo size="md" showDescriptor />
+          <Logo size="md" />
         </div>
 
         <div className="m-auto w-full max-w-[28rem]">

@@ -68,8 +68,8 @@ export function StepRevisionEnviarGiro({
       <CuentaDelGiro cotizacion={cotizacion} currency={senderCurrency} />
 
       <Alert variant="info" title="Esto todavía no es una operación">
-        Al confirmar, recibirás un código para presentar en caja. Allí entregas el efectivo y recibes
-        el código del giro, que es el que debes compartir con el beneficiario.
+        Al confirmar, recibirá un código para presentar en caja. Allí entrega el efectivo y recibe
+        el código del giro, que es el que debe compartir con el beneficiario.
       </Alert>
     </div>
   );

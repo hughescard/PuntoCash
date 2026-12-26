@@ -12,8 +12,8 @@ export function KioskAvisoDeCaja(): React.JSX.Element {
     <p className="flex items-start gap-3 rounded-control border border-border bg-surface px-5 py-4 text-body-sm text-text-secondary">
       <Info className="mt-0.5 size-[18px] shrink-0 text-primary" aria-hidden="true" />
       <span>
-        La cifra que recibes la confirma la caja al entregarte el dinero. Si no tiene los billetes exactos, puede
-        redondearla hacia abajo o pagarte una parte en pesos cubanos (CUP).
+        La cifra que recibe la confirma la caja al entregarle el dinero. Si no tiene los billetes exactos, puede
+        redondearla hacia abajo o pagarle una parte en pesos cubanos (CUP).
       </span>
     </p>
   );

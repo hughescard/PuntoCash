@@ -150,9 +150,8 @@ export function PromocionForm({
               disabled={enviando}
               onChange={(e) => setTexto(e.target.value)}
               className={cn(
-                "w-full rounded-control border bg-surface px-4 py-3 text-body text-text-primary outline-none",
-                "focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:bg-surface-subtle",
-                errorDe("texto") ? "border-error" : "border-border hover:border-border-strong",
+                "pc-campo w-full px-4 py-3 text-body",
+                errorDe("texto") && "pc-campo--error",
               )}
             />
           </Field>

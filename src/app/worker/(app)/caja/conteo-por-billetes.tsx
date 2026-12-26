@@ -356,8 +356,8 @@ export function ExplicarDiferenciasFilas({
                 maxLength={OBSERVACIONES_MAX}
                 rows={2}
                 className={cn(
-                  "w-full resize-none rounded-control border bg-surface px-4 py-3 text-body outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20",
-                  faltaObs ? "border-error" : "border-border hover:border-border-strong",
+                  "pc-campo w-full resize-none px-4 py-3 text-body",
+                  faltaObs && "pc-campo--error",
                 )}
                 placeholder="Añade detalles si es necesario."
               />

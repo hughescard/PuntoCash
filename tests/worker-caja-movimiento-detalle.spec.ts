@@ -154,12 +154,12 @@ test.describe("cash movement detail — Ajuste de cierre", () => {
 
     // Importe con signo explícito y sello de tiempo en el formato del manual.
     await expect(onScreen(page, /−200\.00 EUR|-200\.00 EUR/).first()).toBeVisible();
-    await expect(onScreen(page, /\d{2}\/\d{2}\/\d{4} · \d{2}:\d{2}/).first()).toBeVisible();
+    await expect(onScreen(page, /\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/).first()).toBeVisible();
 
     // Contexto: la caja, quién lo registró y la jornada **histórica**, no la de hoy.
     await expect(onScreen(page, "Caja 03").first()).toBeVisible();
     await expect(onScreen(page, "Juan Pérez").first()).toBeVisible();
-    await expect(onScreen(page, /Cerrada el: \d{2}\/\d{2}\/\d{4} · \d{2}:\d{2}/)).toBeVisible();
+    await expect(onScreen(page, /Cerrada el: \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/)).toBeVisible();
 
     /* Lo propio de un ajuste: la diferencia, el motivo y su nota. **Sin
        saldos**: Worker opera a ciegas (6/11/2026). */

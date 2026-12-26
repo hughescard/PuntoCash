@@ -76,7 +76,7 @@ export function RegisterPairingScreen({
   return (
     <main className="flex min-h-screen flex-col bg-canvas px-8 py-10">
       <div className="flex justify-center">
-        <Logo size="md" showDescriptor />
+        <Logo size="md" />
       </div>
 
       <div className="mx-auto mt-10 flex w-full max-w-4xl flex-col items-center text-center">

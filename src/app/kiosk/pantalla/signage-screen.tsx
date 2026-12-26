@@ -140,7 +140,7 @@ function SedeSinAtender({ sede }: { sede: SedePublica }): React.JSX.Element {
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center text-center">
       <SlideHeading eyebrow={sede.name} title="En este momento no estamos atendiendo" />
       <p className="mt-[1.25em] max-w-[36em] text-[1.25em] leading-snug text-text-on-primary-muted">
-        Disculpa las molestias. Puedes consultar otras sucursales de PuntoCash.
+        Disculpe las molestias. Puede consultar otras sucursales de PuntoCash.
       </p>
     </div>
   );

@@ -57,7 +57,7 @@ test.describe("Operaciones", () => {
     /* FR-AD-OPS-5: ni imprimir, ni anular, ni corregir. */
     await expect(main.getByRole("button", { name: /Imprimir|Anular|Corregir|Reenviar/ })).toHaveCount(0);
 
-    await main.getByRole("link", { name: /^Caja \d+ · .+ · \d+ \w+ \d{4}$/ }).click();
+    await main.getByRole("link", { name: /^Caja \d+ · .+ · \d{2}\/\d{2}\/\d{4}$/ }).click();
     await page.waitForURL(/\/admin\/jornadas\/J-/);
   });
 

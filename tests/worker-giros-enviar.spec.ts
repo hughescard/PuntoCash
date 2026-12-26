@@ -316,7 +316,7 @@ test.describe("Remitente — identificado como cliente", () => {
     await identificarRemitente(page);
     await expect(onScreen(page, "Carlos Pérez Rodríguez").first()).toBeVisible();
     await expect(onScreen(page, "CI · 90010112345")).toBeVisible();
-    await expect(onScreen(page, "1 ene 1990")).toBeVisible();
+    await expect(onScreen(page, "01/01/1990")).toBeVisible();
     await expect(onScreen(page, "+53 5 1234 5678")).toBeVisible();
     // Sin campos del remitente: sus datos son los del cliente registrado.
     await expect(page.locator("[id^=giro-remitente]")).toHaveCount(0);
@@ -436,8 +436,8 @@ test.describe("Confirmar envío", () => {
     const confirmar = page.getByRole("button", { name: "Confirmar envío" });
     await confirmar.click();
     // Immediately re-querying by the original name should not find a second,
-    // independently clickable button — the same one now reads "Confirmando…".
-    await expect(page.getByRole("button", { name: "Confirmando…" })).toBeVisible();
+    // independently clickable button — the same one now reads "Procesando…".
+    await expect(page.getByRole("button", { name: "Procesando…" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Giro registrado correctamente" })).toBeVisible({
       timeout: 5000,
     });
@@ -582,7 +582,7 @@ test.describe("Success — Caja, Operaciones and result", () => {
     await expect(onScreen(page, "11.00 EUR").first()).toBeVisible();
     await expect(onScreen(page, "511.00 EUR").first()).toBeVisible();
     await expect(onScreen(page, "Recogida").first()).toBeVisible();
-    await expect(onScreen(page, /\d{2}\/\d{2}\/\d{4} · \d{2}:\d{2}/).first()).toBeVisible();
+    await expect(onScreen(page, /\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/).first()).toBeVisible();
   });
 
   test('"Imprimir comprobante" triggers the existing browser-print mechanism', async ({ page }) => {

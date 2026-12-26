@@ -43,13 +43,13 @@ export default function KioskPantallaLayout({ children }: { children: React.Reac
     <div className="flex h-dvh w-full flex-col overflow-hidden bg-primary text-[length:min(1.85vh,2.1vw)] text-white">
       <header className="flex shrink-0 items-center justify-between gap-[2em] px-[2.5em] pt-[2em] pb-[1.5em]">
         <span className="hidden [@media(max-height:899px)]:block">
-          <Logo variant="onDark" size="lg" showDescriptor />
+          <Logo variant="onDark" size="lg" />
         </span>
         <span className="hidden [@media(min-height:900px)_and_(max-height:1599px)]:block">
-          <Logo variant="onDark" size="xl" showDescriptor />
+          <Logo variant="onDark" size="xl" />
         </span>
         <span className="hidden [@media(min-height:1600px)]:block">
-          <Logo variant="onDark" size="2xl" showDescriptor />
+          <Logo variant="onDark" size="2xl" />
         </span>
         <ClockDisplay />
       </header>

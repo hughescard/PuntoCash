@@ -1,5 +1,5 @@
 # PuntoCash — Aplicación Worker
-## Documento de Requisitos Funcionales (FRD) · v2.14
+## Documento de Requisitos Funcionales (FRD) · v2.15
 
 **Alcance:** la aplicación del trabajador de caja, `/worker`. No cubre el kiosco de autoservicio ni las consolas de administración.
 
@@ -29,6 +29,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.15 | 25/12/2026 | **Manual de marca v1.4.** (1) **Bloqueo por inactividad** a los 10 minutos, con solo la contraseña y sin perder la operación (**FR-AUTH-13**, nuevo). (2) **Un solo formato de fecha**: `05/12/2026`, y con hora `05/12/2026 14:05`, sin punto en medio y sin meses en letras (**FR-FMT-2**). (3) El logotipo deja de llevar «CASA DE CAMBIO», también en el correo del código |
 | 2.14 | 25/12/2026 | **Formato de las cifras.** Coma para los miles y punto para los decimales, con la moneda detrás: `1,250.00 USD`; las tasas, igual que hasta ahora, de dos a cuatro decimales: `1 USD = 318.00 CUP`. Vale para todo PuntoCash (**FR-FMT-1**, **FR-FMT-6**). Cómo se lee lo que se teclea, con las dos costumbres (**FR-FMT-8**, nuevo; **FR-CM-4**) |
 | 2.13 | 25/12/2026 | **Comprobante impreso de las operaciones.** Impresora térmica de la caja, rollo de **58 mm**, con aspecto de ticket clásico: letra de ancho fijo, solo negro. **Dos copias iguales**, cada una en su página para que la impresora corte entre ellas. Encabezado con el logotipo monocromático de PuntoCash y el nombre, la dirección y el teléfono de la sede; contenido fijado por servicio. El resultado y el detalle imprimen el mismo papel, y solo de operaciones completadas. Al imprimir sale solo el comprobante (**FR-PRINT-1**, **FR-PRINT-3**, reescritos; **FR-PRINT-4 a 8**, nuevos). Sale de §16 «Para producción» |
 | 2.12 | 21/12/2026 | **Enviar giro: carné del beneficiario y datos que rechaza el proveedor.** El documento del beneficiario es su **carné de identidad**, de exactamente 11 dígitos, y se comprueba antes de enviar con «El carné de identidad tiene 11 dígitos.» (**FR-GE-3**). Si el proveedor rechaza datos del giro, no se registra nada y el mensaje nombra los campos rechazados (**FR-GE-20**, nuevo; código `datos-rechazados` en el Apéndice C). Lo mismo en el kiosco (FRD de Autoservicio **2.5**) |
@@ -123,7 +124,7 @@
 
 **FR-FMT-1** Importes `1,250.00 USD`: **coma para los miles, punto para los decimales**, siempre dos decimales y el código de la moneda detrás. Con signo, `+` explícito o `−` (U+2212). Es el formato de toda cifra de PuntoCash —pantallas, mensajes, comprobantes, frase de la firma, reportes y tableros— y no depende de la configuración regional del equipo ni del navegador.
 
-**FR-FMT-2** Fechas y horas **en hora de Cuba**, `dd/MM/yyyy · HH:mm`.
+**FR-FMT-2** Fechas y horas **en hora de Cuba**, `dd/MM/yyyy HH:mm`, con ceros a la izquierda y 24 horas: `05/12/2026 14:05`. Una fecha sola, `05/12/2026`. Es el formato de toda fecha de PuntoCash, sin meses en letras. Dos excepciones: el horario de una sucursal, en 12 horas (**FR-AD-SEDE-14**), y el reloj de la pantalla informativa, que dice el día en palabras (Pantalla, §2).
 
 **FR-FMT-3** Códigos de operación `PC-AAMMDD-NNNNNN`, con el día **en hora de Cuba** y un contador que empieza en cada día. Movimientos de caja `CM-AAMMDD-NNNNNN`.
 
@@ -293,6 +294,20 @@ Antes del acceso está el **equipo**: Worker solo se usa en un ordenador vincula
 
 **Ver en la demo:** con el equipo de la demostración de Caja 03 de PuntoCash Vedado, entrar como `jperez`. Otra sede: entrar como `mrivas` (Obispo). Desactivado: `bloqueado@puntocash.com`. Error de red: `error@puntocash.com`.
 
+**FR-AUTH-13 · Bloqueo por inactividad.** Tras **10 minutos** sin tocar el ratón, el teclado ni la pantalla, se tapa todo y se pide **solo la contraseña**. No se cierra la sesión: el segundo factor ya se pasó, y cerrarla obligaría a repetirlo varias veces al día y borraría lo que esté a medias.
+
+- Al desbloquear, la pantalla está **como se dejó**, con la operación o el formulario a medias.
+- La pantalla bloqueada no deja ver nada de lo que hay debajo. Muestra el nombre de la persona, el campo de contraseña, «Desbloquear» y «Cerrar sesión», y avisa de que cerrar sesión pierde lo que esté a medias.
+- **Recargar la página no la desbloquea.** Tampoco volver a abrir el navegador con la sesión viva, ni despertar un equipo que pasó dormido más de 10 minutos.
+- Una contraseña equivocada dice cuántos intentos quedan. Al **quinto** fallo seguido se cierra la sesión.
+- Si mientras tanto la cuenta dejó de poder entrar, desbloquear lleva al acceso.
+- La actividad y el bloqueo valen para todas las pestañas de Worker en ese navegador.
+- **Servidor:** mientras la sesión esté bloqueada rechaza las lecturas y las escrituras; no basta con tapar la pantalla.
+
+Si la administración fuerza el cierre de la jornada con la pantalla bloqueada (§11), el aviso sale al desbloquear.
+
+**Ver en la demo:** entrar como `jperez`, empezar un cambio de moneda y dejar el equipo 10 minutos. Al escribir `puntocash`, el monto sigue escrito.
+
 ### 2.3 Decisiones del segundo factor
 
 1. **Un solo método:** código de seis dígitos al correo registrado del trabajador. Sin aplicación de autenticación, SMS ni llave física.
@@ -366,7 +381,7 @@ Antes del acceso está el **equipo**: Worker solo se usa en un ordenador vincula
 
 Es el único correo que PuntoCash envía durante el acceso. La plantilla vive en `src/features/auth/emails/verification-code-email.ts` y puede revisarse representada en `/design-system/correos`.
 
-**FR-2FA-16** Contenido obligatorio: el nombre del trabajador, el código, su vigencia, la advertencia de un solo uso, el momento del intento de acceso (`dd/MM/yyyy · HH:mm`, FR-FMT-2), el aviso de no compartirlo y la indicación de qué hacer si el intento no fue suyo. Es la única señal de acceso indebido que un trabajador recibe antes de que alguien entre con su cuenta.
+**FR-2FA-16** Contenido obligatorio: el nombre del trabajador, el código, su vigencia, la advertencia de un solo uso, el momento del intento de acceso (FR-FMT-2), el aviso de no compartirlo y la indicación de qué hacer si el intento no fue suyo. Es la única señal de acceso indebido que un trabajador recibe antes de que alguien entre con su cuenta.
 
 **FR-2FA-17** El código **no va en el asunto**. El asunto se lee en la pantalla de bloqueo del teléfono, delante de quien esté al lado del mostrador.
 

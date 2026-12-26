@@ -68,7 +68,7 @@ export function comprobanteDeOperacion(op: OperationRecord): Comprobante {
   const comun = {
     datos: [
       { etiqueta: "Operación", valor: op.codigo },
-      { etiqueta: "Fecha", valor: formatDateTime(new Date(op.fechaHora)).replace(" · ", " ") },
+      { etiqueta: "Fecha", valor: formatDateTime(new Date(op.fechaHora)) },
       { etiqueta: "Caja", valor: op.caja },
       { etiqueta: "Trabajador", valor: op.worker },
     ],

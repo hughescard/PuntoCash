@@ -213,8 +213,8 @@ export function KioskClientForm({
           </div>
         </form>
 
-        <Alert variant="info" title="Tus datos no quedan registrados todavía">
-          Solo se usan para identificar tu solicitud en caja.
+        <Alert variant="info" title="Sus datos no quedan registrados todavía">
+          Solo se usan para identificar su solicitud en caja.
         </Alert>
       </CardContent>
     </Card>
@@ -248,7 +248,7 @@ function ScanPanel({
             <div className="min-w-0">
               <p className="text-card-title font-semibold text-text-primary">¿Tienes carné de identidad?</p>
               <p className="mt-1 text-body-sm text-text-secondary">
-                Escanea su código QR y completaremos tus datos. Es opcional: también puedes escribirlos.
+                Escanee su código QR y completaremos sus datos. Es opcional: también puede escribirlos.
               </p>
             </div>
           </div>
@@ -269,9 +269,9 @@ function ScanPanel({
               <Loader2 className="size-6 animate-spin" />
             </span>
             <div className="min-w-0">
-              <p className="text-card-title font-semibold text-text-primary">Esperando tu carné…</p>
+              <p className="text-card-title font-semibold text-text-primary">Esperando su carné…</p>
               <p className="mt-1 text-body-sm text-text-secondary">
-                Acerca el código QR del carné al lector del kiosco y mantenlo quieto.
+                Acerque el código QR del carné al lector del kiosco y manténgalo quieto.
               </p>
             </div>
           </div>
@@ -284,7 +284,7 @@ function ScanPanel({
       {state === "done" ? (
         <Alert
           variant="success"
-          title="Datos cargados desde tu carné"
+          title="Datos cargados desde su carné"
           action={
             <Button type="button" variant="tertiary" size="sm" onClick={onScan}>
               <RotateCcw aria-hidden="true" />
@@ -292,7 +292,7 @@ function ScanPanel({
             </Button>
           }
         >
-          Revisa que sean correctos y añade tu teléfono.
+          Revise que sean correctos y añada su teléfono.
         </Alert>
       ) : null}
 
@@ -307,7 +307,7 @@ function ScanPanel({
             </Button>
           }
         >
-          Inténtalo de nuevo o escribe tus datos a continuación.
+          Inténtelo de nuevo o escriba sus datos a continuación.
         </Alert>
       ) : null}
 

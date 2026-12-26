@@ -14,14 +14,8 @@ import { cn } from "@/lib/utils";
  *   Error      Borde rojo + mensaje textual específico.
  */
 export const inputVariants = cva(
-  [
-    "w-full rounded-control border bg-surface text-body text-text-primary",
-    "transition-[border-color,box-shadow] duration-(--duration-fast) ease-(--ease-standard)",
-    "placeholder:text-text-secondary",
-    "outline-none",
-    /* Focus: a visible navy border, reinforced (not replaced) by a ring. */
-    "focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20",
-  ],
+  /* Borde, foco, error, deshabilitado y solo lectura: `.pc-campo` (globals.css). */
+  ["pc-campo w-full text-body placeholder:text-text-secondary"],
   {
     variants: {
       size: {
@@ -32,8 +26,8 @@ export const inputVariants = cva(
         xl: "h-control-xl px-5 text-amount font-semibold",
       },
       invalid: {
-        true: "border-error focus-visible:border-error focus-visible:ring-error/20",
-        false: "border-border hover:border-border-strong",
+        true: "pc-campo--error",
+        false: "",
       },
       /* Right-align figures so decimals line up (§15 / §17). */
       numeric: {
@@ -57,20 +51,6 @@ export interface InputProps
   suffix?: React.ReactNode;
 }
 
-/**
- * Disabled/read-only surfaces belong on the real control only.
- *
- * These must never reach the affix wrapper: CSS `:read-only` matches any
- * element that is not user-editable, so a plain <div> always satisfies it and
- * the wrapper would sit permanently on the disabled surface instead of the
- * white the manual requires (§15 "fondo blanco").
- */
-const CONTROL_SURFACE_STATES =
-  "disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:text-text-secondary read-only:bg-surface-subtle";
-
-/** Same states for an affixed input, whose surface is painted by the wrapper. */
-const AFFIXED_CONTROL_STATES = "disabled:cursor-not-allowed disabled:text-text-secondary";
-
 const Input = React.forwardRef<HTMLInputElement, InputProps>(function Input(
   { className, size, invalid, numeric, prefix, suffix, ...props },
   ref,
@@ -81,16 +61,16 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(function Input(
     <input
       ref={ref}
       aria-invalid={invalid || undefined}
-      // The wrapper paints the surface and the focus ring for affixed fields.
-      // globals.css reads this to keep autofill from drawing a second ring.
-      data-affixed={affixed || undefined}
       className={cn(
-        inputVariants({ size, invalid, numeric }),
         affixed
-          ? ["h-full border-0 bg-transparent focus-visible:ring-0", AFFIXED_CONTROL_STATES]
-          : CONTROL_SURFACE_STATES,
-        prefix ? "pl-0" : undefined,
-        suffix ? "pr-0" : undefined,
+          ? /* La caja la pinta el envoltorio; aquí solo va el texto. */
+            [
+              "h-full w-full min-w-0 bg-transparent outline-none focus-visible:outline-none",
+              "text-body placeholder:text-text-secondary disabled:cursor-not-allowed",
+              size === "lg" || size === "xl" ? "text-amount font-semibold" : undefined,
+              numeric ? "pc-numeric text-right" : undefined,
+            ]
+          : inputVariants({ size, invalid, numeric }),
         className,
       )}
       {...props}
@@ -106,12 +86,6 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(function Input(
       className={cn(
         inputVariants({ size, invalid }),
         "flex items-center gap-3 px-4",
-        // The wrapper carries the disabled/read-only surface, since the real
-        // <input> inside it is transparent. Scoped with :has() so it reflects
-        // the control's actual state rather than the div's.
-        "has-[input:disabled]:bg-surface-subtle has-[input:read-only]:bg-surface-subtle",
-        "focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20",
-        invalid && "focus-within:border-error focus-within:ring-error/20",
         className,
       )}
     >

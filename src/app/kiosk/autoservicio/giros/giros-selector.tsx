@@ -16,13 +16,13 @@ const OPTIONS = [
     href: "/kiosk/autoservicio/giros/enviar",
     icon: Send,
     title: "Enviar giro",
-    description: "Prepara el envío de dinero a otra provincia.",
+    description: "Prepare el envío de dinero a otra provincia.",
   },
   {
     href: "/kiosk/autoservicio/giros/cobrar",
     icon: HandCoins,
     title: "Cobrar giro",
-    description: "Prepara el cobro de un giro con el código que te dieron.",
+    description: "Prepare el cobro de un giro con el código que le dieron.",
   },
 ] as const;
 
@@ -39,7 +39,7 @@ export function GirosAutoservicioSelector(): React.JSX.Element {
 
       <div className="text-center">
         <h1 className="text-screen-title text-text-primary">Giros</h1>
-        <p className="mt-2 text-body text-text-secondary">¿Qué deseas hacer?</p>
+        <p className="mt-2 text-body text-text-secondary">¿Qué desea hacer?</p>
       </div>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">

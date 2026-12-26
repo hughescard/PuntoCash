@@ -7,7 +7,7 @@ import { getAdminSession } from "@/features/admin/session-server";
 import { sedesVisibles } from "@/features/admin/session";
 import { redEnAlcance } from "@/features/network/scoped-reads";
 import type { OperacionDeRed } from "@/features/network/operaciones";
-import { diaEnCuba, fechaCorta, hora } from "../jornadas/formato";
+import { diaEnCuba, fechaYHora } from "../jornadas/formato";
 import { OperacionesList, type OperacionRow } from "./operaciones-list";
 
 export const metadata: Metadata = {
@@ -47,7 +47,7 @@ export default async function AdminOperacionesPage({
     .map(({ o, sede }) => ({
       codigo: o.codigo,
       dia: diaEnCuba(o.fechaHora),
-      fecha: `${fechaCorta(o.fechaHora)} · ${hora(o.fechaHora)}`,
+      fecha: fechaYHora(o.fechaHora),
       sede: sede.name,
       cajaId: o.registerId,
       caja: o.caja,

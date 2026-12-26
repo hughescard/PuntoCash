@@ -49,7 +49,7 @@ export default function EmailPreviewPage() {
       <div className="mx-auto flex w-full max-w-[75rem] flex-col gap-8">
         <header className="flex flex-col gap-6 border-b border-border pb-8">
           <div className="flex items-center justify-between gap-6">
-            <Logo size="md" showDescriptor />
+            <Logo size="md" />
             <Button variant="tertiary" size="sm" asChild>
               <Link href="/design-system">
                 <ArrowLeft aria-hidden="true" />

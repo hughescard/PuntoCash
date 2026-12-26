@@ -253,7 +253,7 @@ test.describe("step 2 · cliente", () => {
     await expect(page.getByText("Cliente encontrado")).toBeVisible();
     await expect(page.getByText("Carlos Pérez Rodríguez")).toBeVisible();
     // Timezone-safe calendar date, not the previous day.
-    await expect(page.getByText("1 ene 1990")).toBeVisible();
+    await expect(page.getByText("01/01/1990")).toBeVisible();
 
     // Workers select clients; they never edit them (§12).
     await expect(page.getByRole("button", { name: /Editar/ })).toHaveCount(0);
@@ -384,7 +384,7 @@ test.describe("step 3 · revisión", () => {
     await confirm.click();
 
     // While in flight the control reports busy and is no longer clickable.
-    const busy = page.getByRole("button", { name: /Confirmando/ });
+    const busy = page.getByRole("button", { name: "Procesando…" });
     await expect(busy).toHaveAttribute("aria-busy", "true");
     await expect(busy).toBeDisabled();
 
@@ -500,8 +500,8 @@ test.describe("result", () => {
     // dd/MM/yyyy · HH:mm — zero-padded day/month, four-digit year, 24-hour
     // time, joined with " · ". Not locale-driven "18/8/26, 12:13".
     // (The date-of-birth formatter is separate and already covered in the
-    // step 2 test asserting "1 ene 1990" is unaffected by this change.)
-    const timestampPattern = /\b\d{2}\/\d{2}\/\d{4} · \d{2}:\d{2}\b/;
+    // step 2 test asserting "01/01/1990" is unaffected by this change.)
+    const timestampPattern = /\b\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}\b/;
 
     // The print-only receipt carries the same "Fecha y hora" label at all
     // times (just CSS-hidden until print media), so the visible one is

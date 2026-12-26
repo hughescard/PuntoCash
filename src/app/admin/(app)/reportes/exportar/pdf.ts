@@ -250,7 +250,7 @@ function cabeceraCorta(page: PDFPage, f: Fuentes, k: Contenido): number {
 }
 
 /**
- * El logotipo completo —isotipo, «PUNTO CASH» y «CASA DE CAMBIO»— dibujado en
+ * El logotipo completo —isotipo y «PUNTO CASH»— dibujado en
  * vectores con Montserrat, como en la consola (§2). `centroY` es el centro
  * vertical del conjunto.
  */
@@ -259,15 +259,8 @@ function logotipo(page: PDFPage, f: Fuentes, x: number, centroY: number, escala:
   page.drawSvgPath(ISOTIPO, { x, y: centroY + altoPin / 2, scale: altoPin / 32, color: c(COLOR.dorado) });
   const xt = x + (24 * altoPin) / 32 + 10 * escala;
   const tam = 19 * escala;
-  page.drawText("PUNTO", { x: xt, y: centroY + 1 * escala, size: tam, font: f.bold, color: c(oscuro ? COLOR.blanco : COLOR.navy) });
-  page.drawText(" CASH", { x: xt + f.bold.widthOfTextAtSize("PUNTO", tam), y: centroY + 1 * escala, size: tam, font: f.bold, color: c(COLOR.dorado) });
-  /* El descriptor, espaciado como en la marca. */
-  let xd = xt + 1;
-  const td = 5.6 * escala;
-  for (const letra of "CASA DE CAMBIO") {
-    page.drawText(letra, { x: xd, y: centroY - 11 * escala, size: td, font: f.medium, color: c(oscuro ? COLOR.sobreNavy : COLOR.gris) });
-    xd += f.medium.widthOfTextAtSize(letra, td) + td * 0.28;
-  }
+  page.drawText("PUNTO", { x: xt, y: centroY - tam * 0.35, size: tam, font: f.bold, color: c(oscuro ? COLOR.blanco : COLOR.navy) });
+  page.drawText(" CASH", { x: xt + f.bold.widthOfTextAtSize("PUNTO", tam), y: centroY - tam * 0.35, size: tam, font: f.bold, color: c(COLOR.dorado) });
 }
 
 /* ── Medidas y texto ────────────────────────────────────────────────────── */

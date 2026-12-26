@@ -20,7 +20,7 @@ export default async function CambioMonedaAutoservicioPage() {
       <div className="mx-auto flex w-full max-w-3xl flex-col items-center py-16 text-center">
         <h1 className="text-screen-title text-text-primary">Cambio de moneda</h1>
         <p className="mt-3 max-w-xl text-body text-text-secondary">
-          Hoy esta sucursal no tiene tasas para cambiar moneda. Consulta al personal de la sucursal.
+          Hoy esta sucursal no tiene tasas para cambiar moneda. Consulte al personal de la sucursal.
         </p>
       </div>
     );

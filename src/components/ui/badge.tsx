@@ -21,8 +21,8 @@ import { cn } from "@/lib/utils";
 const badgeVariants = cva(
   [
     "inline-flex items-center gap-1.5 rounded-pill border border-transparent",
-    "px-2.5 py-1 text-caption font-medium whitespace-nowrap",
-    "[&_svg]:size-3.5 [&_svg]:shrink-0",
+    "px-2.5 py-1 text-xs/4 font-medium whitespace-nowrap",
+    "[&_svg]:size-4 [&_svg]:shrink-0",
   ],
   {
     variants: {

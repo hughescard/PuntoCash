@@ -116,7 +116,7 @@ test.describe("worker home", () => {
     const tabla = main.getByRole("table").filter({ hasText: "Compra" });
     await expect(tabla.getByRole("columnheader", { name: "Desde" })).toBeVisible();
     /* El puesto de prueba copia las tasas de Vedado al crearse: rigen desde hoy. */
-    await expect(tabla.getByText(/^hoy · \d{2}:\d{2}$/).first()).toBeVisible();
+    await expect(tabla.getByText(/^hoy \d{2}:\d{2}$/).first()).toBeVisible();
     await expect(main.getByRole("link", { name: "Ver todas", exact: true })).toHaveCount(0);
     /* La sección Alertas de Worker ya no existe: las alertas están en el aviso de la caja. */
     await expect(main.getByRole("link", { name: "Ver todas las alertas" })).toHaveCount(0);
@@ -133,7 +133,7 @@ test.describe("worker home", () => {
     await expect(usd.getByText("10.00 USD")).toBeVisible();
     /* Desde cuándo rige, con el año, en su propia fila junto al mínimo. */
     await expect(usd.getByText("En vigor desde")).toBeVisible();
-    await expect(usd.getByText(/^\d{1,2} [a-z]{3,4} \d{4} · \d{2}:\d{2}$/)).toBeVisible();
+    await expect(usd.getByText(/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)).toBeVisible();
     /* Debajo, cada tramo dice hasta dónde llega, incluido. */
     await expect(usd.getByText("Hasta 100.00")).toBeVisible();
     await expect(usd.getByText("3.00 USD")).toBeVisible();

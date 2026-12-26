@@ -14,7 +14,7 @@ export type StepId = "datos" | "cliente" | "revision" | "solicitud";
 
 export const FLOW_STEPS = [
   { id: "datos", label: "Cambio" },
-  { id: "cliente", label: "Tus datos" },
+  { id: "cliente", label: "Sus datos" },
   { id: "revision", label: "Revisión" },
 ] as const;
 

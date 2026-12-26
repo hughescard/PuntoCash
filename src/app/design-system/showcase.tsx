@@ -163,7 +163,7 @@ export function DesignSystemShowcase(): React.JSX.Element {
           actions={
             <>
               <Badge variant="accent">Uso interno</Badge>
-              <span className="text-label text-text-on-primary-muted">Sistema de diseño v1.0</span>
+              <span className="text-label text-text-on-primary-muted">Manual v1.4</span>
             </>
           }
         />
@@ -173,7 +173,7 @@ export function DesignSystemShowcase(): React.JSX.Element {
       <AppMain>
         <PageHeader
           title="Sistema de diseño PuntoCash"
-          description="Página interna de validación. Refleja los tokens y componentes definidos en el Manual de Marca y Sistema UI v1.0. No forma parte de ningún producto."
+          description="Página interna de validación. Refleja los tokens y componentes definidos en el Manual de Marca y Sistema UI v1.4. No forma parte de ningún producto."
           actions={
             <>
               <Button variant="tertiary">Ver manual</Button>
@@ -597,7 +597,7 @@ export function DesignSystemShowcase(): React.JSX.Element {
                 </CardHeader>
                 <CardContent>
                   <p className="text-body-sm text-text-secondary">
-                    Fondo gris muy claro para bloques de apoyo dentro del área de trabajo.
+                    Fondo crema para bloques de apoyo dentro del área de trabajo.
                   </p>
                 </CardContent>
               </Card>

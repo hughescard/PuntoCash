@@ -21,6 +21,8 @@ import {
   descartarAccesoPendiente,
   registrarAccesoPendiente,
 } from "@/features/admin/pending-access";
+import { BLOQUEO_COOKIE, type Desbloqueo } from "@/features/auth/bloqueo";
+import { getSuperAdminSession } from "@/features/super-admin/session-server";
 import { DEMO_CODE } from "@/features/auth/two-factor";
 import { registrarAccesoPuntoCash } from "@/features/super-admin/usuarios";
 
@@ -61,6 +63,7 @@ export async function abrirSesionSuperAdmin(code: string): Promise<void> {
   if (!resolveSuperAdminSession(userId)) return;
   registrarAccesoPuntoCash(userId);
 
+  store.delete({ name: BLOQUEO_COOKIE, path: SUPER_ADMIN_COOKIE_PATH });
   store.set(SUPER_ADMIN_SESSION_COOKIE, serializeSuperAdminSession(userId), {
     path: SUPER_ADMIN_COOKIE_PATH,
     httpOnly: true,
@@ -79,5 +82,27 @@ export async function cerrarSesionSuperAdmin(): Promise<void> {
   const store = await cookies();
   store.delete({ name: SUPER_ADMIN_SESSION_COOKIE, path: SUPER_ADMIN_COOKIE_PATH });
   store.delete({ name: SUPER_ADMIN_PENDING_COOKIE, path: SUPER_ADMIN_COOKIE_PATH });
+  store.delete({ name: BLOQUEO_COOKIE, path: SUPER_ADMIN_COOKIE_PATH });
   redirect("/super-admin/login");
+}
+
+/* =========================================================================
+ * Bloqueo por inactividad (`features/auth/bloqueo.ts`)
+ * ====================================================================== */
+
+export async function bloquearSesionSuperAdmin(): Promise<void> {
+  const store = await cookies();
+  store.set(BLOQUEO_COOKIE, "1", { path: SUPER_ADMIN_COOKIE_PATH, httpOnly: true, sameSite: "lax", maxAge: SUPER_ADMIN_SESSION_MAX_AGE_SECONDS });
+}
+
+/** Solo la contraseña: la sesión ya pasó por el segundo factor. */
+export async function desbloquearSesionSuperAdmin(contrasena: string): Promise<Desbloqueo> {
+  const session = await getSuperAdminSession();
+  if (!session) return "sin-acceso";
+  const check = await verificarCredencialesSuperAdmin({ identifier: session.user.identifier, password: contrasena });
+  if (check.status === "network-error") return "sin-conexion";
+  if (check.status === "invalid-credentials") return "incorrecta";
+  const store = await cookies();
+  store.delete({ name: BLOQUEO_COOKIE, path: SUPER_ADMIN_COOKIE_PATH });
+  return "ok";
 }

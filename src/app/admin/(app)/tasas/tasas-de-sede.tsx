@@ -61,7 +61,7 @@ export interface TasaRow {
   compra: number;
   venta: number;
   rango: RangoVista | null;
-  /** «14 oct 2026 · Marta Sánchez», ya formateado. */
+  /** «14/10/2026 · Marta Sánchez», ya formateado. */
   actualizada: string;
   fijada?: { fecha: string; anterior: { compra: number; venta: number } };
   /** Por qué no se cotiza ni se exhibe, si es el caso. */

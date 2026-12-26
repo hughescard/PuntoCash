@@ -128,7 +128,7 @@ test.describe("un cambio de moneda preparado en el kiosco", () => {
     await page.goto("/kiosk/autoservicio/cambio-moneda");
     await page.getByRole("button", { name: /Intercambiar monedas/ }).click();
     await page.getByRole("textbox", { name: "Monto a entregar" }).fill("1000,50");
-    await expect(page.getByText(/No se puede entregar en billetes: usa múltiplos de 1 CUP/)).toBeVisible();
+    await expect(page.getByText(/No se puede entregar en billetes: use múltiplos de 1 CUP/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Continuar", exact: true })).toBeDisabled();
   });
 
@@ -190,7 +190,7 @@ async function hastaElMontoDelGiro(page: Page): Promise<void> {
   await elegir(page, "Municipio", "Plaza de la Revolución");
   await page.getByRole("textbox", { name: "Carné de identidad del beneficiario" }).fill("85020245678");
   await continuar.click();
-  await expect(page.getByRole("heading", { name: "¿Cuánto vas a enviar?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "¿Cuánto va a enviar?" })).toBeVisible();
 }
 
 test.describe("un giro preparado en el kiosco", () => {
@@ -215,10 +215,10 @@ test.describe("un giro preparado en el kiosco", () => {
     await hastaElMontoDelGiro(page);
 
     await page.getByText("Sé cuánto voy a entregar").click();
-    await page.getByRole("textbox", { name: "Monto que entregas" }).fill("10200");
+    await page.getByRole("textbox", { name: "Monto que entrega" }).fill("10200");
     /* El mayor giro que cabe es 10,000 (+150 = 10,150): sobran 50. */
     await expect(page.getByText("10,150.00 CUP")).toBeVisible();
-    await expect(page.getByText(/se te devuelven 50.00 CUP/)).toBeVisible();
+    await expect(page.getByText(/se le devuelven 50.00 CUP/)).toBeVisible();
   });
 
   test("en caja se pasa del remitente directo al efectivo", async ({ page, context, puesto }) => {

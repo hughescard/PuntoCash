@@ -32,19 +32,15 @@ import { ClickableRow } from "@/components/patterns/clickable-row";
 import { OperationStatusBadge } from "@/components/patterns/operation-status-badge";
 import { CurrencyFlag } from "@/components/patterns/currency-flag";
 import { cn } from "@/lib/utils";
-import { formatAmount, formatMoney } from "@/lib/format";
+import { fechaYHoraEnCuba, formatAmount, formatMoney } from "@/lib/format";
 
-/** «hoy · 14:30» o «14 oct · 14:30», en hora de Cuba. */
+/** «hoy 14:30» o «14/10/2026 14:30», en hora de Cuba. */
 function desdeCuando(iso: string): string {
-  const zona = { timeZone: "America/Havana" } as const;
-  const d = new Date(iso);
-  const dia = (x: Date) => x.toLocaleDateString("es-ES", zona);
-  const hora = d.toLocaleTimeString("es-ES", { ...zona, hour: "2-digit", minute: "2-digit" });
-  return dia(d) === dia(new Date()) ? `hoy · ${hora}` : `${d.toLocaleDateString("es-ES", { ...zona, day: "numeric", month: "short" }).replace(".", "")} · ${hora}`;
+  const cuando = fechaYHoraEnCuba(new Date(iso));
+  return cuando.slice(0, 10) === fechaYHoraEnCuba(new Date()).slice(0, 10) ? `hoy ${cuando.slice(11)}` : cuando;
 }
 
-const formatTime = (d: Date) =>
-  new Intl.DateTimeFormat("es-ES", { timeZone: "America/Havana", hour: "2-digit", minute: "2-digit" }).format(d);
+const formatTime = (d: Date) => fechaYHoraEnCuba(d).slice(11);
 import { getVistaDeCaja } from "@/features/worker/sesion-servidor";
 import { WORKER_SERVICES } from "@/features/operations/services";
 import { AvisoDeCaja } from "../aviso-de-caja";

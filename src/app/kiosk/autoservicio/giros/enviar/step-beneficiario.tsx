@@ -110,7 +110,7 @@ export function StepBeneficiario({
       </CardHeader>
 
       <CardContent>
-        <Alert variant="info" title="Revisa bien estos datos" className="mb-6">
+        <Alert variant="info" title="Revise bien estos datos" className="mb-6">
           El beneficiario deberá presentar este mismo carné para cobrar el giro.
         </Alert>
 
@@ -147,7 +147,7 @@ export function StepBeneficiario({
             <Field {...FIELDS.receiverProvince} error={errors.receiverProvince}>
               <Select value={beneficiary.receiverProvince || undefined} onValueChange={setProvince}>
                 <SelectTrigger size="lg" {...fieldAria(FIELDS.receiverProvince)}>
-                  <SelectValue placeholder="Selecciona una provincia" />
+                  <SelectValue placeholder="Seleccione una provincia" />
                 </SelectTrigger>
                 <SelectContent>
                   {PROVINCE_CATALOG.map((province) => (
@@ -169,8 +169,8 @@ export function StepBeneficiario({
                   <SelectValue
                     placeholder={
                       beneficiary.receiverProvince
-                        ? "Selecciona un municipio"
-                        : "Primero selecciona una provincia"
+                        ? "Seleccione un municipio"
+                        : "Primero seleccione una provincia"
                     }
                   />
                 </SelectTrigger>

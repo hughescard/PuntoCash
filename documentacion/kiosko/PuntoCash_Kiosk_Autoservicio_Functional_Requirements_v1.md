@@ -1,5 +1,5 @@
 # PuntoCash — Kiosco de autoservicio
-## Documento de Requisitos Funcionales (FRD) · v2.6
+## Documento de Requisitos Funcionales (FRD) · v2.7
 
 **Alcance:** el kiosco táctil de autoservicio de una sede, `/kiosk/autoservicio`. No cubre la pantalla informativa (`/kiosk/pantalla`), que tiene su propio documento, ni la caja que termina lo que el kiosco prepara, que está en el FRD de Worker.
 
@@ -27,6 +27,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.7 | 25/12/2026 | **Manual de marca v1.4.** (1) **Reinicio por inactividad**: a los 45 segundos pregunta y a los 60 vuelve al inicio y borra lo escrito (**FR-AS-SHELL-5**, nuevo; retira **FR-AS-IMP-4**). (2) **Trato de usted** en todos los textos que lee el cliente (**FR-AS-SHELL-6**, nuevo; Apéndice C). (3) El logotipo deja de llevar «CASA DE CAMBIO» |
 | 2.6 | 25/12/2026 | **Formato de las cifras.** `1,250.00 USD` en todas las pantallas y en el papel de la solicitud (Worker **FR-FMT-1**). La tasa aplicada se escribe como en la caja, «1 USD = 318.00 CUP», y no con cuatro decimales fijos ni al revés (**FR-AS-CM-4**) |
 | 2.5 | 21/12/2026 | **Carné del beneficiario de un giro: 11 dígitos.** Se comprueba antes de continuar, con el mismo mensaje que la caja: «El carné de identidad tiene 11 dígitos.» (**FR-AS-GE-3**; FRD de Worker **2.12**) |
 | 2.4 | 21/12/2026 | **El kiosco es un equipo dedicado.** En el navegador del kiosco no se entra en ninguna consola ni en Worker, y el administrador lo vincula desde su propio equipo (**FR-AS-LINK-4**, **FR-AS-LINK-10**, nuevo). Las indicaciones «Ver en la demo» abren la consola en otro navegador |
@@ -46,6 +47,8 @@
 - **FR-AS-DOM-5** y **FR-AS-DOM-6** (solicitudes y numeración en el navegador): las solicitudes son de la red (**FR-AS-DOM-7**, **DOM-8**).
 - **FR-AS-IMP-1** (dominio simulado): es de la demostración, Apéndice B.
 - La ruta `/kiosk/simulador-admin`.
+
+**Retirado en la 2.7:** **FR-AS-IMP-4** (sin reinicio por inactividad): el kiosco ya se reinicia, **FR-AS-SHELL-5**.
 
 ---
 
@@ -68,6 +71,17 @@ El kiosco nunca:
 **FR-AS-SHELL-3** Cada flujo de más de una pantalla tiene una sola salida explícita, «Cancelar».
 
 **FR-AS-SHELL-4 · Tamaño.** Referencia de escritorio de la aplicación: 1440×900, mínimo 1280px, controles de al menos 48px. El tamaño de la terminal física no está fijado (**FR-AS-IMP-2**).
+
+**FR-AS-SHELL-5 · Reinicio por inactividad.** Fuera del inicio, y con la sede atendiendo, el kiosco no se queda con los datos de quien se fue:
+
+- A los **45 segundos** sin que nadie lo toque pregunta **«¿Sigue ahí?»**, con los segundos que quedan y «Sí, continuar». Tocar en cualquier parte cuenta como seguir: el aviso se cierra, lo escrito sigue y la cuenta empieza de cero.
+- A los **60 segundos** vuelve al inicio y descarta lo escrito, sin más confirmación y sin generar código. Una solicitud ya generada sigue siendo válida: solo deja de verse.
+- Vale en todas las pantallas menos el inicio, incluidas la del código, las tasas y las tarifas. La pantalla de vinculación y «no disponible» no cuentan.
+- El tiempo se mide contra el reloj: un equipo que se durmió despierta en el inicio.
+
+**Ver en la demo:** en el kiosco de Vedado, entrar en Cobrar remesa, escribir un código y no tocar nada.
+
+**FR-AS-SHELL-6 · Trato.** Todos los textos que lee el cliente, en pantalla y en el papel del código, le tratan de **usted**. La pantalla de vinculación la lee el personal y sigue en tú, como Worker y las consolas.
 
 ### 1.2 Rutas
 
@@ -175,7 +189,7 @@ Es la misma regla que en caja (Worker **FR-CM-1**). Cambiar de modo vacía el mo
 
 **FR-AS-CM-7 · Revisión.** El cambio (entregas, recibes, tasa aplicada), los datos del solicitante y el aviso **«Esto todavía no es una operación»**: en caja se aplica la tasa del momento en que le atiendan.
 
-**FR-AS-CM-8 · Generar código.** Se deshabilita durante el envío. El servidor **vuelve a cotizar** con las tasas en vigor de la sede, en el mismo modo y con el mismo monto pedido. Si lo que entrega o lo que recibe ya no coincide, o el monto ya no se puede pagar, **no registra nada**: el kiosco vuelve al paso «Cambio» con las cifras nuevas y el aviso **«La tasa cambió mientras preparabas tu solicitud»**. Si coincide, registra la solicitud con el modo, el monto pedido, la cotización del servidor y los datos del cliente (**FR-AS-DOM-12**).
+**FR-AS-CM-8 · Generar código.** Se deshabilita durante el envío. El servidor **vuelve a cotizar** con las tasas en vigor de la sede, en el mismo modo y con el mismo monto pedido. Si lo que entrega o lo que recibe ya no coincide, o el monto ya no se puede pagar, **no registra nada**: el kiosco vuelve al paso «Cambio» con las cifras nuevas y el aviso **«La tasa cambió mientras preparaba su solicitud»**. Si coincide, registra la solicitud con el modo, el monto pedido, la cotización del servidor y los datos del cliente (**FR-AS-DOM-12**).
 
 **FR-AS-CM-9** Salir con datos introducidos pide confirmación. Los valores iniciales del primer paso no cuentan como datos.
 
@@ -199,7 +213,7 @@ Pasos: **Código → Revisar**, y la solicitud.
 
 **FR-AS-RM-5** Localizarla aquí no la paga ni cambia su estado: el pago solo ocurre en caja.
 
-**FR-AS-RM-6 · Antes del código.** La revisión avisa de que **hay que presentar el carné de identidad en caja**, que el trabajador lo fotografía por las dos caras antes de entregar y que sin él no se entrega (Worker **FR-CARNE-1**), y de que la cifra la confirma la caja según sus billetes (**FR-AS-CM-5**). La solicitud lleva la línea «Trae: Tu carné de identidad».
+**FR-AS-RM-6 · Antes del código.** La revisión avisa de que **hay que presentar el carné de identidad en caja**, que el trabajador lo fotografía por las dos caras antes de entregar y que sin él no se entrega (Worker **FR-CARNE-1**), y de que la cifra la confirma la caja según sus billetes (**FR-AS-CM-5**). La solicitud lleva la línea «Traiga: Su carné de identidad».
 
 **Ver en la demo:** código `RM-7X82-9KLM`.
 
@@ -230,13 +244,13 @@ Pasos: **Remitente → Beneficiario → Monto → Revisión**, y la solicitud.
 
 Es la misma regla, con la misma tarifa, que en caja (Worker **FR-GE-16**, Super Admin **FR-SA-TAR-3**, **TAR-7**). La moneda se elige entre las de la sede **que tienen tarifa de giros**. El método es siempre Recogida y no se presenta como elección.
 
-**FR-AS-GE-8 · La cuenta, mientras se escribe.** Junto al monto: **recibe el beneficiario**, **tarifa** (con su desglose si lleva porcentaje: «150.00 CUP + 1 %»), **total a entregar** y, si sobra algo, cuánto se le devuelve y por qué («con un giro de X tendrías que entregar Y»). Una línea dice si la tarifa se suma a lo que entrega o se descuenta de ello.
+**FR-AS-GE-8 · La cuenta, mientras se escribe.** Junto al monto: **recibe el beneficiario**, **tarifa** (con su desglose si lleva porcentaje: «150.00 CUP + 1 %»), **total a entregar** y, si sobra algo, cuánto se le devuelve y por qué («con un giro de X tendría que entregar Y»). Una línea dice si la tarifa se suma a lo que entrega o se descuenta de ello.
 
 **FR-AS-GE-9 · Rechazos del monto,** mientras se escribe y con «Continuar» apagado: monto no válido; no pagable con las denominaciones de la moneda; por debajo del giro mínimo, y en «Sé cuánto voy a entregar», además, cuánto tiene que entregar como mínimo; moneda sin tarifa en la sede. Con un monto rechazado no se enseña ninguna cuenta.
 
 **FR-AS-GE-5 · Revisión.** Remitente, beneficiario con su carné, la cuenta de **FR-AS-GE-8** y el aviso «Esto todavía no es una operación».
 
-**FR-AS-GE-6 · Generar código.** Se deshabilita durante el envío. El servidor **vuelve a calcular** el giro con la tarifa vigente y la misma forma e importe. Si lo que recibe el beneficiario o el total ya no coincide, o la moneda se quedó sin tarifa, **no registra nada**: el kiosco vuelve al paso «Monto» con la cuenta nueva y el aviso **«La tarifa cambió mientras preparabas tu solicitud»**. Si coincide, registra la solicitud con la forma y la cuenta del servidor: giro, tarifa y total (**FR-AS-DOM-12**).
+**FR-AS-GE-6 · Generar código.** Se deshabilita durante el envío. El servidor **vuelve a calcular** el giro con la tarifa vigente y la misma forma e importe. Si lo que recibe el beneficiario o el total ya no coincide, o la moneda se quedó sin tarifa, **no registra nada**: el kiosco vuelve al paso «Monto» con la cuenta nueva y el aviso **«La tarifa cambió mientras preparaba su solicitud»**. Si coincide, registra la solicitud con la forma y la cuenta del servidor: giro, tarifa y total (**FR-AS-DOM-12**).
 
 **FR-AS-GE-7 · Solicitud.** Remitente, beneficiario, provincia y municipio, recibe el beneficiario, tarifa y total a entregar. Sin código de giro: ese código solo nace cuando la caja lo registra ante el proveedor (Worker **FR-GE-13**).
 
@@ -248,7 +262,7 @@ Pasos: **Código → Revisar**, y la solicitud. Las mismas reglas que Cobrar rem
 
 **FR-AS-GC-1 · Generar código.** Registra la solicitud con el código y el giro tal como lo devolvió el proveedor (**FR-AS-DOM-12**).
 
-**FR-AS-GC-2 · Antes del código.** Los mismos avisos que **FR-AS-RM-6**: carné en caja y cifra confirmada por la caja. La solicitud lleva «Trae: Tu carné de identidad».
+**FR-AS-GC-2 · Antes del código.** Los mismos avisos que **FR-AS-RM-6**: carné en caja y cifra confirmada por la caja. La solicitud lleva «Traiga: Su carné de identidad».
 
 **Ver en la demo:** código `TR-260901-000245`.
 
@@ -270,7 +284,7 @@ Pasos: **Código → Revisar**, y la solicitud. Las mismas reglas que Cobrar rem
 
 ## 8. Formulario de contacto
 
-**FR-AS-FORM-1 · Campos.** Lo usan «Tus datos» del cambio y «Remitente» del giro: tipo y número de documento, nombre, primer apellido, segundo apellido (opcional) y teléfono.
+**FR-AS-FORM-1 · Campos.** Lo usan «Sus datos» del cambio y «Remitente» del giro: tipo y número de documento, nombre, primer apellido, segundo apellido (opcional) y teléfono.
 
 **FR-AS-FORM-2 · Escanear el carné.** Atajo opcional: leer el QR del carné de identidad cubano con el lector de la terminal. El cliente puede escribir sus datos sin usarlo.
 
@@ -334,8 +348,6 @@ Pasos: **Código → Revisar**, y la solicitud. Las mismas reglas que Cobrar rem
 
 **FR-AS-IMP-3 · «Inicio» sin confirmación.** El «Inicio» de la cabecera vuelve al inicio sin pedir confirmación, a diferencia de «Cancelar», que la pide si hay datos introducidos (**FR-AS-SHELL-3**, **FR-AS-CM-9**): quien lo toca a mitad de un flujo pierde lo preparado sin aviso.
 
-**FR-AS-IMP-4 · Sin reinicio por inactividad.** Un kiosco sin actividad no vuelve solo al inicio.
-
 ---
 
 ## 11. Para producción
@@ -348,7 +360,7 @@ Pasos: **Código → Revisar**, y la solicitud. Las mismas reglas que Cobrar rem
 | Impresión directa a la impresora de la terminal, con sus errores | **FR-AS-TKT-4** |
 | Lector físico del QR del carné | **FR-AS-FORM-2** |
 | Búsqueda de remesas y giros contra los proveedores reales que usa la caja | **FR-AS-RM-1**, **§6.3** |
-| Tamaño de la terminal y reinicio por inactividad | **FR-AS-IMP-2**, **IMP-4** |
+| Tamaño de la terminal | **FR-AS-IMP-2** |
 
 ---
 
@@ -403,7 +415,7 @@ Lo que ve el cliente. Los textos exactos de cada pantalla están en la demostrac
 | Caso | Mensaje |
 | --- | --- |
 | Desvinculado | **Este kiosco fue desvinculado.** El administrador lo desvinculó de {sede}. Para volver a usarlo, debe vincularlo de nuevo. |
-| Sede que no atiende, o sin servicios | **El autoservicio no está disponible.** En este momento no se pueden preparar operaciones desde este kiosco. Consulta al personal de la sucursal. |
+| Sede que no atiende, o sin servicios | **El autoservicio no está disponible.** En este momento no se pueden preparar operaciones desde este kiosco. Consulte al personal de la sucursal. |
 | Sede sin tasas en vigor (tasas) | Esta sucursal no publica tasas de cambio en este momento. |
 | Sede sin tarifas de giros (tarifas) | Esta sucursal no publica tarifas de giros en este momento. |
 
@@ -411,22 +423,22 @@ Lo que ve el cliente. Los textos exactos de cada pantalla están en la demostrac
 
 | Caso | Mensaje |
 | --- | --- |
-| No interpretable | Escribe un monto válido. |
+| No interpretable | Escriba un monto válido. |
 | Cero o negativo | El monto debe ser mayor que cero. |
-| No pagable en billetes | No se puede entregar en billetes: usa múltiplos de {denominación} {moneda}. |
+| No pagable en billetes | No se puede entregar en billetes: use múltiplos de {denominación} {moneda}. |
 | Cambio sin resultado | Este monto es demasiado pequeño para cambiarlo. |
-| Giro bajo el mínimo | El giro mínimo es de {mínimo}. (Al entregar un importe: «…: con la tarifa, tienes que entregar al menos {entrega mínima}.») |
+| Giro bajo el mínimo | El giro mínimo es de {mínimo}. (Al entregar un importe: «…: con la tarifa, tiene que entregar al menos {entrega mínima}.») |
 | Moneda sin tarifa | En esta sucursal no se envían giros en {moneda}. |
-| Tasa cambiada al registrar | **La tasa cambió mientras preparabas tu solicitud.** Estos son los montos con la tasa de ahora. Revísalos antes de continuar. |
-| Tarifa cambiada al registrar | **La tarifa cambió mientras preparabas tu solicitud.** |
+| Tasa cambiada al registrar | **La tasa cambió mientras preparaba su solicitud.** Estos son los montos con la tasa de ahora. Revíselos antes de continuar. |
+| Tarifa cambiada al registrar | **La tarifa cambió mientras preparaba su solicitud.** |
 
 ### Cobros y solicitud
 
 | Caso | Mensaje |
 | --- | --- |
-| Cifra según los billetes de la caja | La cifra que recibes la confirma la caja al entregarte el dinero. Si no tiene los billetes exactos, puede redondearla hacia abajo o pagarte una parte en pesos cubanos (CUP). |
-| Carné en caja | **Presenta tu carné de identidad en caja.** El trabajador confirmará tu identidad y fotografiará tu carné por las dos caras antes de entregarte el efectivo. Sin el carné no se puede entregar. |
+| Cifra según los billetes de la caja | La cifra que recibe la confirma la caja al entregarle el dinero. Si no tiene los billetes exactos, puede redondearla hacia abajo o pagarle una parte en pesos cubanos (CUP). |
+| Carné en caja | **Presente su carné de identidad en caja.** El trabajador confirmará su identidad y fotografiará su carné por las dos caras antes de entregarle el efectivo. Sin el carné no se puede entregar. |
 | Remesa o giro no encontrado | Remesa no encontrada / Giro no encontrado |
-| Fallo de impresión | **No se pudo imprimir.** Tu solicitud sigue siendo válida. Anota el código o tómale una foto y preséntalo en caja. |
+| Fallo de impresión | **No se pudo imprimir.** Su solicitud sigue siendo válida. Anote el código o tómele una foto y preséntelo en caja. |
 
 Los motivos de rechazo que ve el trabajador al buscar la solicitud están en el FRD de Worker, **FR-SOL-3**.

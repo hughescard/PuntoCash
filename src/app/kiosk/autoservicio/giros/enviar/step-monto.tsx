@@ -28,14 +28,14 @@ const FORMAS = [
   {
     valor: "llegar",
     titulo: "Sé cuánto debe recibir",
-    detalle: "La tarifa se suma a lo que entregas.",
+    detalle: "La tarifa se suma a lo que entrega.",
     campo: "Monto que recibe el beneficiario",
   },
   {
     valor: "enviar",
     titulo: "Sé cuánto voy a entregar",
-    detalle: "La tarifa se descuenta de lo que entregas.",
-    campo: "Monto que entregas",
+    detalle: "La tarifa se descuenta de lo que entrega.",
+    campo: "Monto que entrega",
   },
 ] as const;
 
@@ -77,7 +77,7 @@ export function StepMonto({
   return (
     <div className="flex flex-col gap-6">
       {cotizacionCambiada ? (
-        <Alert variant="warning" title="La tarifa cambió mientras preparabas tu solicitud">
+        <Alert variant="warning" title="La tarifa cambió mientras preparaba su solicitud">
           Esta es la cuenta con la tarifa de ahora. Revísala antes de continuar.
         </Alert>
       ) : null}
@@ -91,7 +91,7 @@ export function StepMonto({
             >
               <Send className="size-[18px]" />
             </span>
-            <h2 className="text-card-title text-text-primary">¿Cuánto vas a enviar?</h2>
+            <h2 className="text-card-title text-text-primary">¿Cuánto va a enviar?</h2>
           </div>
 
           <div className="mt-6 max-w-md">
@@ -188,8 +188,8 @@ export function CuentaDelGiro({ cotizacion: c, currency }: { cotizacion: Cotizac
         </Fila>
         {c.vuelto > 0 ? (
           <p className="rounded-control bg-surface-subtle px-4 py-3 text-body-sm text-text-secondary">
-            De los {m(c.entrega)} que entregas se te devuelven {m(c.vuelto)}
-            {c.siguiente ? `: con un giro de ${m(c.siguiente.giro)} tendrías que entregar ${m(c.siguiente.total)}` : ""}.
+            De los {m(c.entrega)} que entrega se le devuelven {m(c.vuelto)}
+            {c.siguiente ? `: con un giro de ${m(c.siguiente.giro)} tendría que entregar ${m(c.siguiente.total)}` : ""}.
           </p>
         ) : null}
       </CardContent>

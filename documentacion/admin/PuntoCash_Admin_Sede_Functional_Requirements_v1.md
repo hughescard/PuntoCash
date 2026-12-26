@@ -1,5 +1,5 @@
 # PuntoCash — Administración de sede
-## Documento de Requisitos Funcionales (FRD) · v9.8
+## Documento de Requisitos Funcionales (FRD) · v9.9
 
 **Alcance:** la consola de administración de sede, `/admin`. No cubre la consola de PuntoCash (`/super-admin`).
 
@@ -29,6 +29,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 9.9 | 25/12/2026 | **Manual de marca v1.4.** (1) **Bloqueo por inactividad** a los 10 minutos (**FR-AD-ACC-12**, nuevo). (2) **Fechas** `05/12/2026` y `05/12/2026 14:05` en pantallas, reportes y nombre de la jornada, por **FR-FMT-2** de Worker. El horario de la sede sigue en 12 horas (**FR-AD-SEDE-14**), porque lo lee el público. (3) El logotipo de los reportes deja de llevar «CASA DE CAMBIO»; cabecera de tabla crema |
 | 9.8 | 25/12/2026 | **Formato de las cifras.** `1,250.00 USD` y `318.00`, en pantallas y en los reportes exportados, por **FR-FMT-1** y **FR-FMT-6** de Worker 2.14. Tasas y límites de alerta leen lo tecleado según **FR-FMT-8**: «1,250» son mil doscientos cincuenta, no 1.25 |
 | 9.7 | 21/12/2026 | **Avisos de tarifa también a las sedes suspendidas.** Se avisa a toda sede **no cerrada** —activa o suspendida— con Giros y esa moneda: una suspendida que se reactiva tiene que saber que la tarifa cambió mientras estaba parada. Las cerradas no los reciben (**FR-AD-TAR-5**) |
 | 9.6 | 02/12/2026 | **Quién resuelve una solicitud sin nadie de su empresa.** Con la sede todavía asignada, solo pasa a PuntoCash si el operador está suspendido: uno dado de baja ya no tiene sedes, y ninguno se queda sin administradores activos (**FR-AD-USR-13**; FRD de Super Admin **FR-SA-APR-1**) |
@@ -395,6 +396,16 @@ Rigen **FR-A11Y-1 a FR-A11Y-3** de `PuntoCash_Worker_Functional_Requirements.md`
 **Ver en la demo:** `lperez@cienfuegoscambio.cu`.
 
 ---
+
+**FR-AD-ACC-12 · Bloqueo por inactividad.** Tras **10 minutos** sin tocar el ratón, el teclado ni la pantalla, se tapa todo y se pide **solo la contraseña**, también en el teléfono. No se cierra la sesión: el segundo factor ya se pasó, y cerrarla obligaría a repetirlo varias veces al día y borraría lo que esté a medias.
+
+- Al desbloquear, la pantalla está **como se dejó**, con la operación o el formulario a medias.
+- La pantalla bloqueada no deja ver nada de lo que hay debajo. Muestra el nombre de la persona, el campo de contraseña, «Desbloquear» y «Cerrar sesión», y avisa de que cerrar sesión pierde lo que esté a medias.
+- **Recargar la página no la desbloquea.** Tampoco volver a abrir el navegador con la sesión viva, ni despertar un equipo que pasó dormido más de 10 minutos.
+- Una contraseña equivocada dice cuántos intentos quedan. Al **quinto** fallo seguido se cierra la sesión.
+- Si mientras tanto la cuenta dejó de poder entrar, desbloquear lleva al acceso.
+- La actividad y el bloqueo valen para todas las pestañas de la consola en ese navegador.
+- **Servidor:** mientras la sesión esté bloqueada rechaza las lecturas y las escrituras; no basta con tapar la pantalla.
 
 ### 2.2 Recuperación de contraseña — `/admin/recuperar-acceso`
 
@@ -2460,7 +2471,7 @@ Datos de cada jornada:
 | Cierre forzado | Solo en un cierre forzado (**FR-AD-JOR-14**) |
 | Movimientos | El libro de movimientos (**FR-AD-JOR-5**) |
 
-**Nombre de la jornada.** Caja, trabajador y día de apertura, con este formato: «Caja 01 · Lidia Gómez · 20 oct 2026». Es el nombre de la jornada en toda la consola.
+**Nombre de la jornada.** Caja, trabajador y día de apertura, con este formato: «Caja 01 · Lidia Gómez · 20/10/2026». Es el nombre de la jornada en toda la consola.
 
 **FR-AD-JOR-21 · Billetes y monedas.** Por moneda, una fila por denominación con cantidad y subtotal, y el total. Lo que no está desglosado sale como «Sin desglosar». En una jornada abierta es lo que hay ahora; en una cerrada, lo que quedó al cerrar.
 
@@ -3111,7 +3122,7 @@ El volumen de lo operado por las sedes en un periodo. **Solo lectura.**
 | Definición de volumen | En una frase |
 | Cortes | Cada uno con su tabla |
 
-**Tablas.** Cabecera gris claro; divisores horizontales finos; sin líneas verticales; cifras a la derecha; «—» donde no hubo nada; fila de total donde sumar tiene sentido, nunca entre divisas (no la lleva «Cambio de moneda por divisa»).
+**Tablas.** Cabecera crema; divisores horizontales finos; sin líneas verticales; cifras a la derecha; «—» donde no hubo nada; fila de total donde sumar tiene sentido, nunca entre divisas (no la lleva «Cambio de moneda por divisa»).
 
 **PDF.**
 
@@ -3507,7 +3518,7 @@ Amplía el Apéndice A del FRD de Worker.
 | **Trabajador** | El empleado de mostrador. Pertenece a una sede, no a una caja |
 | **Credencial inicial** | La contraseña que se entrega al dar de alta a un trabajador o un usuario. Se muestra una sola vez. Regenerarla es un restablecimiento |
 | **Asistencia de acceso** | La pantalla con la que se corrige el correo de verificación de un trabajador que no recibe su código |
-| **Jornada** | La sesión de trabajo de una caja, de la apertura al cierre. Se nombra «{caja} · {trabajador} · {día de apertura}»: «Caja 01 · Lidia Gómez · 20 oct 2026» |
+| **Jornada** | La sesión de trabajo de una caja, de la apertura al cierre. Se nombra «{caja} · {trabajador} · {día de apertura}»: «Caja 01 · Lidia Gómez · 20/10/2026» |
 | **Cierre** | El conteo del efectivo al terminar la jornada, moneda por moneda, con motivo para lo que no cuadra |
 | **Cierre forzado** | El cierre que hace el administrador en una jornada abierta, sin contar el efectivo. Queda pendiente de conciliar hasta la apertura siguiente (§12.3, §12.5) |
 | **Solicitud de aprobación** | Una diferencia de efectivo registrada por un trabajador que espera la decisión de la administración |

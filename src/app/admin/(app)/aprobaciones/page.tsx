@@ -10,7 +10,7 @@ import { getAdminSession } from "@/features/admin/session-server";
 import { sedesVisibles } from "@/features/admin/session";
 import { TIPO_DE_SOLICITUD } from "@/features/network/aprobaciones";
 import { redEnAlcance } from "@/features/network/scoped-reads";
-import { diaEnCuba, fechaCorta, hora } from "../jornadas/formato";
+import { diaEnCuba, fechaYHora } from "../jornadas/formato";
 import { antiguedad } from "./formato";
 import { AprobacionesList, type SolicitudRow } from "./aprobaciones-list";
 
@@ -56,7 +56,7 @@ export default async function AdminAprobacionesPage({
     tipo: s.tipo,
     tipoLabel: TIPO_DE_SOLICITUD[s.tipo],
     dia: diaEnCuba(s.fechaHora),
-    fecha: `${fechaCorta(s.fechaHora)} · ${hora(s.fechaHora)}`,
+    fecha: fechaYHora(s.fechaHora),
     sede: sede.name,
     cajaId: s.registerId,
     caja: s.cajaNombre,
@@ -68,7 +68,7 @@ export default async function AdminAprobacionesPage({
     antiguedad: antiguedad(s.fechaHora, ahora),
     estado: s.estado,
     resolucion: s.resolucion
-      ? { por: s.resolucion.por, fecha: `${fechaCorta(s.resolucion.at)} · ${hora(s.resolucion.at)}` }
+      ? { por: s.resolucion.por, fecha: fechaYHora(s.resolucion.at) }
       : null,
   }));
 

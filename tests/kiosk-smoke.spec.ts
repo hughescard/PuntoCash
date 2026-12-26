@@ -25,7 +25,7 @@ import { sinDesbordamientoHorizontal } from "./admin-helpers";
 
 /** Las siete pantallas tras el gate, con el `h1` que presenta cada una. */
 const AUTOSERVICIO = [
-  { href: "/kiosk/autoservicio", titulo: "¿Qué deseas hacer hoy?" },
+  { href: "/kiosk/autoservicio", titulo: "¿Qué desea hacer hoy?" },
   { href: "/kiosk/autoservicio/cambio-moneda", titulo: "Cambio de moneda" },
   { href: "/kiosk/autoservicio/giros", titulo: "Giros" },
   { href: "/kiosk/autoservicio/giros/cobrar", titulo: "Cobrar giro" },
@@ -53,7 +53,7 @@ test.describe("un kiosco sin vincular", () => {
 
     const html = await respuesta.text();
     expect(html, "la pantalla de vinculación no venía en el HTML del servidor").toContain(VINCULACION);
-    expect(html, "el flujo se mandó a un kiosco sin vincular").not.toContain("Elige las monedas y el monto");
+    expect(html, "el flujo se mandó a un kiosco sin vincular").not.toContain("Elija las monedas y el monto");
   });
 
   test("ninguna de las siete pantallas llega a representarse", async ({ page }) => {
@@ -120,7 +120,7 @@ test.describe("un kiosco vinculado a su sede", () => {
     expect(respuesta.status()).toBe(200);
 
     const html = await respuesta.text();
-    expect(html, "el catálogo no venía en el HTML del servidor").toContain("¿Qué deseas hacer hoy?");
+    expect(html, "el catálogo no venía en el HTML del servidor").toContain("¿Qué desea hacer hoy?");
     expect(html, "un kiosco vinculado pasó por la pantalla de vinculación").not.toContain(VINCULACION);
   });
 
@@ -214,6 +214,31 @@ test.describe("un kiosco vinculado a su sede", () => {
     await continuar.click();
     await expect(aviso).toBeHidden();
     await expect(carne).not.toHaveAttribute("aria-invalid", "true");
+  });
+
+  test("a los 45 s pregunta y a los 60 s vuelve al inicio sin lo escrito", async ({ page }) => {
+    await page.clock.install();
+    await page.goto("/kiosk/autoservicio/remesas");
+    const codigo = page.getByRole("textbox").first();
+    await codigo.fill("RM-7X82");
+    const aviso = page.getByRole("dialog", { name: "¿Sigue ahí?" });
+    await page.clock.runFor(40_000);
+    await expect(aviso).toBeHidden();
+    await page.clock.runFor(8_000);
+    await expect(aviso).toBeVisible();
+
+    /* Seguir deja todo como estaba y vuelve a contar desde cero. */
+    await aviso.getByRole("button", { name: "Sí, continuar" }).click();
+    await expect(aviso).toBeHidden();
+    await expect(codigo).toHaveValue("RM-7X82");
+    await page.clock.runFor(40_000);
+    await expect(aviso).toBeHidden();
+
+    await page.clock.runFor(22_000);
+    await expect(page).toHaveURL(/\/kiosk\/autoservicio$/);
+    await expect(page.getByRole("heading", { name: "¿Qué desea hacer hoy?" })).toBeVisible();
+    await page.clock.runFor(70_000);
+    await expect(aviso).toBeHidden();
   });
 });
 

@@ -109,7 +109,7 @@ export function RemesasAutoservicioFlow(): React.JSX.Element {
         <TicketRow label="Monto a cobrar">
           {formatMoney({ amount: remittance.deliveryAmount, currency: remittance.payoutCurrency })}
         </TicketRow>
-        <TicketRow label="Trae">Tu carné de identidad</TicketRow>
+        <TicketRow label="Traiga">Su carné de identidad</TicketRow>
       </KioskRequestTicket>
     );
   }
@@ -118,8 +118,8 @@ export function RemesasAutoservicioFlow(): React.JSX.Element {
     return (
       <div className="flex flex-col gap-6">
         <FlowHeader
-          title="Revisa tu remesa"
-          description="Confirma que estos datos son correctos antes de generar tu código."
+          title="Revise su remesa"
+          description="Confirme que estos datos son correctos antes de generar su código."
           onCancel={requestCancel}
         />
 
@@ -137,8 +137,8 @@ export function RemesasAutoservicioFlow(): React.JSX.Element {
           </CardContent>
         </Card>
 
-        <Alert variant="info" title="Presenta tu carné de identidad en caja">
-          El trabajador confirmará tu identidad y fotografiará tu carné por las dos caras antes de entregarte el
+        <Alert variant="info" title="Presente su carné de identidad en caja">
+          El trabajador confirmará su identidad y fotografiará su carné por las dos caras antes de entregarle el
           efectivo. Sin el carné no se puede entregar.
         </Alert>
 
@@ -164,7 +164,7 @@ export function RemesasAutoservicioFlow(): React.JSX.Element {
     <div className="flex flex-col gap-6">
       <FlowHeader
         title="Cobrar remesa"
-        description="Introduce el código que te dieron para localizar tu remesa."
+        description="Introduzca el código que le dieron para localizar su remesa."
         onCancel={requestCancel}
       />
 
@@ -202,7 +202,7 @@ export function RemesasAutoservicioFlow(): React.JSX.Element {
 
               {notFound ? (
                 <Alert id="remesa-code-error" variant="error" title="Remesa no encontrada">
-                  Verifica el código e inténtalo nuevamente.
+                  Verifique el código e inténtelo nuevamente.
                 </Alert>
               ) : null}
 
@@ -220,8 +220,8 @@ export function RemesasAutoservicioFlow(): React.JSX.Element {
             <CardTitle>¿Dónde consigo el código?</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 pt-0">
-            <CheckItem>La persona que te envió el dinero te lo comparte al crear la remesa.</CheckItem>
-            <CheckItem>El código es tu única credencial: no lo compartas con nadie más.</CheckItem>
+            <CheckItem>La persona que le envió el dinero se lo comparte al crear la remesa.</CheckItem>
+            <CheckItem>El código es su única credencial: no lo comparta con nadie más.</CheckItem>
           </CardContent>
         </Card>
       </div>

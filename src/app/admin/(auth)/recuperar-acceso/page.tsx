@@ -37,7 +37,7 @@ export default function AdminRecuperarAccesoPage() {
         {/* Por debajo del punto de ruptura el panel de marca se oculta, así que
             la marca sigue necesitando aparecer en la superficie de trabajo. */}
         <div className="mb-10 flex justify-center lg:hidden">
-          <Logo size="md" showDescriptor />
+          <Logo size="md" />
         </div>
 
         <div className="m-auto w-full max-w-[28rem]">

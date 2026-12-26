@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { Alert, Button, Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui";
+import { usePantallaBloqueada } from "@/components/patterns/bloqueo-de-pantalla";
 import { formatDateTime } from "@/lib/format";
 import { useVistaDeCaja } from "@/features/worker/caja-context";
 import { hayCierreForzadoAction, verCierreForzadoAction } from "@/app/worker/_actions";
@@ -47,8 +48,10 @@ export function AvisoDeCierreForzado(): React.JSX.Element | null {
     };
   }, [vigilando, router]);
 
+  const bloqueada = usePantallaBloqueada();
   const f = v.cierreForzadoPropio;
-  if (!f) return null;
+  /* Con la pantalla bloqueada no se enseña nada: sale al desbloquear. */
+  if (!f || bloqueada) return null;
 
   async function entendido() {
     setEnviando(true);

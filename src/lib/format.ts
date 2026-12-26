@@ -201,8 +201,9 @@ export function formatCurrencyOption(code: string, name: string): string {
 /**
  * Date and time for financial operation records and tickets (§21).
  *
- * PuntoCash's canonical operation timestamp is "dd/MM/yyyy · HH:mm" —
- * zero-padded day/month, four-digit year, 24-hour time, joined with " · ".
+ * PuntoCash's canonical operation timestamp is "dd/MM/yyyy HH:mm" —
+ * zero-padded day/month, four-digit year, 24-hour time. Es la única forma de
+ * escribir una fecha en PuntoCash, sola o con su hora.
  * `Intl.DateTimeFormat`'s locale-driven "short" styles do not guarantee this
  * (es-ES renders a 2-digit year and a comma separator: "18/8/26, 12:13"), so
  * the parts are read individually and assembled explicitly instead.
@@ -216,11 +217,35 @@ export function formatDateTime(value: Date): string {
   const hours = pad(value.getHours());
   const minutes = pad(value.getMinutes());
 
-  return `${day}/${month}/${year} · ${hours}:${minutes}`;
+  return `${day}/${month}/${year} ${hours}:${minutes}`;
 }
 
+/** «05/12/2026». */
 export function formatDate(value: Date): string {
-  return new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium" }).format(value);
+  return formatDateTime(value).slice(0, 10);
+}
+
+/** «14:05», 24 h. */
+export function formatTime(value: Date): string {
+  return formatDateTime(value).slice(11);
+}
+
+/**
+ * Lo mismo en hora de Cuba, sea cual sea la zona del equipo que mira.
+ * «05/12/2026 14:05».
+ */
+export function fechaYHoraEnCuba(value: Date): string {
+  const partes = new Intl.DateTimeFormat("es-ES", {
+    timeZone: "America/Havana",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(value);
+  const de = (tipo: Intl.DateTimeFormatPartTypes) => partes.find((p) => p.type === tipo)?.value ?? "";
+  return `${de("day")}/${de("month")}/${de("year")} ${de("hour")}:${de("minute")}`;
 }
 
 /**
@@ -228,7 +253,7 @@ export function formatDate(value: Date): string {
  *
  * `new Date("1990-01-01")` is parsed as UTC midnight, which in any negative
  * offset renders as the previous day — a date of birth would display as
- * 31 dic 1989. Calendar dates carry no timezone, so they are built from parts.
+ * 31/12/1989. Calendar dates carry no timezone, so they are built from parts.
  */
 export function parseIsoDate(value: string): Date {
   const [year, month, day] = value.split("-").map(Number);

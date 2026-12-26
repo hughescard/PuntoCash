@@ -17,37 +17,28 @@ import { cn } from "@/lib/utils";
  */
 export type AlertVariant = "success" | "warning" | "error" | "info";
 
-/*
- * Geometry follows the approved brand sheet (§7 "Estados"): a softly tinted
- * panel with a uniform hairline border of the same hue and a 12px radius. There
- * is no heavy left rail — that was an invention, and it read as a different
- * system from the reference.
- */
+/* Franja izquierda en el color base, radio 8 e interior de 16 (§18). */
 const alertVariants = cva(
-  ["flex gap-3 rounded-card border px-4 py-3.5", "[&_svg]:size-5 [&_svg]:shrink-0"],
+  "flex gap-3 rounded-control border-l-4 p-4 [&_svg]:size-5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        success: "border-success-border bg-success-subtle",
-        warning: "border-warning-border bg-warning-subtle",
-        error: "border-error-border bg-error-subtle",
-        info: "border-info-border bg-info-subtle",
+        success: "border-success bg-success-subtle",
+        warning: "border-warning bg-warning-subtle",
+        error: "border-error bg-error-subtle",
+        info: "border-info bg-info-subtle",
       },
     },
     defaultVariants: { variant: "info" },
   },
 );
 
-/*
- * The brand sheet draws every state glyph as a circled outline (§6), in the
- * same colour as the title — one colour per state inside the panel, rather than
- * a vivid glyph beside a darker heading.
- */
+/* El icono va en el color base; el título, en el color de texto del estado. */
 const alertIcon = {
-  success: { Icon: CheckCircle2, className: "text-success-foreground" },
-  warning: { Icon: AlertTriangle, className: "text-warning-foreground" },
-  error: { Icon: XCircle, className: "text-error-foreground" },
-  info: { Icon: Info, className: "text-info-foreground" },
+  success: { Icon: CheckCircle2, className: "text-success" },
+  warning: { Icon: AlertTriangle, className: "text-warning" },
+  error: { Icon: XCircle, className: "text-error" },
+  info: { Icon: Info, className: "text-info" },
 } as const;
 
 const alertTitleColor = {

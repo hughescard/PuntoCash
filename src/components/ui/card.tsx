@@ -35,7 +35,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(function Card(
         /* Gold reads as a hairline accent, never as a filled surface (§3).
            Secondary text darkens on cream so it still clears AA (§20). */
         tone === "accent" &&
-          "border-accent-border bg-surface-brand [--color-text-secondary:var(--color-text-secondary-strong)]",
+          "border-accent-border bg-surface-brand",
         className,
       )}
       {...props}

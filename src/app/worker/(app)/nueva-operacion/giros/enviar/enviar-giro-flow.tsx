@@ -878,8 +878,8 @@ function GiroDatosSection({
                 aria-label={`Moneda: ${selectedEntry ? `${selectedEntry.code} — ${selectedEntry.name}` : "Selecciona una moneda"}`}
                 onClick={() => setPickerOpen((prev) => !prev)}
                 className={cn(
-                  "flex h-control w-full items-center justify-between gap-3 rounded-control border bg-surface px-4 text-left text-body text-text-primary transition-[border-color,box-shadow] duration-(--duration-fast) ease-(--ease-standard) outline-none hover:border-border-strong focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20",
-                  errors.senderCurrency ? "border-error" : "border-border",
+                  "pc-campo flex h-control w-full items-center justify-between gap-3 px-4 text-left text-body",
+                  errors.senderCurrency && "pc-campo--error",
                 )}
               >
                 {selectedEntry ? (

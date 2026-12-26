@@ -10,7 +10,7 @@ import { OPERATORS } from "@/features/network/operators";
 import { operadorVigenteEn } from "@/features/network/assignments";
 import type { OperacionDeRed } from "@/features/network/operaciones";
 import { getSuperAdminSession } from "@/features/super-admin/session-server";
-import { diaEnCuba, fechaCorta, hora } from "@/app/admin/(app)/jornadas/formato";
+import { diaEnCuba, fechaYHora } from "@/app/admin/(app)/jornadas/formato";
 import { OperacionesDeRedList, type OperacionDeRedRow } from "./operaciones-list";
 
 export const metadata: Metadata = {
@@ -51,7 +51,7 @@ export default async function SuperAdminOperacionesPage({
       return {
         codigo: o.codigo,
         dia: diaEnCuba(o.fechaHora),
-        fecha: `${fechaCorta(o.fechaHora)} · ${hora(o.fechaHora)}`,
+        fecha: fechaYHora(o.fechaHora),
         fechaHora: o.fechaHora,
         sedeId: sede.id,
         sede: sede.name,

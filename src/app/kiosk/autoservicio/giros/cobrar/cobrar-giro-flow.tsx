@@ -104,7 +104,7 @@ export function CobrarGiroAutoservicioFlow(): React.JSX.Element {
         <TicketRow label="Monto a cobrar">
           {formatMoney({ amount: transfer.deliveryAmount, currency: transfer.payoutCurrency })}
         </TicketRow>
-        <TicketRow label="Trae">Tu carné de identidad</TicketRow>
+        <TicketRow label="Traiga">Su carné de identidad</TicketRow>
       </KioskRequestTicket>
     );
   }
@@ -113,8 +113,8 @@ export function CobrarGiroAutoservicioFlow(): React.JSX.Element {
     return (
       <div className="flex flex-col gap-6">
         <FlowHeader
-          title="Revisa tu giro"
-          description="Confirma que estos datos son correctos antes de generar tu código."
+          title="Revise su giro"
+          description="Confirme que estos datos son correctos antes de generar su código."
           onCancel={requestCancel}
         />
 
@@ -132,8 +132,8 @@ export function CobrarGiroAutoservicioFlow(): React.JSX.Element {
           </CardContent>
         </Card>
 
-        <Alert variant="info" title="Presenta tu carné de identidad en caja">
-          El trabajador confirmará tu identidad y fotografiará tu carné por las dos caras antes de entregarte el
+        <Alert variant="info" title="Presente su carné de identidad en caja">
+          El trabajador confirmará su identidad y fotografiará su carné por las dos caras antes de entregarle el
           efectivo. Sin el carné no se puede entregar.
         </Alert>
 
@@ -159,7 +159,7 @@ export function CobrarGiroAutoservicioFlow(): React.JSX.Element {
     <div className="flex flex-col gap-6">
       <FlowHeader
         title="Cobrar giro"
-        description="Introduce el código que te dio el remitente para localizar tu giro."
+        description="Introduzca el código que le dio el remitente para localizar su giro."
         onCancel={requestCancel}
       />
 
@@ -197,7 +197,7 @@ export function CobrarGiroAutoservicioFlow(): React.JSX.Element {
 
               {notFound ? (
                 <Alert id="giro-code-error" variant="error" title="Giro no encontrado">
-                  Verifica el código e inténtalo nuevamente.
+                  Verifique el código e inténtelo nuevamente.
                 </Alert>
               ) : null}
 
@@ -215,8 +215,8 @@ export function CobrarGiroAutoservicioFlow(): React.JSX.Element {
             <CardTitle>¿Dónde consigo el código?</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 pt-0">
-            <CheckItem>La persona que te envió el giro te lo comparte al registrarlo.</CheckItem>
-            <CheckItem>El código es tu única credencial: no lo compartas con nadie más.</CheckItem>
+            <CheckItem>La persona que le envió el giro se lo comparte al registrarlo.</CheckItem>
+            <CheckItem>El código es su única credencial: no lo comparta con nadie más.</CheckItem>
           </CardContent>
         </Card>
       </div>

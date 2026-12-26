@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     default: "PuntoCash",
     template: "%s · PuntoCash",
   },
-  description: "PuntoCash — Casa de cambio. Plataforma de servicios financieros.",
+  description: "PuntoCash — Plataforma de servicios financieros.",
   /* Heredado por todas las pantallas. Cada una lo declaraba por su cuenta —
      cincuenta y tres veces—, lo que hacía depender de que quien añada una
      pantalla se acuerde. Una pantalla operativa de un producto financiero

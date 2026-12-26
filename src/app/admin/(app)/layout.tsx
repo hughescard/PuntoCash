@@ -1,7 +1,10 @@
 import * as React from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { Alert } from "@/components/ui";
+import { BloqueoDePantalla } from "@/components/patterns/bloqueo-de-pantalla";
+import { BLOQUEO_COOKIE } from "@/features/auth/bloqueo";
 import { AppHeader, AppMain, AppShell } from "@/components/shell/app-shell";
 import { Logo } from "@/components/brand/logo";
 import { getAdminSession } from "@/features/admin/session-server";
@@ -12,6 +15,7 @@ import { AdminMobileNav } from "./admin-mobile-nav";
 import { AdminSidebar } from "./admin-sidebar";
 import { OlvidarAlcance } from "./scope-selector";
 import type { AdminNavBadges } from "./admin-nav";
+import { bloquearSesionAdmin, cerrarSesionAdmin, desbloquearSesionAdmin } from "../_actions";
 
 /**
  * Shell de la consola de administración — **FR-AD-SHELL-1**, manual §10.
@@ -67,55 +71,66 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
     equipos: cajasSinEquipo > 0 ? cajasSinEquipo : undefined,
   };
 
-  return (
-    <AppShell
-      fluid
-      header={
-        <>
-          <AppHeader
-            brand={
-              <>
-                <Logo variant="onDark" size="sm" className="lg:hidden" />
-                <Logo variant="onDark" size="md" className="hidden lg:inline-flex" />
-              </>
-            }
-            actions={<AdminIdentity session={session} />}
-          />
-          {/* En un teléfono el alcance no cabe en la cabecera y baja aquí, a
-              todo lo ancho, fuera del área que se desplaza. */}
-          <AdminScopeBar session={session} />
-        </>
-      }
-      /* **FR-AD-USR-11**: la sección de Usuarios solo existe para el
-         administrador principal, y la decisión se toma **aquí, en el
-         servidor**, al armar el menú. Ocultarla en el cliente habría dejado
-         el enlace en el HTML que llega al navegador. */
-      sidebar={<AdminSidebar badges={badges} verUsuarios={session.user.isPrincipal} />}
-      bottomBar={
-        <AdminMobileNav
-          badges={badges}
-          verUsuarios={session.user.isPrincipal}
-          fullName={session.user.fullName}
-          operatorName={session.operator.name}
-        />
-      }
-    >
-      <AppMain>
-        {/* La sede elegida dejó de estar asignada con la sesión abierta
-            (**FR-AD-SCOPE-6**): «la siguiente navegación vuelve a "Todas mis
-            sedes" y avisa». La siguiente navegación puede caer en cualquier
-            pantalla, así que el aviso vive aquí y no en Inicio — el alcance
-            lo resuelve este shell y el cambio no debe ocurrir en silencio. */}
-        {session.scopeDropped ? (
-          <Alert variant="warning" title="Ya no administras esa sede" className="mb-8">
-            La sede que tenías seleccionada dejó de estar a tu cargo, así que estás viendo de nuevo
-            todas tus sedes.
-            <OlvidarAlcance />
-          </Alert>
-        ) : null}
+  const bloqueada = (await cookies()).has(BLOQUEO_COOKIE);
 
-        {children}
-      </AppMain>
-    </AppShell>
+  return (
+    <BloqueoDePantalla
+      app="admin"
+      nombre={session.user.fullName}
+      bloqueadaAlCargar={bloqueada}
+      bloquear={bloquearSesionAdmin}
+      desbloquear={desbloquearSesionAdmin}
+      cerrarSesion={cerrarSesionAdmin}
+    >
+      <AppShell
+        fluid
+        header={
+          <>
+            <AppHeader
+              brand={
+                <>
+                  <Logo variant="onDark" size="sm" className="lg:hidden" />
+                  <Logo variant="onDark" size="md" className="hidden lg:inline-flex" />
+                </>
+              }
+              actions={<AdminIdentity session={session} />}
+            />
+            {/* En un teléfono el alcance no cabe en la cabecera y baja aquí, a
+                todo lo ancho, fuera del área que se desplaza. */}
+            <AdminScopeBar session={session} />
+          </>
+        }
+        /* **FR-AD-USR-11**: la sección de Usuarios solo existe para el
+           administrador principal, y la decisión se toma **aquí, en el
+           servidor**, al armar el menú. Ocultarla en el cliente habría dejado
+           el enlace en el HTML que llega al navegador. */
+        sidebar={<AdminSidebar badges={badges} verUsuarios={session.user.isPrincipal} />}
+        bottomBar={
+          <AdminMobileNav
+            badges={badges}
+            verUsuarios={session.user.isPrincipal}
+            fullName={session.user.fullName}
+            operatorName={session.operator.name}
+          />
+        }
+      >
+        <AppMain>
+          {/* La sede elegida dejó de estar asignada con la sesión abierta
+              (**FR-AD-SCOPE-6**): «la siguiente navegación vuelve a "Todas mis
+              sedes" y avisa». La siguiente navegación puede caer en cualquier
+              pantalla, así que el aviso vive aquí y no en Inicio — el alcance
+              lo resuelve este shell y el cambio no debe ocurrir en silencio. */}
+          {session.scopeDropped ? (
+            <Alert variant="warning" title="Ya no administras esa sede" className="mb-8">
+              La sede que tenías seleccionada dejó de estar a tu cargo, así que estás viendo de nuevo
+              todas tus sedes.
+              <OlvidarAlcance />
+            </Alert>
+          ) : null}
+
+          {children}
+        </AppMain>
+      </AppShell>
+    </BloqueoDePantalla>
   );
 }

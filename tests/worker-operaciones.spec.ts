@@ -12,7 +12,7 @@ test.use({ historial: true });
  * recorrido completos hasta que la tabla ya está filtrada.
  */
 function cellDate(cell: string): Date {
-  const [day, month, year] = cell.split(" · ")[0]!.split("/");
+  const [day, month, year] = cell.split(" ")[0]!.split("/");
   return new Date(Number(year), Number(month) - 1, Number(day));
 }
 
@@ -117,7 +117,7 @@ test.describe("worker operaciones — Importe formatting", () => {
   });
 
   test("formats date and time as dd/MM/yyyy · HH:mm", async ({ page }) => {
-    await expect(page.getByRole("cell", { name: /^\d{2}\/\d{2}\/\d{4} · \d{2}:\d{2}$/ }).first()).toBeVisible();
+    await expect(page.getByRole("cell", { name: /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/ }).first()).toBeVisible();
   });
 
   test("shows currency flags as aria-hidden SVGs, never emoji", async ({ page }) => {
@@ -324,8 +324,8 @@ test.describe("worker operaciones — custom date range", () => {
       })
       .toBe(true);
     // The boundary dates themselves are included, not excluded.
-    await expect(page.getByRole("cell", { name: "15/08/2026 · 10:00", exact: true })).toBeVisible();
-    await expect(page.getByRole("cell", { name: "17/08/2026 · 10:00", exact: true })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "15/08/2026 10:00", exact: true })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "17/08/2026 10:00", exact: true })).toBeVisible();
   });
 
   test("Desde alone filters from that date onward", async ({ page }) => {

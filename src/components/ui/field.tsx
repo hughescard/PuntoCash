@@ -114,7 +114,7 @@ export function Field({
           role="alert"
           className="flex items-start gap-1.5 text-caption text-error-foreground"
         >
-          <AlertCircle className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+          <AlertCircle className="mt-px size-4 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </p>
       ) : description ? (

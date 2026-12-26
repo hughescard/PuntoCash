@@ -10,7 +10,7 @@ import { getKiosco } from "@/features/kiosk/sesion-servidor";
 
 export const metadata: Metadata = {
   title: "Autoservicio",
-  description: "Elige lo que deseas hacer hoy en PuntoCash.",
+  description: "Elija lo que desea hacer hoy en PuntoCash.",
   robots: { index: false, follow: false },
 };
 
@@ -38,7 +38,7 @@ export default async function KioskAutoservicioHome(): Promise<React.JSX.Element
         <p className="text-overline uppercase text-text-secondary">PuntoCash · Autoservicio</p>
         <h1 className="mt-3 text-screen-title text-text-primary">El autoservicio no está disponible</h1>
         <p className="mt-3 max-w-xl text-body text-text-secondary">
-          Esta sucursal no ofrece servicios desde el kiosco en este momento. Consulta al personal de la sucursal.
+          Esta sucursal no ofrece servicios desde el kiosco en este momento. Consulte al personal de la sucursal.
         </p>
       </div>
     );
@@ -47,9 +47,9 @@ export default async function KioskAutoservicioHome(): Promise<React.JSX.Element
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col items-center py-8 text-center">
       <p className="text-overline uppercase text-text-secondary">PuntoCash · Autoservicio</p>
-      <h1 className="mt-3 text-screen-title text-text-primary">¿Qué deseas hacer hoy?</h1>
+      <h1 className="mt-3 text-screen-title text-text-primary">¿Qué desea hacer hoy?</h1>
       <p className="mt-3 max-w-xl text-body text-text-secondary">
-        Toca un servicio para comenzar. Al final recibirás un código para completarlo en caja.
+        Toque un servicio para comenzar. Al final recibirá un código para completarlo en caja.
       </p>
 
       {/* Primero lo que se hace; debajo, lo que solo se consulta. Con cinco

@@ -47,7 +47,7 @@ export function GraficoPorDia({
             <select
               value={moneda}
               onChange={(e) => setMoneda(e.target.value)}
-              className="h-control rounded-control border border-border bg-surface px-4 text-body font-normal text-text-primary outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+              className="pc-campo h-control px-4 text-body font-normal"
             >
               {monedas.map((m) => (
                 <option key={m} value={m}>
@@ -130,7 +130,7 @@ export function GraficoPorDia({
               <span key={d.key} className="flex-1 truncate text-center text-caption text-text-secondary">
                 {i % cada === 0 ? (
                   <>
-                    <span className="sm:hidden">{corto(d.titulo).split(" ")[0]}</span>
+                    <span className="sm:hidden">{corto(d.titulo).split("/")[0]}</span>
                     <span className="hidden sm:inline">{corto(d.titulo)}</span>
                   </>
                 ) : null}
@@ -151,8 +151,7 @@ function escala(max: number): number {
   return 10 * p;
 }
 
-/** «lun 19 oct 2026» → «19 oct». */
+/** «lun 19/10/2026» → «19/10». */
 function corto(dia: string): string {
-  const partes = dia.split(" ");
-  return partes.length >= 3 ? `${partes[1]} ${partes[2]}` : dia;
+  return /(\d{2}\/\d{2})\/\d{4}$/.exec(dia)?.[1] ?? dia;
 }

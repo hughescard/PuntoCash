@@ -1,7 +1,7 @@
 import { AUDIT_EVENTS, type AuditEvent } from "@/features/network/audit";
 import { OPERATORS } from "@/features/network/operators";
 import { SEDES } from "@/features/network/sedes";
-import { diaEnCuba, fechaCorta, hora } from "@/app/admin/(app)/jornadas/formato";
+import { diaEnCuba, fechaYHora } from "@/app/admin/(app)/jornadas/formato";
 import { areaDeEvento, ETIQUETA_DE_ROL, etiquetaDeEvento } from "./etiquetas";
 import type { FilaDeAuditoria } from "./filtro";
 
@@ -29,7 +29,7 @@ export function filaDeEvento(e: AuditEvent, principal = false): FilaDeAuditoria 
     id: e.id,
     cuando: e.at,
     dia: diaEnCuba(e.at),
-    fecha: `${fechaCorta(e.at)} · ${hora(e.at)}`,
+    fecha: fechaYHora(e.at),
     tipo: e.type,
     evento: etiquetaDeEvento(e.type),
     area: areaDeEvento(e.type),

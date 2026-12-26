@@ -23,9 +23,9 @@ import { formatAmount, formatAppliedRateLine, parseAmountInput } from "@/lib/for
 import type { ExchangeQuote } from "@/features/exchange/quote";
 import type { ModoDeCambio } from "@/features/kiosk/cambio";
 
-const SOURCE_CURRENCY: FieldSpec = { id: "moneda-origen", label: "Moneda que entregas" };
+const SOURCE_CURRENCY: FieldSpec = { id: "moneda-origen", label: "Moneda que entrega" };
 const SOURCE_AMOUNT: FieldSpec = { id: "monto-entregar", label: "Monto a entregar" };
-const DEST_CURRENCY: FieldSpec = { id: "moneda-destino", label: "Moneda que recibes" };
+const DEST_CURRENCY: FieldSpec = { id: "moneda-destino", label: "Moneda que recibe" };
 const DEST_AMOUNT: FieldSpec = { id: "monto-recibir", label: "Monto a recibir" };
 
 function CurrencyOptions({ monedas }: { monedas: readonly { code: string; name: string }[] }) {
@@ -48,8 +48,8 @@ export function formatAppliedRate(quote: ExchangeQuote): string {
 }
 
 const MODOS = [
-  { valor: "cambiar", titulo: "Sé cuánto voy a entregar", detalle: "Escribes el monto que traes." },
-  { valor: "recibir", titulo: "Sé cuánto quiero recibir", detalle: "Te decimos cuánto tienes que entregar." },
+  { valor: "cambiar", titulo: "Sé cuánto voy a entregar", detalle: "Escriba el monto que trae." },
+  { valor: "recibir", titulo: "Sé cuánto quiero recibir", detalle: "Le decimos cuánto tiene que entregar." },
 ] as const;
 
 /**
@@ -120,7 +120,6 @@ export function StepDatos({
         tabIndex={-1}
         value={valor !== undefined ? formatAmount(valor) : "—"}
         numeric
-        className="bg-surface-subtle"
         suffix={<span className="border-l border-border py-2 pl-3">{currency}</span>}
       />
     </Field>
@@ -129,8 +128,8 @@ export function StepDatos({
   return (
     <div className="flex flex-col gap-6">
       {cotizacionCambiada ? (
-        <Alert variant="warning" title="La tasa cambió mientras preparabas tu solicitud">
-          Estos son los montos con la tasa de ahora. Revísalos antes de continuar.
+        <Alert variant="warning" title="La tasa cambió mientras preparaba su solicitud">
+          Estos son los montos con la tasa de ahora. Revíselos antes de continuar.
         </Alert>
       ) : null}
 

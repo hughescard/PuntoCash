@@ -190,7 +190,7 @@ export function Observaciones({ id, valor, onChange }: { id: string; valor: stri
         onChange={(e) => onChange(e.target.value.slice(0, OBSERVACIONES_MAX))}
         maxLength={OBSERVACIONES_MAX}
         rows={2}
-        className="w-full resize-none rounded-control border border-border bg-surface px-4 py-3 text-body outline-none hover:border-border-strong focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+        className="pc-campo w-full resize-none px-4 py-3 text-body"
       />
     </div>
   );

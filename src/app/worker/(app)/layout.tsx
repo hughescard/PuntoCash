@@ -1,6 +1,9 @@
 import * as React from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { BloqueoDePantalla } from "@/components/patterns/bloqueo-de-pantalla";
+import { BLOQUEO_COOKIE } from "@/features/auth/bloqueo";
 import { AppHeader, AppMain, AppShell } from "@/components/shell/app-shell";
 import { Logo } from "@/components/brand/logo";
 import { CajaProvider } from "@/features/worker/caja-context";
@@ -8,6 +11,7 @@ import { getVistaDeCaja } from "@/features/worker/sesion-servidor";
 import { AvisoDeCierreForzado } from "./aviso-de-cierre-forzado";
 import { WorkerIdentity } from "./worker-identity";
 import { WorkerSidebar } from "./worker-sidebar";
+import { bloquearSesionTrabajador, cerrarSesionTrabajador, desbloquearSesionTrabajador } from "../_actions";
 
 /**
  * Authenticated Worker shell — manual §10 "Estructura global de las aplicaciones".
@@ -23,29 +27,40 @@ export default async function WorkerAppLayout({ children }: { children: React.Re
   const vista = await getVistaDeCaja();
   if (!vista) redirect("/worker/login");
 
+  const bloqueada = (await cookies()).has(BLOQUEO_COOKIE);
+
   return (
-    <CajaProvider vista={vista}>
-      <AppShell
-        header={
-          <AppHeader
-            brand={<Logo variant="onDark" size="md" />}
-            actions={
-              <WorkerIdentity
-                worker={{
-                  fullName: vista.trabajador.fullName,
-                  initials: vista.trabajador.initials,
-                  caja: vista.caja.nombre,
-                  sede: vista.sede.nombre,
-                }}
-              />
-            }
-          />
-        }
-        sidebar={<WorkerSidebar />}
-      >
-        <AppMain>{children}</AppMain>
-      </AppShell>
-      <AvisoDeCierreForzado />
-    </CajaProvider>
+    <BloqueoDePantalla
+      app="worker"
+      nombre={vista.trabajador.fullName}
+      bloqueadaAlCargar={bloqueada}
+      bloquear={bloquearSesionTrabajador}
+      desbloquear={desbloquearSesionTrabajador}
+      cerrarSesion={cerrarSesionTrabajador}
+    >
+      <CajaProvider vista={vista}>
+        <AppShell
+          header={
+            <AppHeader
+              brand={<Logo variant="onDark" size="md" />}
+              actions={
+                <WorkerIdentity
+                  worker={{
+                    fullName: vista.trabajador.fullName,
+                    initials: vista.trabajador.initials,
+                    caja: vista.caja.nombre,
+                    sede: vista.sede.nombre,
+                  }}
+                />
+              }
+            />
+          }
+          sidebar={<WorkerSidebar />}
+        >
+          <AppMain>{children}</AppMain>
+        </AppShell>
+        <AvisoDeCierreForzado />
+      </CajaProvider>
+    </BloqueoDePantalla>
   );
 }

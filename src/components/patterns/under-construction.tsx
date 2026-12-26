@@ -53,7 +53,7 @@ export function UnderConstruction({
       <div className="flex w-full max-w-[32rem] flex-col items-center text-center">
         {embedded ? null : (
           <>
-            <Logo size="lg" showDescriptor />
+            <Logo size="lg" />
             {/* Gold hairline, echoing the sign-in brand panel. */}
             <span aria-hidden="true" className="mt-10 h-px w-24 bg-gold/50" />
           </>
