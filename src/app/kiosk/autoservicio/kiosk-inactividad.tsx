@@ -31,15 +31,12 @@ export function KioskInactividad(): React.JSX.Element | null {
   React.useEffect(() => {
     if (!activo) return;
     ultimo.current = Date.now();
-    let avisando = false;
 
-    /* Con el aviso abierto cualquier gesto cuenta como «sigo aquí». */
+    /* Con el aviso abierto manda `seguir`, al completarse el toque. Si el aviso
+       se quitara al apoyar el dedo, el toque terminaría sobre lo que hay
+       debajo y podría pulsar un botón que el cliente no veía. */
     const tocar = () => {
-      ultimo.current = Date.now();
-      if (avisando) {
-        avisando = false;
-        setQuedan(null);
-      }
+      if (Date.now() - ultimo.current < AVISO_MS) ultimo.current = Date.now();
     };
     const id = setInterval(() => {
       const quieto = Date.now() - ultimo.current;
@@ -47,7 +44,6 @@ export function KioskInactividad(): React.JSX.Element | null {
         clearInterval(id);
         router.replace(INICIO);
       } else if (quieto >= AVISO_MS) {
-        avisando = true;
         setQuedan(Math.ceil((REINICIO_MS - quieto) / 1000));
       }
     }, 1_000);
@@ -59,11 +55,17 @@ export function KioskInactividad(): React.JSX.Element | null {
     };
   }, [activo, ruta, router]);
 
+  const seguir = () => {
+    ultimo.current = Date.now();
+    setQuedan(null);
+  };
+
   if (!activo || quedan === null) return null;
 
   return (
-    <Dialog open onOpenChange={() => setQuedan(null)}>
-      <DialogContent hideClose size="md">
+    <Dialog open onOpenChange={seguir}>
+      {/* Tocar en cualquier parte cuenta como «sigo aquí», no solo el botón. */}
+      <DialogContent hideClose size="md" onClick={seguir}>
         <DialogHeader className="pb-5">
           <DialogTitle>¿Sigue ahí?</DialogTitle>
           <DialogDescription>
@@ -72,7 +74,7 @@ export function KioskInactividad(): React.JSX.Element | null {
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button type="button" size="lg" onClick={() => setQuedan(null)}>
+          <Button type="button" size="lg" onClick={seguir}>
             Sí, continuar
           </Button>
         </DialogFooter>

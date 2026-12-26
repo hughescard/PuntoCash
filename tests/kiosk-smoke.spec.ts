@@ -228,7 +228,13 @@ test.describe("un kiosco vinculado a su sede", () => {
     await expect(aviso).toBeVisible();
 
     /* Seguir deja todo como estaba y vuelve a contar desde cero. */
-    await aviso.getByRole("button", { name: "Sí, continuar" }).click();
+    const seguir = aviso.getByRole("button", { name: "Sí, continuar" });
+    /* Apoyar el dedo no lo quita: si no, el toque acabaría en lo de debajo. */
+    await seguir.hover();
+    await page.mouse.down();
+    await page.clock.runFor(1_000);
+    await expect(aviso).toBeVisible();
+    await page.mouse.up();
     await expect(aviso).toBeHidden();
     await expect(codigo).toHaveValue("RM-7X82");
     await page.clock.runFor(40_000);
