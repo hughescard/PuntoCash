@@ -1,5 +1,5 @@
 # PuntoCash — Aplicación Worker
-## Documento de Requisitos Funcionales (FRD) · v2.17
+## Documento de Requisitos Funcionales (FRD) · v2.18
 
 **Alcance:** la aplicación del trabajador de caja, `/worker`. No cubre el kiosco de autoservicio ni las consolas de administración.
 
@@ -29,6 +29,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.18 | 27/12/2026 | **Comprobante, tras imprimirlo en la térmica.** Más espacio entre renglones y 25 mm en blanco al final de cada copia, para el corte (**FR-PRINT-8**). Se precisan el encabezado, los rótulos y las líneas de la liquidación (**FR-PRINT-5**, **FR-PRINT-6**) |
 | 2.17 | 26/12/2026 | **Campo de fecha** `DD/MM/AAAA`, igual en cualquier equipo, y atajo «Este mes» (**FR-FMT-9**, nuevo; **FR-OPL-2**). «Hoy» es el día de hoy, no las últimas 24 horas |
 | 2.16 | 26/12/2026 | **Listados, notificaciones y carga** (manual de marca v1.5). (1) Operaciones y el libro de Caja van de **25 en 25**, con 50 y 100 (**FR-LIST-1**, nuevo). (2) **Notificaciones** que solo se cierran con la X (**FR-LIST-2**, nuevo). (3) Estado de **carga** a partir de 300 ms (**FR-LIST-3**, nuevo) |
 | 2.15 | 25/12/2026 | **Manual de marca v1.4.** (1) **Bloqueo por inactividad** a los 10 minutos, con solo la contraseña y sin perder la operación (**FR-AUTH-13**, nuevo). (2) **Un solo formato de fecha**: `05/12/2026`, y con hora `05/12/2026 14:05`, sin punto en medio y sin meses en letras (**FR-FMT-2**). (3) El logotipo deja de llevar «CASA DE CAMBIO», también en el correo del código |
@@ -214,7 +215,7 @@ Lo que no se puede leer así (`1,25,0`, `12a`) se rechaza con el mensaje del cam
 
 **FR-PRINT-4 · Dos copias.** Cada impresión saca dos copias **iguales**, cada una en su página para que la impresora corte entre ellas. No llevan rótulo de copia ni espacio para firmar.
 
-**FR-PRINT-5 · Encabezado.** Centrado, de arriba abajo: el **logotipo de PuntoCash** en su versión monocromática, a no menos de 25 mm de ancho; el **nombre de la sede** de la caja; su **dirección**; su **municipio y provincia**; «Tel.» y su **teléfono**. Nunca el nombre de la empresa que la administra. Tras una línea doble, el **servicio** en mayúsculas y cuatro líneas:
+**FR-PRINT-5 · Encabezado.** Centrado, de arriba abajo: el **logotipo de PuntoCash** en su versión monocromática, a no menos de 25 mm de ancho; el **nombre de la sede** de la caja; su **dirección**; su **municipio y provincia**; «Tel.» y su **teléfono**. Nunca el nombre de la empresa que la administra. El nombre de la sede va en letra normal, no en negrita. Si el municipio y la provincia no caben en un renglón, se parten entre los dos: «La Habana» no se separa. El servicio va en negrita y a 10 pt, más grande que el texto. Tras una línea doble, el **servicio** en mayúsculas y cuatro líneas:
 
 | Etiqueta | Valor |
 | --- | --- |
@@ -233,13 +234,16 @@ Lo que no se puede leer así (`1,25,0`, `12a`) se rechaza con el mensaje del cam
 | Cobro de giro | Giro (su código) · Referencia, si la tiene · BENEFICIARIO | Importe, solo si difiere de lo entregado · **ENTREGADO** |
 
 - **Persona:** rótulo en mayúsculas, nombre en negrita y documento con su tipo («CI 85010112345»).
-- **Total** (en negrita en la tabla): etiqueta y cifra en negrita y a mayor tamaño. Si se entregó en dos monedas (parte en CUP por falta de billetes, **FR-EF-19**), una cifra por renglón.
+- **Total** (en negrita en la tabla): etiqueta **en mayúsculas**, y etiqueta y cifra en negrita y a mayor tamaño. Si se entregó en dos monedas (parte en CUP por falta de billetes, **FR-EF-19**), una cifra por renglón.
 - Debajo del total, las líneas de la **liquidación** (**FR-EF-19**), si la hay. El vuelto se rotula «Vuelto».
+- **Código del giro:** lleva encima su rótulo, «CÓDIGO DEL GIRO». Sin él, el cliente ve un código sin saber de qué es.
+- **Documento del beneficiario** de una remesa o de un cobro de giro: es siempre su carné de identidad, así que se imprime con «CI» aunque el proveedor no mande el tipo.
+- **Liquidación:** un solo renglón por concepto, con la equivalencia en la misma línea: «Pagado en CUP por falta de billetes», «602.00 CUP por 1.90 USD». No repite lo que ya dice «Importe» («Le corresponde») ni lleva explicaciones debajo.
 - Lo entregado es lo que se llevó el cliente (**FR-EF-21**).
 
 **FR-PRINT-7 · Pie.** Tras una línea doble, «Gracias por su visita», centrado.
 
-**FR-PRINT-8 · Composición.** Letra de ancho fijo (Cousine), a un cuerpo en el que caben 32 caracteres por renglón; el logotipo conserva la tipografía de la marca. Etiqueta a la izquierda y valor a la derecha; si no caben en un renglón, el valor pasa al siguiente, alineado a la derecha. La letra va con la aplicación, para que el papel salga igual en cualquier caja.
+**FR-PRINT-8 · Composición.** Letra de ancho fijo (Cousine), a un cuerpo en el que caben 32 caracteres por renglón; el logotipo conserva la tipografía de la marca. Etiqueta a la izquierda y valor a la derecha; si no caben en un renglón, el valor pasa al siguiente, alineado a la derecha. La letra va con la aplicación, para que el papel salga igual en cualquier caja. **Espacio:** interlineado de 2,2, porque con menos los renglones salen pegados en la térmica; 3 mm entre cada persona, para que se lean como bloques, y 25 mm en blanco al final de cada copia, para que el corte no se coma el último renglón.
 
 **Ver en la demo:** `/design-system/comprobantes` enseña el comprobante de los cuatro servicios, a tamaño real o ampliado. En una caja, terminar una operación y pulsar «Imprimir comprobante»; la vista previa de impresión es el papel.
 

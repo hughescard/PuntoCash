@@ -335,12 +335,15 @@
 .pc-ticket {
   box-sizing: border-box;
   width: 58mm;
-  padding: 5mm 5mm 7mm;
+  /* 25 mm en blanco al final: la cuchilla corta esa distancia por debajo del
+     cabezal, y con menos se come el último renglón. */
+  padding: 5mm 5mm 25mm;
   background: #fff;
   color: #000;
   font-family: var(--font-ticket), "Liberation Mono", "Courier New", monospace;
   font-size: 7.1pt;
-  line-height: 1.32;
+  /* Comprobado en la térmica: con menos, los renglones salen pegados. */
+  line-height: 2.2;
   overflow-wrap: anywhere;
 }
 
@@ -431,7 +434,8 @@
 .pc-ticket__quien {
   display: flex;
   flex-direction: column;
-  gap: 1.6mm;
+  /* Con renglones tan separados, cada persona necesita más aire para leerse como un bloque. */
+  gap: 3mm;
 }
 
 .pc-ticket__total {
