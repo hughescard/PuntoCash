@@ -43,6 +43,8 @@ export function FormularioPeriodo({
       className={className}
       onChange={(e) => {
         const campo = e.target as unknown as HTMLInputElement | HTMLSelectElement;
+        /* Lo que se teclea en la fecha no lleva nombre: avisa el campo que sí lo lleva. */
+        if (!campo.name) return;
         /* Una fecha a medio escribir no se aplica: espera a que sea una fecha entera. */
         if (campo.type === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(campo.value)) return;
         aplicar(e.currentTarget);

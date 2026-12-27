@@ -230,7 +230,7 @@ export function RemesasFlow(): React.JSX.Element {
  * apuntaban a la ruta vacía y no llevaban a ninguna parte.
  */
 const BACK_CLASS =
-  "inline-flex w-fit items-center gap-2 rounded-control text-label font-medium text-text-secondary hover:text-text-primary focus-visible:outline-2 focus-visible:outline-primary";
+  "pc-toque inline-flex w-fit items-center gap-2 rounded-control text-label font-medium text-text-secondary hover:text-text-primary focus-visible:outline-2 focus-visible:outline-primary";
 
 function Back({
   href = "/worker/nueva-operacion",

@@ -64,7 +64,7 @@ export function TablaReporte({
       <button
         type="button"
         onClick={() => ordenarPor(clave)}
-        className={`inline-flex items-center gap-1 uppercase outline-none hover:text-text-primary focus-visible:underline ${numerica ? "flex-row-reverse" : ""}`}
+        className={`pc-toque inline-flex items-center gap-1 uppercase outline-none hover:text-text-primary focus-visible:underline ${numerica ? "flex-row-reverse" : ""}`}
       >
         {texto}
         {orden.clave === clave ? (

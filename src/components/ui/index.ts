@@ -9,6 +9,7 @@
 export { Alert, alertVariants, type AlertProps } from "./alert";
 export { Badge, badgeVariants, type BadgeProps } from "./badge";
 export { Button, buttonVariants, type ButtonProps } from "./button";
+export { AtajosDeFecha, CampoFecha } from "./campo-fecha";
 export {
   Card,
   CardHeader,

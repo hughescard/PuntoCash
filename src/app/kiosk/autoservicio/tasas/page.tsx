@@ -46,7 +46,7 @@ export default async function KioskTasasPage(): Promise<React.JSX.Element> {
       <p className="mt-2 text-body text-text-secondary">Precio en pesos cubanos (CUP)</p>
 
       <div className="mt-10 w-full overflow-hidden rounded-card border border-border bg-surface">
-        <div className="grid grid-cols-[1fr_auto_auto] items-center gap-4 border-b border-border bg-surface-subtle px-6 py-4 text-overline uppercase text-text-secondary">
+        <div className="grid grid-cols-[minmax(0,1fr)_9rem_9rem] items-center gap-4 border-b border-border bg-surface-subtle px-6 py-4 text-overline uppercase text-text-secondary">
           <span>Moneda</span>
           <span className="text-right">Compra</span>
           <span className="text-right">Venta</span>
@@ -55,7 +55,7 @@ export default async function KioskTasasPage(): Promise<React.JSX.Element> {
         {tablero.map((rate) => (
           <div
             key={rate.currency}
-            className="grid grid-cols-[1fr_auto_auto] items-center gap-4 border-b border-border px-6 py-5 last:border-b-0"
+            className="grid grid-cols-[minmax(0,1fr)_9rem_9rem] items-center gap-4 border-b border-border px-6 py-5 last:border-b-0"
           >
             <span className="flex min-w-0 items-center gap-3">
               <CurrencyFlag currency={rate.currency} className="h-5 w-7" />

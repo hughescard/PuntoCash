@@ -216,6 +216,31 @@ test.describe("un kiosco vinculado a su sede", () => {
     await expect(carne).not.toHaveAttribute("aria-invalid", "true");
   });
 
+  /* Manual §21: referencia vertical, texto de 20 px y controles de 64. */
+  test("cabe en una pantalla vertical, con letra y controles de kiosco", async ({ page }) => {
+    await page.setViewportSize({ width: 1080, height: 1920 });
+    for (const ruta of ["", "/cambio-moneda", "/giros", "/giros/enviar", "/remesas", "/tasas", "/tarifas"]) {
+      await page.goto(`/kiosk/autoservicio${ruta}`);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await sinDesbordamientoHorizontal(page, ruta);
+      const chicos = await page.evaluate(() => {
+        const visible = (e: Element) => e.getClientRects().length > 0 && !e.closest(".sr-only, [aria-hidden=true]");
+        const textos = [...document.querySelectorAll("main *")].filter(
+          (e) =>
+            visible(e) &&
+            !["OPTION", "STYLE", "SCRIPT"].includes(e.tagName) &&
+            [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) &&
+            parseFloat(getComputedStyle(e).fontSize) < 20,
+        );
+        const controles = [...document.querySelectorAll("main button, main input:not([type=radio])")].filter(
+          (e) => visible(e) && (e.closest(".pc-campo") ?? e).getBoundingClientRect().height < 63,
+        );
+        return [...textos, ...controles].map((e) => `${e.tagName} ${e.textContent?.slice(0, 40)}`);
+      });
+      expect(chicos, ruta).toEqual([]);
+    }
+  });
+
   test("a los 45 s pregunta y a los 60 s vuelve al inicio sin lo escrito", async ({ page }) => {
     await page.clock.install();
     await page.goto("/kiosk/autoservicio/remesas");

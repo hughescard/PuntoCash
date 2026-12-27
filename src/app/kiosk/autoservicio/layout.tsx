@@ -54,10 +54,12 @@ export default async function KioskAutoservicioLayout({ children }: { children: 
   }
 
   return (
+    /* `fluid`: la pantalla de referencia es vertical, de 1080 px (§21). */
     <AppShell
+      fluid
       header={
         <AppHeader
-          brand={<Logo variant="onDark" size="md" />}
+          brand={<Logo variant="onDark" size="lg" />}
           actions={
             kiosco.estado === "sin-vincular" ? null : (
               <KioskHeaderActions sede={kiosco.sede.name} conInicio={kiosco.estado === "operando"} />
@@ -67,6 +69,8 @@ export default async function KioskAutoservicioLayout({ children }: { children: 
       }
     >
       <AppMain>
+        {/* Letra y controles de kiosco: ver `[data-kiosco]` en `tokens.css`. */}
+        <span data-kiosco hidden />
         {contenido}
         <KioskWatcher huella={huella} />
       </AppMain>

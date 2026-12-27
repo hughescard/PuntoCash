@@ -1,5 +1,5 @@
 # PuntoCash — Kiosco de autoservicio
-## Documento de Requisitos Funcionales (FRD) · v2.7
+## Documento de Requisitos Funcionales (FRD) · v2.8
 
 **Alcance:** el kiosco táctil de autoservicio de una sede, `/kiosk/autoservicio`. No cubre la pantalla informativa (`/kiosk/pantalla`), que tiene su propio documento, ni la caja que termina lo que el kiosco prepara, que está en el FRD de Worker.
 
@@ -27,6 +27,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.8 | 26/12/2026 | **Tamaño y trato.** (1) Letra de 20 px como mínimo, controles de 64 px, y cabe en una pantalla vertical (**FR-AS-SHELL-4**, reescrito). (2) El aviso «¿Sigue ahí?» se cierra al levantar el dedo (**FR-AS-SHELL-5**). (3) Los textos que seguían en tú pasan a usted (**FR-AS-SHELL-6**) |
 | 2.7 | 25/12/2026 | **Manual de marca v1.4.** (1) **Reinicio por inactividad**: a los 45 segundos pregunta y a los 60 vuelve al inicio y borra lo escrito (**FR-AS-SHELL-5**, nuevo; retira **FR-AS-IMP-4**). (2) **Trato de usted** en todos los textos que lee el cliente (**FR-AS-SHELL-6**, nuevo; Apéndice C). (3) El logotipo deja de llevar «CASA DE CAMBIO» |
 | 2.6 | 25/12/2026 | **Formato de las cifras.** `1,250.00 USD` en todas las pantallas y en el papel de la solicitud (Worker **FR-FMT-1**). La tasa aplicada se escribe como en la caja, «1 USD = 318.00 CUP», y no con cuatro decimales fijos ni al revés (**FR-AS-CM-4**) |
 | 2.5 | 21/12/2026 | **Carné del beneficiario de un giro: 11 dígitos.** Se comprueba antes de continuar, con el mismo mensaje que la caja: «El carné de identidad tiene 11 dígitos.» (**FR-AS-GE-3**; FRD de Worker **2.12**) |
@@ -70,18 +71,24 @@ El kiosco nunca:
 
 **FR-AS-SHELL-3** Cada flujo de más de una pantalla tiene una sola salida explícita, «Cancelar».
 
-**FR-AS-SHELL-4 · Tamaño.** Referencia de escritorio de la aplicación: 1440×900, mínimo 1280px, controles de al menos 48px. El tamaño de la terminal física no está fijado (**FR-AS-IMP-2**).
+**FR-AS-SHELL-4 · Tamaño.** Se usa de pie, con el dedo y a un brazo de distancia:
+
+- **Letra:** 20 px como mínimo; títulos de pantalla, 40 px; el código de la solicitud, 48 px.
+- **Controles:** 64 px de alto como mínimo, y la misma zona de toque para los enlaces de texto («Volver al inicio»). Iconos de los controles, 32 px.
+- **Pantalla:** todo cabe a lo ancho en vertical, a 1080×1920, y en horizontal, a 1440×900. Los desplegables y las ventanas llevan los mismos tamaños.
+
+El modelo de terminal no está fijado (**FR-AS-IMP-2**).
 
 **FR-AS-SHELL-5 · Reinicio por inactividad.** Fuera del inicio, y con la sede atendiendo, el kiosco no se queda con los datos de quien se fue:
 
-- A los **45 segundos** sin que nadie lo toque pregunta **«¿Sigue ahí?»**, con los segundos que quedan y «Sí, continuar». Tocar en cualquier parte cuenta como seguir: el aviso se cierra, lo escrito sigue y la cuenta empieza de cero.
+- A los **45 segundos** sin que nadie lo toque pregunta **«¿Sigue ahí?»**, con los segundos que quedan y «Sí, continuar». Tocar en cualquier parte cuenta como seguir: el aviso se cierra, lo escrito sigue y la cuenta empieza de cero. Se cierra **al levantar el dedo**, no al apoyarlo: si no, el toque acabaría en lo que hay debajo.
 - A los **60 segundos** vuelve al inicio y descarta lo escrito, sin más confirmación y sin generar código. Una solicitud ya generada sigue siendo válida: solo deja de verse.
 - Vale en todas las pantallas menos el inicio, incluidas la del código, las tasas y las tarifas. La pantalla de vinculación y «no disponible» no cuentan.
 - El tiempo se mide contra el reloj: un equipo que se durmió despierta en el inicio.
 
 **Ver en la demo:** en el kiosco de Vedado, entrar en Cobrar remesa, escribir un código y no tocar nada.
 
-**FR-AS-SHELL-6 · Trato.** Todos los textos que lee el cliente, en pantalla y en el papel del código, le tratan de **usted**. La pantalla de vinculación la lee el personal y sigue en tú, como Worker y las consolas.
+**FR-AS-SHELL-6 · Trato.** Todos los textos que lee el cliente, en pantalla y en el papel del código, le tratan de **usted**. La pantalla de vinculación la lee el personal y sigue en tú, como Worker y las consolas. Los importes se rotulan «Entrega» y «Recibe», también en el papel. Los textos de las promociones los escribe cada autor; las de la demostración ya van de usted.
 
 ### 1.2 Rutas
 
@@ -344,7 +351,7 @@ Pasos: **Código → Revisar**, y la solicitud. Las mismas reglas que Cobrar rem
 
 ## 10. Condiciones conocidas
 
-**FR-AS-IMP-2 · Tamaño de la terminal.** No está fijado por el negocio. El kiosco usa la referencia de escritorio (**FR-AS-SHELL-4**); cuando se fije, se revisa y, si hace falta, se adapta como se adaptó la pantalla informativa.
+**FR-AS-IMP-2 · Tamaño de la terminal.** No está fijado por el negocio. El kiosco sirve en vertical y en horizontal (**FR-AS-SHELL-4**). Cuando se elija el modelo se decide si, en vertical, los botones principales bajan a la mitad inferior de la pantalla, para que lleguen quienes van en silla de ruedas.
 
 **FR-AS-IMP-3 · «Inicio» sin confirmación.** El «Inicio» de la cabecera vuelve al inicio sin pedir confirmación, a diferencia de «Cancelar», que la pide si hay datos introducidos (**FR-AS-SHELL-3**, **FR-AS-CM-9**): quien lo toca a mitad de un flujo pierde lo preparado sin aviso.
 

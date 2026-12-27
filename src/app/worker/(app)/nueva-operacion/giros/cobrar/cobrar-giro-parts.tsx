@@ -17,7 +17,7 @@ export const GIROS_ROUTE = "/worker/nueva-operacion/giros";
 
 export function BackLink({ href, label }: { href?: string; label: string }): React.JSX.Element {
   const className =
-    "inline-flex w-fit items-center gap-2 rounded-control text-label font-medium text-text-secondary transition-colors hover:text-text-primary outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary print:hidden";
+    "pc-toque inline-flex w-fit items-center gap-2 rounded-control text-label font-medium text-text-secondary transition-colors hover:text-text-primary outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary print:hidden";
 
   return (
     <Link href={(href ?? GIROS_ROUTE) as Route} className={className}>
@@ -33,7 +33,7 @@ export function StepBackLink({ label, onClick }: { label: string; onClick: () =>
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex w-fit items-center gap-2 rounded-control text-label font-medium text-text-secondary transition-colors hover:text-text-primary outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary print:hidden"
+      className="pc-toque inline-flex w-fit items-center gap-2 rounded-control text-label font-medium text-text-secondary transition-colors hover:text-text-primary outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary print:hidden"
     >
       <ArrowLeft className="size-4" aria-hidden="true" />
       {label}

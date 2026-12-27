@@ -1,5 +1,5 @@
 # PuntoCash — Aplicación Worker
-## Documento de Requisitos Funcionales (FRD) · v2.16
+## Documento de Requisitos Funcionales (FRD) · v2.17
 
 **Alcance:** la aplicación del trabajador de caja, `/worker`. No cubre el kiosco de autoservicio ni las consolas de administración.
 
@@ -29,6 +29,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.17 | 26/12/2026 | **Campo de fecha** `DD/MM/AAAA`, igual en cualquier equipo, y atajo «Este mes» (**FR-FMT-9**, nuevo; **FR-OPL-2**). «Hoy» es el día de hoy, no las últimas 24 horas |
 | 2.16 | 26/12/2026 | **Listados, notificaciones y carga** (manual de marca v1.5). (1) Operaciones y el libro de Caja van de **25 en 25**, con 50 y 100 (**FR-LIST-1**, nuevo). (2) **Notificaciones** que solo se cierran con la X (**FR-LIST-2**, nuevo). (3) Estado de **carga** a partir de 300 ms (**FR-LIST-3**, nuevo) |
 | 2.15 | 25/12/2026 | **Manual de marca v1.4.** (1) **Bloqueo por inactividad** a los 10 minutos, con solo la contraseña y sin perder la operación (**FR-AUTH-13**, nuevo). (2) **Un solo formato de fecha**: `05/12/2026`, y con hora `05/12/2026 14:05`, sin punto en medio y sin meses en letras (**FR-FMT-2**). (3) El logotipo deja de llevar «CASA DE CAMBIO», también en el correo del código |
 | 2.14 | 25/12/2026 | **Formato de las cifras.** Coma para los miles y punto para los decimales, con la moneda detrás: `1,250.00 USD`; las tasas, igual que hasta ahora, de dos a cuatro decimales: `1 USD = 318.00 CUP`. Vale para todo PuntoCash (**FR-FMT-1**, **FR-FMT-6**). Cómo se lee lo que se teclea, con las dos costumbres (**FR-FMT-8**, nuevo; **FR-CM-4**) |
@@ -64,6 +65,14 @@
 - **FR-DEV-9** (simulador `/kiosk/simulador-admin`): la vinculación la hace la consola de administración (**FR-AD-EQ-7**).
 - **FR-RM-6**, **FR-GC-9** en su fila de saldo, y todo texto que mostraba «Disponible»: la suficiencia de efectivo la decide el servidor (§6.6).
 - Las rutas `/worker/caja/ajustar-efectivo`, `/worker/tasas` y `/worker/alertas`.
+
+**FR-FMT-9 · Campo de fecha.** Donde se pide una fecha, se escribe y se lee siempre `DD/MM/AAAA`, con ceros, sin depender del idioma del equipo ni del navegador. Un campo que lo dejara en manos del navegador enseñaría el 5 de diciembre como `12/05/2026` en un equipo en inglés.
+
+- Al teclear solo números, el campo pone las barras. Lleva un botón de calendario, «Abrir el calendario».
+- Una fecha incompleta o que no existe se dice al salir del campo, **«Escribe la fecha así: 05/12/2026.»**, y no cambia el filtro ni se envía. Vacío vale donde la fecha es opcional.
+- **Rangos:** los listados con «Desde» y «Hasta» ofrecen los atajos «Hoy», «Últimos 7 días» y «Este mes»; el que coincide con las fechas puestas sale marcado. Los reportes conservan los suyos. En Worker son opciones del filtro Fecha.
+- **«Hoy» es el día de hoy en Cuba**, no las últimas 24 horas. «Últimos 7 días» es hoy y los seis anteriores; «Este mes», del día 1 a hoy.
+- El servidor recibe `AAAA-MM-DD` y la valida.
 
 ---
 
@@ -1364,7 +1373,7 @@ Los ve PuntoCash en su auditoría (**FR-SA-AUD-***).
 
 **FR-OPL-1** Las operaciones de **esta caja**, de la más reciente a la más antigua: código, fecha y hora, cliente, servicio, importe y estado. Cada fila abre la operación (**FR-TAB-1**).
 
-**FR-OPL-2** Buscador (código, cliente) y filtros por servicio, estado y fecha (un día o un intervalo). Sin resultados, estado vacío con «Limpiar filtros».
+**FR-OPL-2** Buscador (código, cliente) y filtros por servicio, estado y fecha: «Hoy», «Últimos 7 días», «Últimos 30 días», «Este mes» o un intervalo (**FR-FMT-9**). Sin resultados, estado vacío con «Limpiar filtros».
 
 ### 14.2 Detalle — `/worker/operaciones/{codigo}`
 

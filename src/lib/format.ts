@@ -264,3 +264,13 @@ export function parseIsoDate(value: string): Date {
 export function formatIsoDate(value: string): string {
   return formatDate(parseIsoDate(value));
 }
+
+/** Desde qué día (medianoche) entra cada opción. «Hoy» es el día de hoy, no las últimas 24 horas. */
+export function inicioDelFiltro(filtro: string, ahora: Date): Date | null {
+  const d = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+  if (filtro === "hoy") return d;
+  if (filtro === "7d") return new Date(d.getFullYear(), d.getMonth(), d.getDate() - 6);
+  if (filtro === "30d") return new Date(d.getFullYear(), d.getMonth(), d.getDate() - 29);
+  if (filtro === "mes") return new Date(d.getFullYear(), d.getMonth(), 1);
+  return null;
+}

@@ -19,7 +19,7 @@ export function StepRevisionAutoservicio({
     <div className="flex flex-col gap-6">
       <Card>
         <CardContent className="flex flex-col gap-4 pt-6">
-          <Row label="Entregas">
+          <Row label="Entrega">
             <span className="flex items-center gap-2">
               <CurrencyFlag currency={quote.sourceCurrency} />
               <span className="pc-numeric font-semibold text-text-primary">
@@ -28,7 +28,7 @@ export function StepRevisionAutoservicio({
             </span>
           </Row>
           <hr className="border-t border-dashed border-border" />
-          <Row label="Recibes">
+          <Row label="Recibe">
             <span className="flex items-center gap-2">
               <CurrencyFlag currency={quote.destinationCurrency} />
               <span className="pc-numeric font-semibold text-text-primary">

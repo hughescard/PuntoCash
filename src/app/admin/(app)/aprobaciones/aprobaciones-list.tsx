@@ -6,7 +6,7 @@ import type { Route } from "next";
 import { SlidersHorizontal } from "lucide-react";
 
 import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
-import { Button, Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
+import { AtajosDeFecha, Button, CampoFecha, Field, fieldAria, type FieldSpec } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -67,7 +67,9 @@ export function AprobacionesList({
   hayAlguna,
   varias,
   inicial = {},
+  hoy,
 }: {
+  hoy: string;
   /** Los filtros que llegan en la dirección (FR-AD-SCOPE-5). */
   inicial?: Record<string, string | undefined>;
   rows: readonly SolicitudRow[];
@@ -183,6 +185,18 @@ export function AprobacionesList({
         id="aprobaciones-filtros"
         className={cn("mb-6 gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-5", verFiltros ? "grid" : "hidden")}
       >
+        <div className="col-span-full">
+          <AtajosDeFecha
+            desde={desde}
+            hasta={hasta}
+            hoy={hoy}
+            disabled={!hydrated}
+            onElegir={(d, h) => {
+              setDesde(d);
+              setHasta(h);
+            }}
+          />
+        </div>
         <Field {...TIPO}>
           <select {...fieldAria(TIPO)} value={tipo} disabled={!hydrated} onChange={(e) => setTipo(e.target.value as TipoSolicitud | "todos")} className={SELECT_CLASS}>
             {TIPOS.map((t) => (
@@ -213,10 +227,10 @@ export function AprobacionesList({
           </select>
         </Field>
         <Field {...DESDE}>
-          <Input {...fieldAria(DESDE)} type="date" value={desde} max={hasta || undefined} disabled={!hydrated} onChange={(e) => setDesde(e.target.value)} className="pc-numeric" />
+          <CampoFecha {...fieldAria(DESDE)} value={desde} max={hasta || undefined} disabled={!hydrated} onChange={setDesde} />
         </Field>
         <Field {...HASTA}>
-          <Input {...fieldAria(HASTA)} type="date" value={hasta} min={desde || undefined} disabled={!hydrated} onChange={(e) => setHasta(e.target.value)} className="pc-numeric" />
+          <CampoFecha {...fieldAria(HASTA)} value={hasta} min={desde || undefined} disabled={!hydrated} onChange={setHasta} />
         </Field>
       </div>
 

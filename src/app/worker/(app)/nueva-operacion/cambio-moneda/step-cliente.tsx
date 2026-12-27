@@ -17,6 +17,7 @@ import {
   Alert,
   Badge,
   Button,
+  CampoFecha,
   Card,
   CardContent,
   CardHeader,
@@ -668,14 +669,18 @@ function TextKycField({
 }) {
   return (
     <Field {...spec} error={error}>
-      <Input
-        {...fieldAria({ ...spec, error })}
-        type={type}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        invalid={Boolean(error)}
-        autoComplete="off"
-      />
+      {type === "date" ? (
+        <CampoFecha {...fieldAria({ ...spec, error })} value={value} onChange={onChange} invalid={Boolean(error)} />
+      ) : (
+        <Input
+          {...fieldAria({ ...spec, error })}
+          type={type}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          invalid={Boolean(error)}
+          autoComplete="off"
+        />
+      )}
     </Field>
   );
 }

@@ -114,13 +114,13 @@ export function CambioMonedaAutoservicioFlow({ cambio }: { cambio: CambioDeSede 
         expiresAt={state.request.expiresAt}
       >
         <TicketRow label="Servicio">Cambio de moneda</TicketRow>
-        <TicketRow label="Entregas">
+        <TicketRow label="Entrega">
           <span className="flex items-center gap-2">
             <CurrencyFlag currency={state.quote.sourceCurrency} />
             {formatMoney({ amount: state.quote.sourceAmount, currency: state.quote.sourceCurrency })}
           </span>
         </TicketRow>
-        <TicketRow label="Recibes">
+        <TicketRow label="Recibe">
           <span className="flex items-center gap-2">
             <CurrencyFlag currency={state.quote.destinationCurrency} />
             {formatMoney({

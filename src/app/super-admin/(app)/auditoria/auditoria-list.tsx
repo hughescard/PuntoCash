@@ -6,7 +6,7 @@ import type { Route } from "next";
 import { FileSpreadsheet, Search } from "lucide-react";
 
 import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
-import { Button, Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
+import { AtajosDeFecha, Button, CampoFecha, Field, Input, fieldAria, type FieldSpec } from "@/components/ui";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useFiltrosEnUrl } from "@/lib/filtros-en-url";
@@ -44,7 +44,9 @@ const SEDE: FieldSpec = { id: "sa-aud-sede", label: "Sede" };
 export function AuditoriaList({
   rows,
   inicial = {},
+  hoy,
 }: {
+  hoy: string;
   rows: readonly FilaDeAuditoria[];
   inicial?: Record<string, string | undefined>;
 }): React.JSX.Element {
@@ -178,6 +180,18 @@ export function AuditoriaList({
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="col-span-full">
+            <AtajosDeFecha
+              desde={desde}
+              hasta={hasta}
+              hoy={hoy}
+              disabled={!hydrated}
+              onElegir={(d, h) => {
+                setDesde(d);
+                setHasta(h);
+              }}
+            />
+          </div>
           <Field {...ROL}>
             <select {...fieldAria(ROL)} disabled={!hydrated} value={rol} onChange={(e) => setRol(e.currentTarget.value)} className={SELECT}>
               <option value={TODOS}>Todos</option>
@@ -231,10 +245,10 @@ export function AuditoriaList({
             </select>
           </Field>
           <Field {...DESDE}>
-            <Input {...fieldAria(DESDE)} type="date" disabled={!hydrated} value={desde} max={hasta || undefined} onChange={(e) => setDesde(e.currentTarget.value)} />
+            <CampoFecha {...fieldAria(DESDE)} disabled={!hydrated} value={desde} max={hasta || undefined} onChange={setDesde} />
           </Field>
           <Field {...HASTA}>
-            <Input {...fieldAria(HASTA)} type="date" disabled={!hydrated} value={hasta} min={desde || undefined} onChange={(e) => setHasta(e.currentTarget.value)} />
+            <CampoFecha {...fieldAria(HASTA)} disabled={!hydrated} value={hasta} min={desde || undefined} onChange={setHasta} />
           </Field>
         </div>
 

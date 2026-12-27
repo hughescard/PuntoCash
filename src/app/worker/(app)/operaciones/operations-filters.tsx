@@ -5,6 +5,7 @@ import { Search, X } from "lucide-react";
 
 import {
   Button,
+  CampoFecha,
   Card,
   CardContent,
   Field,
@@ -179,24 +180,22 @@ export function OperationsFilters({
               return (
                 <div className="flex flex-wrap items-start gap-4 border-t border-border pt-4">
                   <Field {...desdeField} className="w-44 shrink-0">
-                    <Input
+                    <CampoFecha
                       {...fieldAria(desdeField)}
-                      type="date"
                       value={value.desde}
                       max={value.hasta || undefined}
                       invalid={rangeInvalid}
-                      onChange={(event) => onChange({ ...value, desde: event.target.value })}
+                      onChange={(desde) => onChange({ ...value, desde })}
                     />
                   </Field>
 
                   <Field {...hastaField} className="w-44 shrink-0">
-                    <Input
+                    <CampoFecha
                       {...fieldAria(hastaField)}
-                      type="date"
                       value={value.hasta}
                       min={value.desde || undefined}
                       invalid={rangeInvalid}
-                      onChange={(event) => onChange({ ...value, hasta: event.target.value })}
+                      onChange={(hasta) => onChange({ ...value, hasta })}
                     />
                   </Field>
                 </div>

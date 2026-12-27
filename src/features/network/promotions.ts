@@ -134,7 +134,7 @@ const ALMACEN = globalThis as typeof globalThis & { __puntocashPromociones?: Pro
 const promociones: Promocion[] = (ALMACEN.__puntocashPromociones ??= [
   {
     id: "promo-red-giros",
-    titulo: "Envía un giro a cualquier provincia",
+    titulo: "Envíe un giro a cualquier provincia",
     texto: "Desde cualquiera de nuestras cajas, y llega el mismo día.",
     imagen: { tipo: "image/jpeg", datos: IMAGEN_GIROS_JPEG, version: "semilla" },
     origen: "red",
@@ -146,8 +146,8 @@ const promociones: Promocion[] = (ALMACEN.__puntocashPromociones ??= [
   },
   {
     id: "promo-malecon-remesas",
-    titulo: "Cobra tu remesa sin filas",
-    texto: "Prepárala en el kiosco de autoservicio y complétala en caja en minutos.",
+    titulo: "Cobre su remesa sin filas",
+    texto: "Prepárela en el kiosco de autoservicio y complétela en caja en minutos.",
     origen: "operador",
     operatorId: "op-malecon",
     sedes: ["sede-vedado", "sede-habana-vieja"],
@@ -171,7 +171,7 @@ const promociones: Promocion[] = (ALMACEN.__puntocashPromociones ??= [
   {
     id: "promo-malecon-verano",
     titulo: "Remesas de verano",
-    texto: "Durante julio y agosto, tu remesa lista en caja en menos de diez minutos.",
+    texto: "Durante julio y agosto, su remesa lista en caja en menos de diez minutos.",
     origen: "operador",
     operatorId: "op-malecon",
     sedes: ["sede-habana-vieja"],
@@ -182,8 +182,8 @@ const promociones: Promocion[] = (ALMACEN.__puntocashPromociones ??= [
   },
   {
     id: "promo-red-oriente",
-    titulo: "Tu remesa llega a Oriente hoy",
-    texto: "Prepárala en caja y se acredita el mismo día en Santiago, Holguín y Camagüey.",
+    titulo: "Su remesa llega a Oriente hoy",
+    texto: "Prepárela en caja y se acredita el mismo día en Santiago, Holguín y Camagüey.",
     origen: "red",
     sedes: ["sede-santiago", "sede-holguin", "sede-camaguey"],
     desde: sumarDias(HOY, -5),
@@ -194,7 +194,7 @@ const promociones: Promocion[] = (ALMACEN.__puntocashPromociones ??= [
   {
     id: "promo-red-aviso",
     titulo: "Nuevo horario de fin de año",
-    texto: "Consulta en tu sucursal el horario del 31 de diciembre y el 1 de enero.",
+    texto: "Consulte en su sucursal el horario del 31 de diciembre y el 1 de enero.",
     origen: "red",
     sedes: "red",
     desde: sumarDias(HOY, 50),

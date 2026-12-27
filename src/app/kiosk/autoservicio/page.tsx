@@ -45,7 +45,7 @@ export default async function KioskAutoservicioHome(): Promise<React.JSX.Element
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col items-center py-8 text-center">
+    <div className="mx-auto flex w-full max-w-5xl flex-col items-center py-4 text-center">
       <p className="text-overline uppercase text-text-secondary">PuntoCash · Autoservicio</p>
       <h1 className="mt-3 text-screen-title text-text-primary">¿Qué desea hacer hoy?</h1>
       <p className="mt-3 max-w-xl text-body text-text-secondary">
@@ -55,7 +55,7 @@ export default async function KioskAutoservicioHome(): Promise<React.JSX.Element
       {/* Primero lo que se hace; debajo, lo que solo se consulta. Con cinco
           mosaicos en dos columnas la última tarjeta quedaba huérfana y fuera
           de la pantalla del kiosco. */}
-      <div className="mt-12 grid w-full grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-8 grid w-full grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {servicios.map((service) => (
           <KioskTile
             key={service.id}
@@ -111,7 +111,7 @@ function KioskTile({
     <Link
       href={href as Route}
       className={
-        "group flex min-h-44 flex-col items-center justify-center gap-3 rounded-card border p-8 text-center " +
+        "group flex min-h-44 flex-col items-center justify-center gap-3 rounded-card border p-6 text-center " +
         "transition-colors duration-(--duration-fast) ease-(--ease-standard) " +
         "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary " +
         (tone === "default"

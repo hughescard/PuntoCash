@@ -246,7 +246,7 @@ function ScanPanel({
               <QrCode className="size-6" />
             </span>
             <div className="min-w-0">
-              <p className="text-card-title font-semibold text-text-primary">¿Tienes carné de identidad?</p>
+              <p className="text-card-title font-semibold text-text-primary">¿Tiene carné de identidad?</p>
               <p className="mt-1 text-body-sm text-text-secondary">
                 Escanee su código QR y completaremos sus datos. Es opcional: también puede escribirlos.
               </p>

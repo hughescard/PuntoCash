@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { diaEnCuba } from "@/app/admin/(app)/jornadas/formato";
 import { PageHeader } from "@/components/shell/app-shell";
 import { getSuperAdminSession } from "@/features/super-admin/session-server";
 import { AuditoriaList } from "./auditoria-list";
@@ -30,7 +31,7 @@ export default async function SuperAdminAuditoriaPage({
         title="Auditoría"
         description="Cada acto de gobierno de la red, el de PuntoCash y el de los mercantes, con quién lo hizo y por qué. Es un registro: no se puede modificar ni borrar."
       />
-      <AuditoriaList rows={filasDeAuditoria(session.user.isPrincipal)} inicial={inicial} />
+      <AuditoriaList rows={filasDeAuditoria(session.user.isPrincipal)} inicial={inicial} hoy={diaEnCuba(new Date())} />
     </>
   );
 }

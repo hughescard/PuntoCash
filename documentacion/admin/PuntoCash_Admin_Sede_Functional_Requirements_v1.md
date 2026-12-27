@@ -1,5 +1,5 @@
 # PuntoCash — Administración de sede
-## Documento de Requisitos Funcionales (FRD) · v9.10
+## Documento de Requisitos Funcionales (FRD) · v9.11
 
 **Alcance:** la consola de administración de sede, `/admin`. No cubre la consola de PuntoCash (`/super-admin`).
 
@@ -29,6 +29,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 9.11 | 26/12/2026 | **Campo de fecha** `DD/MM/AAAA`, igual en cualquier equipo, y atajos «Hoy», «Últimos 7 días» y «Este mes» en los listados con fechas (**FR-AD-STATE-12**, nuevo; Worker **FR-FMT-9**) |
 | 9.10 | 26/12/2026 | **Listados, notificaciones y carga** (manual de marca v1.5). (1) Todos los listados van de **25 en 25**, con 50 y 100 (**FR-AD-STATE-9**, nuevo; **FR-AD-OPS-1** deja «Mostrar 50 más»). (2) **Notificaciones** que solo se cierran con la X; las ventanas se cierran solas al guardar (**FR-AD-STATE-10**, nuevo). (3) Estado de **carga** a partir de 300 ms (**FR-AD-STATE-11**, nuevo) |
 | 9.9 | 25/12/2026 | **Manual de marca v1.4.** (1) **Bloqueo por inactividad** a los 10 minutos (**FR-AD-ACC-12**, nuevo). (2) **Fechas** `05/12/2026` y `05/12/2026 14:05` en pantallas, reportes y nombre de la jornada, por **FR-FMT-2** de Worker. El horario de la sede sigue en 12 horas (**FR-AD-SEDE-14**), porque lo lee el público. (3) El logotipo de los reportes deja de llevar «CASA DE CAMBIO»; cabecera de tabla crema |
 | 9.8 | 25/12/2026 | **Formato de las cifras.** `1,250.00 USD` y `318.00`, en pantallas y en los reportes exportados, por **FR-FMT-1** y **FR-FMT-6** de Worker 2.14. Tasas y límites de alerta leen lo tecleado según **FR-FMT-8**: «1,250» son mil doscientos cincuenta, no 1.25 |
@@ -2324,9 +2325,9 @@ Por debajo de 1024px cada promoción es una tarjeta (**FR-AD-SHELL-13**).
 
 **Ver en la demo** (`marta@malecon-sf.cu`, Promociones):
 
-- Edición de una vigente, con Desde fijo: «Cobra tu remesa sin filas».
+- Edición de una vigente, con Desde fijo: «Cobre su remesa sin filas».
 - Edición de una programada: «Este sábado abrimos hasta las 8».
-- Lectura de una de red, con imagen: «Envía un giro a cualquier provincia».
+- Lectura de una de red, con imagen: «Envíe un giro a cualquier provincia».
 - Lectura de una terminada: pestaña Vencidas, «Remesas de verano».
 - Lectura de una retirada: retirar una como en 11.4 y abrirla.
 - De otra empresa: `rortega@caribecambios.cu`, entrar en `/admin/promociones/promo-malecon-remesas`.
@@ -2356,7 +2357,7 @@ Una promoción vencida o retirada no se retira ni se edita.
 
 **Ver en la demo:**
 
-- Vigente: `marta@malecon-sf.cu`, Promociones, abrir «Cobra tu remesa sin filas» y pulsar «Retirar».
+- Vigente: `marta@malecon-sf.cu`, Promociones, abrir «Cobre su remesa sin filas» y pulsar «Retirar».
 - Programada: lo mismo con «Este sábado abrimos hasta las 8».
 
 ---
@@ -3272,6 +3273,8 @@ Vincular un equipo no lleva diálogo: su paso 2 muestra el equipo, la sede y la 
 - **Un error no es una notificación**: se queda donde ocurrió, con lo escrito, hasta que se resuelve.
 
 **FR-AD-STATE-11 · Carga.** Si lo que se espera tarda más de **300 ms**, en su sitio salen bloques grises animados con la forma de lo que va a aparecer (filas de la tabla, tarjetas). Antes de 300 ms no sale nada, para que no parpadee. Al cambiar un filtro o de página se sustituye solo la lista: la cabecera y los filtros siguen a la vista y se pueden usar. El indicador giratorio queda para los botones. Un lector de pantalla oye «Cargando». *El demo no los tiene: sus datos no tardan.*
+
+**FR-AD-STATE-12 · Fechas.** Todo campo de fecha sigue Worker **FR-FMT-9**. Los atajos están en Jornadas, Operaciones y Aprobaciones; Reportes conserva los suyos (**FR-AD-REP-2**).
 
 ---
 

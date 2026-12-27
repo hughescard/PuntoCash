@@ -136,7 +136,7 @@ export function StepDatos({
       <Card>
         <CardContent className="pt-6">
           <fieldset className="mb-8">
-            <legend className="mb-3 text-label text-text-primary">¿Qué sabes del cambio?</legend>
+            <legend className="mb-3 text-label text-text-primary">¿Qué sabe del cambio?</legend>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {MODOS.map((o) => (
                 <label
@@ -164,7 +164,7 @@ export function StepDatos({
 
           <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
             <div className="flex flex-col gap-4">
-              <SideHeading icon={ArrowDownToLine} label="Entregas" />
+              <SideHeading icon={ArrowDownToLine} label="Entrega" />
 
               <Field {...SOURCE_CURRENCY}>
                 <Select value={sourceCurrency} onValueChange={onSourceCurrencyChange}>
@@ -185,14 +185,14 @@ export function StepDatos({
                 type="button"
                 onClick={onSwap}
                 aria-label={`Intercambiar monedas: ${destinationCurrency} pasa a origen y ${sourceCurrency} a destino`}
-                className="grid size-14 shrink-0 place-items-center rounded-control border border-border bg-surface text-primary transition-colors duration-(--duration-fast) ease-(--ease-standard) hover:border-border-navy hover:bg-primary-subtle outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="grid size-16 shrink-0 place-items-center rounded-control border border-border bg-surface text-primary transition-colors duration-(--duration-fast) ease-(--ease-standard) hover:border-border-navy hover:bg-primary-subtle outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <ArrowRightLeft className="size-5" aria-hidden="true" />
               </button>
             </div>
 
             <div className="flex flex-col gap-4">
-              <SideHeading icon={ArrowUpFromLine} label="Recibes" />
+              <SideHeading icon={ArrowUpFromLine} label="Recibe" />
 
               <Field {...DEST_CURRENCY}>
                 <Select value={destinationCurrency} onValueChange={onDestinationCurrencyChange}>

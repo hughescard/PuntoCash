@@ -84,7 +84,7 @@ function TarifaDeMoneda({ tarifa }: { tarifa: TarifaPublica }): React.JSX.Elemen
 
       <div className="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-border px-6 py-3 text-overline uppercase text-text-secondary">
         <span>Si quien cobra recibe</span>
-        <span className="text-right">Pagas de tarifa</span>
+        <span className="text-right">Paga de tarifa</span>
       </div>
       {tramos.map((t, i) => (
         <div

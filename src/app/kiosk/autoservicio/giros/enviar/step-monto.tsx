@@ -115,7 +115,7 @@ export function StepMonto({
           </div>
 
           <fieldset className="mt-6">
-            <legend className="mb-3 text-label text-text-primary">¿Qué sabes del giro?</legend>
+            <legend className="mb-3 text-label text-text-primary">¿Qué sabe del giro?</legend>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {FORMAS.map((o) => (
                 <label

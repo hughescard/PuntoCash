@@ -146,6 +146,26 @@
     --color-text-secondary: var(--color-text-primary);
   }
 
+  /* Sobre el azul tenue de lo seleccionado tampoco llega: se oscurece lo justo. */
+  .bg-primary-subtle {
+    --color-text-secondary: var(--color-text-secondary-strong);
+  }
+
+  /* Un enlace o botón de solo texto se ve pequeño, pero se toca en 44 px (64 en
+     el kiosco): la zona crece alrededor sin mover nada (§20, §21). */
+  .pc-toque {
+    position: relative;
+  }
+
+  .pc-toque::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: var(--spacing-control-sm);
+    transform: translateY(-50%);
+  }
+
   /* Trazo de los iconos (§20): 1.5, y 2 desde 32 px. */
   .lucide {
     stroke-width: 1.5;

@@ -6,7 +6,7 @@ import type { Route } from "next";
 import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
 import { Search, SlidersHorizontal } from "lucide-react";
 
-import { Button, Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
+import { AtajosDeFecha, Button, CampoFecha, Field, Input, fieldAria, type FieldSpec } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import { OperationStatusBadge, OPERATION_STATUSES, type OperationStatus } from "@/components/patterns/operation-status-badge";
@@ -208,11 +208,23 @@ export function OperacionesList({
           </div>
         </Field>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+          <div className="col-span-full">
+            <AtajosDeFecha
+              desde={desde}
+              hasta={hasta}
+              hoy={hoy}
+              disabled={!hydrated || Boolean(q)}
+              onElegir={(d, h) => {
+                setDesde(d);
+                setHasta(h);
+              }}
+            />
+          </div>
           <Field {...DESDE}>
-            <Input {...fieldAria(DESDE)} type="date" value={desde} max={hasta} disabled={!hydrated || Boolean(q)} onChange={(e) => setDesde(e.target.value)} className="pc-numeric" />
+            <CampoFecha {...fieldAria(DESDE)} value={desde} max={hasta} disabled={!hydrated || Boolean(q)} onChange={setDesde} />
           </Field>
           <Field {...HASTA}>
-            <Input {...fieldAria(HASTA)} type="date" value={hasta} min={desde} max={hoy} disabled={!hydrated || Boolean(q)} onChange={(e) => setHasta(e.target.value)} className="pc-numeric" />
+            <CampoFecha {...fieldAria(HASTA)} value={hasta} min={desde} max={hoy} disabled={!hydrated || Boolean(q)} onChange={setHasta} />
           </Field>
           <Field {...CAJA}>
             <select {...fieldAria(CAJA)} value={caja} disabled={!hydrated || Boolean(q)} onChange={(e) => setCaja(e.target.value)} className={SELECT_CLASS}>

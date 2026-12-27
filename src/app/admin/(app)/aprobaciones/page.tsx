@@ -93,6 +93,7 @@ export default async function AdminAprobacionesPage({
         hayAlguna={todas.length > 0}
         varias={sedes.length > 1}
         inicial={inicial}
+        hoy={diaEnCuba(new Date())}
       />
     </>
   );

@@ -27,7 +27,7 @@ export function Stepper({
   className?: string;
 }): React.JSX.Element {
   return (
-    <ol className={cn("flex items-center", className)}>
+    <ol className={cn("pc-pasos flex items-center", className)}>
       {steps.map((step, index) => {
         const completed = index < currentIndex;
         const current = index === currentIndex;

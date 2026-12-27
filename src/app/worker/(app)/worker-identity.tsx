@@ -65,7 +65,7 @@ export function WorkerIdentity({ worker }: { worker: IdentidadDeCabecera }): Rea
         href={"/worker/perfil" as Route}
         aria-label="Perfil"
         className={cn(
-          "grid size-10 shrink-0 place-items-center rounded-pill bg-gold",
+          "grid size-11 shrink-0 place-items-center rounded-pill bg-gold",
           "text-label font-bold text-navy",
           "transition-opacity duration-(--duration-fast) ease-(--ease-standard) hover:opacity-90",
           "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-gold",

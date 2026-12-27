@@ -97,7 +97,7 @@ test.describe("ficha", () => {
     const sala = page.getByRole("main");
     await expect(sala.getByRole("heading", { name: "Tasas", exact: true })).toBeVisible();
     await expect(sala.getByRole("heading", { name: "Promociones", exact: true })).toBeVisible();
-    await expect(sala.getByRole("link", { name: "Cobra tu remesa sin filas" })).toBeVisible();
+    await expect(sala.getByRole("link", { name: "Cobre su remesa sin filas" })).toBeVisible();
   });
 
   test("dice desde cuándo se administra, sin el historial de otros operadores", async ({ page }) => {

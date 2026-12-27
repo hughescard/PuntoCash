@@ -1,4 +1,4 @@
-import type { Money } from "@/lib/format";
+import { inicioDelFiltro, type Money } from "@/lib/format";
 import { monedaIso } from "@/features/network/iso-monedas";
 import { normalizeForSearch } from "@/features/operations/services";
 
@@ -141,11 +141,12 @@ export function getCajaMovementCurrencyFilters(monedas: readonly string[]): read
 }
 
 export const CAJA_MOVEMENT_DATE_FILTERS = [
-  { value: "todos", label: "Todos", hours: Infinity },
-  { value: "hoy", label: "Hoy", hours: 24 },
-  { value: "7d", label: "Últimos 7 días", hours: 24 * 7 },
-  { value: "30d", label: "Últimos 30 días", hours: 24 * 30 },
-] as const satisfies readonly { value: string; label: string; hours: number }[];
+  { value: "todos", label: "Todos" },
+  { value: "hoy", label: "Hoy" },
+  { value: "7d", label: "Últimos 7 días" },
+  { value: "30d", label: "Últimos 30 días" },
+  { value: "mes", label: "Este mes" },
+] as const satisfies readonly { value: string; label: string }[];
 
 export type CajaMovementDateFilter = (typeof CAJA_MOVEMENT_DATE_FILTERS)[number]["value"];
 
@@ -160,9 +161,8 @@ export function movementMatchesDateFilter(
   filter: CajaMovementDateFilter,
   now: Date = new Date(),
 ): boolean {
-  const spec = CAJA_MOVEMENT_DATE_FILTERS.find((f) => f.value === filter);
-  if (!spec || spec.hours === Infinity) return true;
-  return (now.getTime() - new Date(movement.fechaHora).getTime()) / 3_600_000 <= spec.hours;
+  const desde = inicioDelFiltro(filter, now);
+  return !desde || new Date(movement.fechaHora) >= desde;
 }
 
 /**

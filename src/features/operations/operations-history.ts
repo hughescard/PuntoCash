@@ -1,5 +1,5 @@
 import type { Money } from "@/lib/format";
-import { parseIsoDate } from "@/lib/format";
+import { inicioDelFiltro, parseIsoDate } from "@/lib/format";
 import { OPERATION_STATUSES, type OperationStatus } from "@/components/patterns/operation-status-badge";
 import type { DocumentType } from "@/features/customers/customers";
 import { documentTypeShortLabel } from "@/features/customers/customers";
@@ -47,21 +47,15 @@ export const OPERATION_STATUS_FILTERS = [
   ...OPERATION_STATUSES.map((status) => ({ value: status, label: status })),
 ] as const satisfies readonly { value: string; label: string }[];
 
-/**
- * A simple rolling window rather than a calendar-day picker for the three
- * relative options: "does not need an enterprise-grade datepicker, but it
- * must behave coherently" is satisfied by relative recency, and it sidesteps
- * midnight-boundary ambiguity entirely. "Personalizado" is the exception — it
- * hands the boundaries to the worker via `operationMatchesDateRange` instead
- * of a fixed `hours` window, so its own `hours` value is never read.
- */
+/** Días de calendario, no las últimas N horas. «Personalizado» lo resuelve `operationMatchesDateRange`. */
 export const OPERATION_DATE_FILTERS = [
-  { value: "todos", label: "Todos", hours: Infinity },
-  { value: "hoy", label: "Hoy", hours: 24 },
-  { value: "7d", label: "Últimos 7 días", hours: 24 * 7 },
-  { value: "30d", label: "Últimos 30 días", hours: 24 * 30 },
-  { value: "personalizado", label: "Personalizado", hours: Infinity },
-] as const satisfies readonly { value: string; label: string; hours: number }[];
+  { value: "todos", label: "Todos" },
+  { value: "hoy", label: "Hoy" },
+  { value: "7d", label: "Últimos 7 días" },
+  { value: "30d", label: "Últimos 30 días" },
+  { value: "mes", label: "Este mes" },
+  { value: "personalizado", label: "Personalizado" },
+] as const satisfies readonly { value: string; label: string }[];
 
 export type OperationDateFilter = (typeof OPERATION_DATE_FILTERS)[number]["value"];
 
@@ -658,17 +652,8 @@ export function operationMatchesQuery(record: OperationRecord, query: string): b
 }
 
 export function operationMatchesDateFilter(record: OperationRecord, filter: OperationDateFilter): boolean {
-  if (filter === "personalizado") return true;
-
-  const spec = OPERATION_DATE_FILTERS.find((f) => f.value === filter);
-  if (!spec || spec.hours === Infinity) return true;
-
-  // Compared against the same fixed anchor the mock data was generated
-  // from — see `MOCK_NOW` — so filtering stays coherent regardless of how
-  // much real time has passed since.
-  const elapsedHours =
-    (Date.now() - new Date(record.fechaHora).getTime()) / (60 * 60 * 1000);
-  return elapsedHours <= spec.hours;
+  const desde = inicioDelFiltro(filter, new Date());
+  return !desde || new Date(record.fechaHora) >= desde;
 }
 
 /**

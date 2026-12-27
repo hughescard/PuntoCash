@@ -6,7 +6,7 @@ import type { Route } from "next";
 import { Search } from "lucide-react";
 
 import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
-import { Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
+import { AtajosDeFecha, CampoFecha, Field, Input, fieldAria, type FieldSpec } from "@/components/ui";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import { OperationStatusBadge, OPERATION_STATUSES, type OperationStatus } from "@/components/patterns/operation-status-badge";
 import { SERVICIOS_DE_RED } from "@/features/network/operaciones";
@@ -242,11 +242,23 @@ export function OperacionesDeRedList({
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="col-span-full">
+            <AtajosDeFecha
+              desde={desde}
+              hasta={hasta}
+              hoy={hoy}
+              disabled={!hydrated}
+              onElegir={(d, h) => {
+                setDesde(d);
+                setHasta(h);
+              }}
+            />
+          </div>
           <Field {...DESDE}>
-            <Input {...fieldAria(DESDE)} type="date" disabled={!hydrated} value={desde} max={hasta} onChange={(e) => setDesde(e.currentTarget.value)} />
+            <CampoFecha {...fieldAria(DESDE)} disabled={!hydrated} value={desde} max={hasta} onChange={setDesde} />
           </Field>
           <Field {...HASTA}>
-            <Input {...fieldAria(HASTA)} type="date" disabled={!hydrated} value={hasta} min={desde} onChange={(e) => setHasta(e.currentTarget.value)} />
+            <CampoFecha {...fieldAria(HASTA)} disabled={!hydrated} value={hasta} min={desde} onChange={setHasta} />
           </Field>
           <Field {...OPERADOR}>
             <select {...fieldAria(OPERADOR)} disabled={!hydrated} value={operador} onChange={(e) => setOperador(e.currentTarget.value)} className={SELECT}>

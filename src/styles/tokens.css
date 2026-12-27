@@ -208,3 +208,65 @@
   --duration-instant: 100ms;
   --duration-fast: 150ms;
 }
+
+/* ==========================================================================
+   KIOSCO DE AUTOSERVICIO (manual §21 "Kiosco inteligente")
+   Se usa de pie, con el dedo y a un brazo de distancia: texto de 20 px como
+   mínimo, títulos de 40, importes de 48 y controles de 64. Son los mismos
+   tokens con otros valores, así que ningún componente cambia. Van en la raíz
+   porque las ventanas y los desplegables se pintan fuera del kiosco.
+   ========================================================================== */
+:root:has([data-kiosco]) {
+  --text-screen-title: 2.5rem;
+  --text-screen-title--line-height: 3rem;
+  --text-section-title: 1.75rem;
+  --text-section-title--line-height: 2.25rem;
+  --text-card-title: 1.5rem;
+  --text-card-title--line-height: 2rem;
+  --text-body: 1.25rem;
+  --text-body--line-height: 1.875rem;
+  --text-body-sm: 1.25rem;
+  --text-body-sm--line-height: 1.75rem;
+  --text-label: 1.25rem;
+  --text-label--line-height: 1.75rem;
+  --text-caption: 1.25rem;
+  --text-caption--line-height: 1.75rem;
+  --text-overline: 1.25rem;
+  --text-overline--line-height: 1.75rem;
+  --text-amount: 2rem;
+  --text-amount--line-height: 2.5rem;
+  --text-amount-lg: 3rem;
+  --text-amount-lg--line-height: 3.5rem;
+  --spacing-control-sm: 4rem;
+  --spacing-control: 4rem;
+  --spacing-control-lg: 4.5rem;
+  --spacing-control-xl: 5rem;
+  --spacing-header: 6rem;
+}
+
+:root:has([data-kiosco]) .lucide:is(.size-4, .size-5, .size-\[18px\], button *) {
+  width: 2rem;
+  height: 2rem;
+  stroke-width: 2;
+}
+
+/* El recuadro de un icono y el círculo de un paso crecen con lo que llevan. */
+:root:has([data-kiosco]) .size-9 {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+:root:has([data-kiosco]) .pc-pasos .size-7 {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+:root:has([data-kiosco]) .pc-pasos .lucide.size-4 {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+:root:has([data-kiosco]) input[type="radio"] {
+  width: 1.75rem;
+  height: 1.75rem;
+}

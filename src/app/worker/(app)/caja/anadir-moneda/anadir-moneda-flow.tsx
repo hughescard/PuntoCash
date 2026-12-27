@@ -115,7 +115,7 @@ export function AnadirMonedaFlow(): React.JSX.Element {
     <div className="flex flex-col gap-6">
       <Link
         href={CAJA_ROUTE}
-        className="inline-flex w-fit items-center gap-2 rounded-control text-label font-medium text-text-secondary transition-colors hover:text-text-primary outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="pc-toque inline-flex w-fit items-center gap-2 rounded-control text-label font-medium text-text-secondary transition-colors hover:text-text-primary outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Volver a Caja

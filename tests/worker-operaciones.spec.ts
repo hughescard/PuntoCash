@@ -279,13 +279,14 @@ test.describe("worker operaciones — custom date range", () => {
     await page.getByRole("main").waitFor();
   });
 
-  test("Fecha offers Personalizado alongside the four existing options", async ({ page }) => {
+  test("Fecha offers Personalizado alongside the five existing options", async ({ page }) => {
     await page.getByLabel("Fecha").click();
     await expect(page.getByRole("option")).toHaveText([
       "Todos",
       "Hoy",
       "Últimos 7 días",
       "Últimos 30 días",
+      "Este mes",
       "Personalizado",
     ]);
   });

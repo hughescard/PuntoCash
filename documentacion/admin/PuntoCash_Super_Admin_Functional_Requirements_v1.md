@@ -1,5 +1,5 @@
 # PuntoCash — Super administración
-## Documento de Requisitos Funcionales (FRD) · v7.9
+## Documento de Requisitos Funcionales (FRD) · v7.10
 
 **Alcance:** la consola de PuntoCash sobre su red, `/super-admin`. No cubre la consola del mercante (`/admin`).
 
@@ -31,6 +31,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 7.10 | 26/12/2026 | **Campo de fecha** `DD/MM/AAAA`, igual en cualquier equipo, y atajos en los listados con fechas (**FR-SA-STATE-5**; Worker **FR-FMT-9**) |
 | 7.9 | 26/12/2026 | **Listados, notificaciones y carga** (manual de marca v1.5), con las reglas de la consola del mercante (**FR-AD-STATE-9 a 11**). (1) Todos los listados van de **25 en 25**, también Auditoría (**FR-SA-AUD-1**, **FR-SA-AUD-9**). (2) **Notificaciones** que solo se cierran con la X (**FR-SA-STATE-5**, nuevo) |
 | 7.8 | 25/12/2026 | **Manual de marca v1.4.** (1) **Bloqueo por inactividad** a los 10 minutos (**FR-SA-ACC-6**, nuevo). (2) **Fechas** `05/12/2026` y `05/12/2026 14:05` en toda la consola y en los reportes (**FR-SA-FMT-1**). (3) El logotipo de los reportes deja de llevar «CASA DE CAMBIO» |
 | 7.7 | 25/12/2026 | **Formato de las cifras.** `1,250.00 USD`, `318.00` y `1.5 %` en toda la consola y en los reportes exportados. Rangos, denominaciones y tarifas leen «1,250» como mil doscientos cincuenta (**FR-SA-FMT-1**; **FR-SA-TASA-4**, **FR-SA-DEN-3**, **FR-SA-TAR-5**) |
@@ -1349,6 +1350,7 @@ Filtros: búsqueda (código, cliente o documento), desde y hasta (por defecto, l
 - **Páginas** (**FR-AD-STATE-9**): Sedes, Operadores, Cajas, Kioscos, Trabajadores, Usuarios, Jornadas, Operaciones y Auditoría.
 - **Notificaciones** (**FR-AD-STATE-10**): catálogo de monedas, rangos, denominaciones, tarifas, servicios desde su matriz, promociones de red, datos de una sede, cuentas de Usuarios y la propia contraseña. **Siguen siendo avisos fijos de la ficha** los actos sobre una sede o un operador (asignar, revocar, suspender, reactivar, cerrar, dar de baja): explican el estado de lo que se mira. La diferencia resuelta, también.
 - **Carga** (**FR-AD-STATE-11**).
+- **Fechas** (**FR-AD-STATE-12**): los atajos están en Jornadas, Operaciones y Auditoría.
 
 **FR-SA-DOM-1 · Dominio compartido.** Esta consola usa el mismo dominio que la del mercante (`src/features/network`).
 

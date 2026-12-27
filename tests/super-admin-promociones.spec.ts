@@ -21,13 +21,13 @@ test("lista las de red por estado, y las de los operadores no están", async ({ 
   const main = page.getByRole("main");
   const tabla = main.getByRole("table");
 
-  await expect(main.getByRole("link", { name: "Envía un giro a cualquier provincia" })).toBeVisible();
-  await expect(tabla.getByRole("row").filter({ hasText: "Envía un giro a cualquier provincia" })).toContainText("Toda la red");
+  await expect(main.getByRole("link", { name: "Envíe un giro a cualquier provincia" })).toBeVisible();
+  await expect(tabla.getByRole("row").filter({ hasText: "Envíe un giro a cualquier provincia" })).toContainText("Toda la red");
   /* Una dirigida a tres sedes dice a cuáles. */
-  const oriente = tabla.getByRole("row").filter({ hasText: "Tu remesa llega a Oriente hoy" });
+  const oriente = tabla.getByRole("row").filter({ hasText: "Su remesa llega a Oriente hoy" });
   await expect(oriente).toContainText("Santiago, Holguín, Camagüey");
   /* La de un mercante no es de esta consola. */
-  await expect(main.getByRole("link", { name: "Cobra tu remesa sin filas" })).toHaveCount(0);
+  await expect(main.getByRole("link", { name: "Cobre su remesa sin filas" })).toHaveCount(0);
 
   await main.getByRole("link", { name: /^Programadas/ }).click();
   await page.waitForURL(/pestana=programadas/);

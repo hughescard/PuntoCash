@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Building2, CalendarDays, FileSpreadsheet, FileText, Layers, MapPin, Store } from "lucide-react";
 
 import { PageHeader } from "@/components/shell/app-shell";
-import { Alert, Button, Input } from "@/components/ui";
+import { Alert, Button, CampoFecha } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { formatAmount } from "@/lib/format";
 import { getSuperAdminSession } from "@/features/super-admin/session-server";
@@ -142,7 +142,7 @@ export default async function SuperAdminReportesPage({
                   href={enlace({ desde: r.desde, hasta: r.hasta })}
                   aria-current={activo ? "true" : undefined}
                   className={cn(
-                    "inline-flex h-9 items-center rounded-full border px-4 text-body-sm font-semibold",
+                    "inline-flex h-control-sm items-center rounded-full border px-4 text-body-sm font-semibold",
                     "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary",
                     activo
                       ? "border-primary bg-primary-subtle text-text-primary"
@@ -164,11 +164,11 @@ export default async function SuperAdminReportesPage({
           {vista === "sede" && corte === "operador" ? <input type="hidden" name="por" value="sede" /> : null}
           <label className="flex flex-col gap-2 text-label font-semibold text-text-primary">
             Desde
-            <Input type="date" name="desde" defaultValue={desde} max={hoy} className="pc-numeric" />
+            <CampoFecha name="desde" defaultValue={desde} max={hoy} />
           </label>
           <label className="flex flex-col gap-2 text-label font-semibold text-text-primary">
             Hasta
-            <Input type="date" name="hasta" defaultValue={hasta} max={hoy} className="pc-numeric" />
+            <CampoFecha name="hasta" defaultValue={hasta} max={hoy} />
           </label>
         </FormularioPeriodo>
       </section>
@@ -218,7 +218,7 @@ export default async function SuperAdminReportesPage({
                     href={enlace({ por: o.valor === "sede" ? "sede" : undefined })}
                     aria-current={activo ? "true" : undefined}
                     className={cn(
-                      "inline-flex h-9 items-center rounded-full border px-4 text-body-sm font-semibold",
+                      "inline-flex h-control-sm items-center rounded-full border px-4 text-body-sm font-semibold",
                       "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary",
                       activo
                         ? "border-primary bg-primary-subtle text-text-primary"

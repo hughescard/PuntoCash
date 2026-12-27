@@ -4,7 +4,17 @@ import * as React from "react";
 import Link from "next/link";
 import { Save } from "lucide-react";
 
-import { Alert, Button, Card, CardContent, Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
+import {
+  Alert,
+  Button,
+  CampoFecha,
+  Card,
+  CardContent,
+  Field,
+  Input,
+  fieldAria,
+  type FieldSpec,
+} from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { enviarSinReiniciar } from "@/lib/enviar-sin-reiniciar";
 import { composicionDe, enPantallaALaVez } from "@/features/network/promotion-coincidence";
@@ -327,30 +337,26 @@ export function PromocionRedForm({
 
           <div className="grid gap-6 sm:grid-cols-2">
             <Field {...DESDE} error={errorDe("desde")}>
-              <Input
+              <CampoFecha
                 {...fieldAria({ ...DESDE, error: errorDe("desde") })}
-                type="date"
                 name="desde"
                 value={desde}
                 min={inicioFijo ? undefined : hoy}
                 readOnly={inicioFijo}
                 disabled={enviando}
                 invalid={Boolean(errorDe("desde"))}
-                onChange={(e) => setDesde(e.target.value)}
-                className="pc-numeric"
+                onChange={setDesde}
               />
             </Field>
             <Field {...HASTA} error={errorDe("hasta")}>
-              <Input
+              <CampoFecha
                 {...fieldAria({ ...HASTA, error: errorDe("hasta") })}
-                type="date"
                 name="hasta"
                 value={hasta}
                 min={desde && desde > hoy ? desde : hoy}
                 disabled={enviando}
                 invalid={Boolean(errorDe("hasta"))}
-                onChange={(e) => setHasta(e.target.value)}
-                className="pc-numeric"
+                onChange={setHasta}
               />
             </Field>
           </div>

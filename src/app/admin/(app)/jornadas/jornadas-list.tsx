@@ -7,7 +7,7 @@ import type { Route } from "next";
 import { SlidersHorizontal } from "lucide-react";
 
 import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
-import { Button, Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
+import { AtajosDeFecha, Button, CampoFecha, Field, fieldAria, type FieldSpec } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -200,11 +200,23 @@ export function JornadasList({
           verFiltros ? "grid" : "hidden",
         )}
       >
+        <div className="col-span-full">
+          <AtajosDeFecha
+            desde={desde}
+            hasta={hasta}
+            hoy={hoy}
+            disabled={!hydrated}
+            onElegir={(d, h) => {
+              setDesde(d);
+              setHasta(h);
+            }}
+          />
+        </div>
         <Field {...DESDE}>
-          <Input {...fieldAria(DESDE)} type="date" value={desde} max={hasta} disabled={!hydrated} onChange={(e) => setDesde(e.target.value)} className="pc-numeric" />
+          <CampoFecha {...fieldAria(DESDE)} value={desde} max={hasta} disabled={!hydrated} onChange={setDesde} />
         </Field>
         <Field {...HASTA}>
-          <Input {...fieldAria(HASTA)} type="date" value={hasta} min={desde} max={hoy} disabled={!hydrated} onChange={(e) => setHasta(e.target.value)} className="pc-numeric" />
+          <CampoFecha {...fieldAria(HASTA)} value={hasta} min={desde} max={hoy} disabled={!hydrated} onChange={setHasta} />
         </Field>
         <Field {...CAJA}>
           <select {...fieldAria(CAJA)} value={caja} disabled={!hydrated} onChange={(e) => setCaja(e.target.value)} className={SELECT_CLASS}>

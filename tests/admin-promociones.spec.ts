@@ -19,8 +19,8 @@ test.describe("Promociones", () => {
     await page.goto("/admin/promociones");
     const main = page.getByRole("main");
 
-    await expect(main.getByRole("link", { name: "Envía un giro a cualquier provincia" })).toBeVisible();
-    await expect(main.getByRole("link", { name: "Cobra tu remesa sin filas" })).toBeVisible();
+    await expect(main.getByRole("link", { name: "Envíe un giro a cualquier provincia" })).toBeVisible();
+    await expect(main.getByRole("link", { name: "Cobre su remesa sin filas" })).toBeVisible();
 
     await main.getByRole("link", { name: /^Programadas/ }).click();
     await expect(main.getByRole("link", { name: "Este sábado abrimos hasta las 8" })).toBeVisible();

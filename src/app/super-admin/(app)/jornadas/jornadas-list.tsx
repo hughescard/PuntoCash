@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { Route } from "next";
 
 import { PieDeLista, usePaginacion } from "@/components/patterns/pie-de-lista";
-import { Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
+import { AtajosDeFecha, CampoFecha, Field, fieldAria, type FieldSpec } from "@/components/ui";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/patterns/responsive-table";
 import type { EstadoJornada } from "@/features/network/jornadas";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -214,11 +214,23 @@ export function JornadasDeRedList({
     <>
       <div className="mb-6 flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          <div className="col-span-full">
+            <AtajosDeFecha
+              desde={desde}
+              hasta={hasta}
+              hoy={hoy}
+              disabled={!hydrated}
+              onElegir={(d, h) => {
+                setDesde(d);
+                setHasta(h);
+              }}
+            />
+          </div>
           <Field {...DESDE}>
-            <Input {...fieldAria(DESDE)} type="date" disabled={!hydrated} value={desde} max={hasta} onChange={(e) => setDesde(e.currentTarget.value)} />
+            <CampoFecha {...fieldAria(DESDE)} disabled={!hydrated} value={desde} max={hasta} onChange={setDesde} />
           </Field>
           <Field {...HASTA}>
-            <Input {...fieldAria(HASTA)} type="date" disabled={!hydrated} value={hasta} min={desde} onChange={(e) => setHasta(e.currentTarget.value)} />
+            <CampoFecha {...fieldAria(HASTA)} disabled={!hydrated} value={hasta} min={desde} onChange={setHasta} />
           </Field>
           <Field {...OPERADOR}>
             <select {...fieldAria(OPERADOR)} disabled={!hydrated} value={operador} onChange={(e) => setOperador(e.currentTarget.value)} className={SELECT}>
