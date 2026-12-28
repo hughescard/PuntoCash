@@ -658,7 +658,7 @@ function EnlaceSeccion({
   return (
     <Link
       href={href as Route}
-      className="inline-flex items-center gap-1.5 text-label font-medium text-primary underline-offset-4 hover:underline"
+      className="pc-toque inline-flex items-center gap-1.5 text-label font-medium text-primary underline-offset-4 hover:underline"
     >
       {children}
       <ArrowRight className="size-4" aria-hidden="true" />

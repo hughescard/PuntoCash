@@ -129,7 +129,7 @@ export function ServiceCatalog(): React.JSX.Element {
             <span className="block text-card-title font-semibold text-text-primary">
               ¿El cliente trae un código de kiosco?
             </span>
-            <span className="mt-0.5 block text-body-sm text-text-secondary">
+            <span className="mt-0.5 block text-body-sm text-text-secondary-strong">
               Busca la solicitud y continúa con los datos que el cliente ya registró.
             </span>
           </span>

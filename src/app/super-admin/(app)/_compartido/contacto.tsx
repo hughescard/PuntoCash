@@ -16,14 +16,14 @@ export function ContactoDeOperador({ operador }: { operador: Operator }): React.
       <span className="text-text-primary">{operador.contactName}</span>
       <a
         href={`tel:${operador.phone.replace(/\s+/g, "")}`}
-        className="pc-numeric inline-flex items-center gap-1.5 underline-offset-4 hover:text-text-primary hover:underline"
+        className="pc-toque pc-numeric inline-flex items-center gap-1.5 underline-offset-4 hover:text-text-primary hover:underline"
       >
         <Phone className="size-3.5" aria-hidden="true" />
         {operador.phone}
       </a>
       <a
         href={`mailto:${operador.email}`}
-        className="inline-flex min-w-0 items-center gap-1.5 break-all underline-offset-4 hover:text-text-primary hover:underline"
+        className="pc-toque inline-flex min-w-0 items-center gap-1.5 break-all underline-offset-4 hover:text-text-primary hover:underline"
       >
         <Mail className="size-3.5 shrink-0" aria-hidden="true" />
         {operador.email}

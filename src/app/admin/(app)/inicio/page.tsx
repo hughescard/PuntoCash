@@ -570,7 +570,7 @@ function AtencionItem({
           {/* **FR-AD-HOME-4**: cada entrada lleva a donde se resuelve. */}
           <Link
             href={href as Route}
-            className="relative z-10 inline-flex shrink-0 items-center gap-1.5 self-start text-label font-medium text-primary underline-offset-4 hover:underline"
+            className="pc-toque z-10 inline-flex shrink-0 items-center gap-1.5 self-start text-label font-medium text-primary underline-offset-4 hover:underline"
           >
             {action}
             <ArrowRight className="size-4" aria-hidden="true" />

@@ -203,7 +203,7 @@ function Pendiente({ title, detail, href, action }: Texto): React.JSX.Element {
           </div>
           <Link
             href={href as Route}
-            className="inline-flex shrink-0 items-center gap-1.5 self-start text-label font-medium text-primary underline-offset-4 hover:underline"
+            className="pc-toque inline-flex shrink-0 items-center gap-1.5 self-start text-label font-medium text-primary underline-offset-4 hover:underline"
           >
             {action}
             <ArrowRight className="size-4" aria-hidden="true" />
