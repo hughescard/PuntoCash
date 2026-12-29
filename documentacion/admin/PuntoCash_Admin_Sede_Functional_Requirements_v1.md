@@ -1,5 +1,5 @@
 # PuntoCash — Administración de sede
-## Documento de Requisitos Funcionales (FRD) · v9.11
+## Documento de Requisitos Funcionales (FRD) · v9.12
 
 **Alcance:** la consola de administración de sede, `/admin`. No cubre la consola de PuntoCash (`/super-admin`).
 
@@ -29,6 +29,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 9.12 | 29/12/2026 | **Ubicación de la sede en el mapa.** El administrador mantiene la latitud y la longitud de su sede junto con la dirección: se marca en un mapa o se escribe, y se valida igual por las dos vías. Obligatoria al guardar los datos, también en una sede que aún no la tiene (**FR-AD-SEDE-18**, nuevo; **FR-AD-SEDE-14**). La ficha la muestra, o «Sin marcar» (**FR-AD-SEDE-4**). El backend la envía a Remmitte cada vez que cambia (FRD de Super Admin **FR-SA-SEDE-26**). Códigos `ubicacion-requerida`, `ubicacion-mal-escrita` y `ubicacion-fuera-de-cuba`; la auditoría la incluye |
 | 9.11 | 26/12/2026 | **Campo de fecha** `DD/MM/AAAA`, igual en cualquier equipo, y atajos «Hoy», «Últimos 7 días» y «Este mes» en los listados con fechas (**FR-AD-STATE-12**, nuevo; Worker **FR-FMT-9**) |
 | 9.10 | 26/12/2026 | **Listados, notificaciones y carga** (manual de marca v1.5). (1) Todos los listados van de **25 en 25**, con 50 y 100 (**FR-AD-STATE-9**, nuevo; **FR-AD-OPS-1** deja «Mostrar 50 más»). (2) **Notificaciones** que solo se cierran con la X; las ventanas se cierran solas al guardar (**FR-AD-STATE-10**, nuevo). (3) Estado de **carga** a partir de 300 ms (**FR-AD-STATE-11**, nuevo) |
 | 9.9 | 25/12/2026 | **Manual de marca v1.4.** (1) **Bloqueo por inactividad** a los 10 minutos (**FR-AD-ACC-12**, nuevo). (2) **Fechas** `05/12/2026` y `05/12/2026 14:05` en pantallas, reportes y nombre de la jornada, por **FR-FMT-2** de Worker. El horario de la sede sigue en 12 horas (**FR-AD-SEDE-14**), porque lo lee el público. (3) El logotipo de los reportes deja de llevar «CASA DE CAMBIO»; cabecera de tabla crema |
@@ -949,6 +950,7 @@ Por debajo de 1024px cada sede es una tarjeta con código y localidad bajo el no
 | Nombre | PuntoCash **[A3]** |
 | Dirección | El administrador |
 | Municipio y provincia | El administrador |
+| Ubicación en el mapa | El administrador (**FR-AD-SEDE-18**). Las coordenadas y «Ver en el mapa», que abre OpenStreetMap en otra pestaña. Sin ubicación, «Sin marcar» y «Marcarla en el mapa», que lleva a Editar datos (no en una sede cerrada) |
 | Teléfono | El administrador |
 | Horario | El administrador. Se muestra con el texto que genera el sistema (**FR-AD-SEDE-15**) |
 | Estado | PuntoCash |
@@ -1033,8 +1035,21 @@ El fondeo y el resto de la jornada están en su detalle (**FR-AD-JOR-4**). Sin c
 | --- | --- | --- |
 | Dirección | Sí | Se guarda sin espacios al principio y al final |
 | Municipio y provincia | Sí | Se guarda sin espacios al principio y al final |
+| Ubicación en el mapa (Latitud · Longitud) | Sí | Según **FR-AD-SEDE-18**, también en una sede que todavía no la tiene |
 | Teléfono | Sí | Solo cifras, «+» inicial, espacios y guiones. Al menos 8 cifras. Se guarda sin espacios al principio y al final y con los espacios repetidos reducidos a uno |
 | Horario | Sí | Por días, según **FR-AD-SEDE-15** |
+
+**FR-AD-SEDE-18 · Ubicación en el mapa.** Remmitte necesita saber dónde está cada punto de pago, y la mantiene quien mantiene la dirección: si una cambia y la otra no, dicen cosas distintas. Va entre el municipio y el teléfono.
+
+- **Qué es.** Un mapa (OpenStreetMap) y los campos **Latitud** y **Longitud**, en grados decimales (WGS 84). Lo que se guarda son los dos campos.
+- **Dos vías, el mismo resultado.** Un clic en el mapa, o arrastrar el marcador, escribe los dos campos. Escribir los campos coloca el marcador y acerca el mapa a él. Pegar el par tal como lo copia un mapa web («23.139600, -82.383200») en cualquiera de los dos campos lo reparte entre ambos.
+- **Dónde se abre el mapa.** Con un punto, centrado en él a nivel de calle. Sin punto, en la capital de la provincia de la sede (la última parte de «Municipio y provincia»); sin provincia, Cuba entera. Mientras no haya punto, el mapa dice «Haz clic donde está la sede».
+- **Rueda del ratón.** No acerca el mapa: dentro del formulario desplaza la página. Se acerca con + y −, o con doble clic.
+- **Validación.** La misma, se haya rellenado desde el mapa o desde los campos. La pantalla la adelanta al salir de un campo; el servidor la repite al guardar. Válida: dos números (se admite coma o punto decimal) dentro de Cuba, Isla de la Juventud y cayos incluidos (de 19.5 a 23.6 de latitud norte y de 73.9 a 85.2 de longitud oeste). Se guarda con 6 decimales.
+- **Errores.** Se señalan bajo el mapa, con los dos campos en error; el foco va a Latitud.
+- **Sin conexión.** Si el mapa no carga, los dos campos siguen sirviendo solos.
+
+**Ver en la demo:** `marta@malecon-sf.cu`, Sedes → PuntoCash Vedado → «Editar datos» (con el marcador puesto).
 
 **FR-AD-SEDE-15 · Horario.**
 
@@ -1060,6 +1075,9 @@ El fondeo y el resto de la jornada están en su detalle (**FR-AD-JOR-4**). Sin c
 | --- | --- |
 | Dirección vacía | `direccion-vacia` |
 | Municipio y provincia vacío | `municipio-vacio` |
+| Ubicación sin marcar, o con uno de los dos campos vacío | `ubicacion-requerida` |
+| Latitud o longitud que no son un número | `ubicacion-mal-escrita` |
+| Punto fuera de Cuba | `ubicacion-fuera-de-cuba` |
 | Teléfono con caracteres no admitidos o con menos de 8 cifras | `telefono-invalido` |
 | Ningún día abierto | `horario-sin-dias` |
 | Un día abierto sin hora de apertura o de cierre válida | `horario-incompleto` |
@@ -1071,7 +1089,8 @@ El fondeo y el resto de la jornada están en su detalle (**FR-AD-JOR-4**). Sin c
 
 **FR-AD-SEDE-14 / FR-AD-SEDE-16 · Al guardar.**
 
-- Se guardan dirección, municipio y provincia, teléfono y horario.
+- Se guardan dirección, municipio y provincia, ubicación en el mapa, teléfono y horario.
+- Si la ubicación cambió, el backend la envía a Remmitte (FRD de Super Admin **FR-SA-SEDE-26**).
 - La pantalla vuelve a `/admin/sedes/{id}`. Si cambió algún dato, con un aviso de éxito que indica que la pantalla informativa pasa a mostrar los datos.
 - La pantalla informativa de la sucursal muestra siempre la dirección, el teléfono y el horario vigentes: lo guardado llega a una pantalla ya instalada sin reiniciarla ni volver a elegir su sede **[A12]**, **[FR-PANT-DATA-4]**.
 
@@ -1085,7 +1104,7 @@ El fondeo y el resto de la jornada están en su detalle (**FR-AD-JOR-4**). Sin c
 
 | Acción | Evento | Datos |
 | --- | --- | --- |
-| Editar datos de la sede | `sede.editada` | Autor, fecha, sede, campos cambiados (dirección, municipio y provincia, teléfono, horario), y dirección, municipio, teléfono y horario completos antes y después |
+| Editar datos de la sede | `sede.editada` | Autor, fecha, sede, campos cambiados (dirección, municipio y provincia, ubicación en el mapa, teléfono, horario), y dirección, municipio, ubicación, teléfono y horario completos antes y después |
 
 ---
 
@@ -3637,6 +3656,9 @@ El mensaje que ve el usuario para cada código de rechazo. Un código se busca p
 | --- | --- |
 | `direccion-vacia` | Escribe la dirección de la sucursal. |
 | `municipio-vacio` | Escribe el municipio y la provincia. |
+| `ubicacion-requerida` | Marca en el mapa dónde está la sede. (Si falta uno de los dos campos: «Faltan la latitud o la longitud. Marca la sede en el mapa.») |
+| `ubicacion-mal-escrita` | Escribe la latitud y la longitud en grados decimales, por ejemplo 23.139600 y -82.383200. |
+| `ubicacion-fuera-de-cuba` | Ese punto queda fuera de Cuba. |
 | `telefono-invalido` | Escribe un teléfono con al menos 8 cifras, por ejemplo +53 7 861 5520. |
 | `sede-cerrada` | Esa sede está cerrada, así que no admite cambios en sus datos. |
 | `horario-sin-dias` | La sucursal tiene que abrir al menos un día. |

@@ -18,6 +18,7 @@ import {
   type Franja,
   type HorarioSemanal,
 } from "@/features/network/horario";
+import { leerUbicacion, MENSAJE_DE_UBICACION, textoDeUbicacion } from "@/features/geography/ubicacion";
 import { mensaje } from "../mensajes";
 
 /**
@@ -30,7 +31,7 @@ import { mensaje } from "../mensajes";
  */
 
 
-export type CampoDeSede = "direccion" | "municipio" | "telefono" | "horario";
+export type CampoDeSede = "direccion" | "municipio" | "ubicacion" | "telefono" | "horario";
 
 export interface ValoresDeSede {
   direccion: string;
@@ -47,10 +48,12 @@ const NOMBRE_DEL_CAMBIO: Record<CampoDeContacto, string> = {
   municipio: "municipio y provincia",
   telefono: "teléfono",
   horario: "horario",
+  ubicacion: "ubicación en el mapa",
 };
 
 function resumen(d: DatosDeContacto): string {
-  return `${d.address}, ${d.locality} · ${d.phone} · ${textoDeHorario(d.horario)}`;
+  const mapa = d.ubicacion ? textoDeUbicacion(d.ubicacion) : "sin ubicación en el mapa";
+  return `${d.address}, ${d.locality} · ${mapa} · ${d.phone} · ${textoDeHorario(d.horario)}`;
 }
 
 export async function editarDatosDeSedeAction(
@@ -75,11 +78,20 @@ export async function editarDatosDeSedeAction(
     ]),
   ) as HorarioSemanal;
 
+  /* Obligatoria, también en una sede anterior a este campo: al guardar sus
+     datos se marca. Va detrás de la dirección y el municipio, como en la
+     pantalla, para que el primer error que se señale sea el de más arriba. */
+  const ubicacion = leerUbicacion(leer("latitud"), leer("longitud"));
+  if (!ubicacion.ok && valores.direccion && valores.municipio) {
+    return { ok: false, error: MENSAJE_DE_UBICACION[ubicacion.motivo], campo: "ubicacion", valores };
+  }
+
   const resultado = editarDatosDeContacto(session.scope, sedeId, {
     address: valores.direccion,
     locality: valores.municipio,
     phone: valores.telefono,
     horario,
+    ...(ubicacion.ok ? { ubicacion: ubicacion.value } : {}),
   });
 
   if (!resultado.ok) {
@@ -95,6 +107,8 @@ export async function editarDatosDeSedeAction(
           campo: "telefono",
           valores,
         };
+      case "ubicacion-invalida":
+        return { ok: false, error: MENSAJE_DE_UBICACION["fuera-de-cuba"], campo: "ubicacion", valores };
       case "horario-invalido": {
         const h = resultado.horario;
         if (!h || h.motivo === "sin-dias") {

@@ -13,6 +13,7 @@ import { cifraDeTablero, formatDate, formatDateTime } from "@/lib/format";
 import { CurrencyFlag } from "@/components/patterns/currency-flag";
 import { ResponsiveTable } from "@/components/patterns/responsive-table";
 import { ElementoDeLista } from "@/components/patterns/elemento-de-lista";
+import { UbicacionDeLaSede } from "@/components/patterns/ubicacion-de-la-sede";
 import { getAdminSession } from "@/features/admin/session-server";
 import { lineasDeHorario } from "@/features/network/horario";
 import { redEnAlcance } from "@/features/network/scoped-reads";
@@ -141,6 +142,11 @@ export default async function AdminSedePage({
               <Dato etiqueta="Nombre" valor={sede.name} />
               <Dato etiqueta="Dirección" valor={sede.address} />
               <Dato etiqueta="Municipio y provincia" valor={sede.locality} />
+              <UbicacionDeLaSede
+                ubicacion={sede.ubicacion}
+                editar={sede.status !== "cerrada" ? `/admin/sedes/${sede.id}/editar` : undefined}
+                etiquetaClassName="tracking-wide"
+              />
               <Dato etiqueta="Teléfono" valor={sede.phone} />
               <Dato etiqueta="Horario" valor={lineasDeHorario(sede.horario)} />
               <Dato etiqueta="Alta en la red" valor={formatDate(new Date(sede.createdAt))} />

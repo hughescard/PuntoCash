@@ -52,6 +52,7 @@ export default async function AdminEditarSedePage({ params }: { params: Promise<
           municipio: sede.locality,
           telefono: sede.phone,
           horario: sede.horario,
+          ubicacion: sede.ubicacion,
         }}
       />
     </>

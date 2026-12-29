@@ -32,12 +32,18 @@ async function revocarYCerrar(page: Page, sedeId: string): Promise<void> {
   await expect(page.getByText("Sede cerrada", { exact: true })).toBeVisible();
 }
 
-async function rellenarDatos(page: Page, codigo: string, nombre: string): Promise<void> {
+async function rellenarDatos(page: Page, codigo: string, nombre: string, { ubicacion = true } = {}): Promise<void> {
   await page.getByLabel(/^Código\*?$/).fill(codigo);
   await page.getByLabel(/^Nombre\*?$/).fill(nombre);
   await page.getByLabel(/^Dirección\*?$/).fill("Calle 100 n.º 5, entre 1.ª y 3.ª");
   await page.getByLabel(/^Provincia\*?$/).selectOption("La Habana");
   await page.getByLabel(/^Municipio\*?$/).fill("Marianao");
+  if (ubicacion) {
+    /* Escritas, no marcadas en el mapa: las teselas vienen de internet y la
+       prueba no debe depender de ellas. Las dos vías llenan los mismos campos. */
+    await page.getByLabel(/^Latitud\*?$/).fill("23.084500");
+    await page.getByLabel(/^Longitud\*?$/).fill("-82.431200");
+  }
   await page.getByLabel(/^Teléfono\*?$/).fill("+53 7 260 1111");
 }
 
@@ -103,11 +109,47 @@ test.describe("alta de una sede", () => {
     await page.getByLabel("Buscar sede").fill(codigo);
     await expect(page.getByRole("table").getByRole("row").filter({ hasText: nombre })).toBeVisible();
 
+    /* La ubicación queda guardada y la ficha la enseña. */
+    await page.goto(`/super-admin/sedes/sede-${codigo.toLowerCase()}`);
+    await expect(page.getByText("23.084500, -82.431200")).toBeVisible();
+    await expect(page.getByRole("link", { name: /Ver en el mapa/ })).toBeVisible();
+
     await revocarYCerrar(page, `sede-${codigo.toLowerCase()}`);
+  });
+
+  test("sin ubicación en el mapa no se crea", async ({ page }) => {
+    await rellenarDatos(page, codigoUnico(), "PuntoCash Sin Mapa", { ubicacion: false });
+    await page.getByRole("button", { name: "Crear la sede" }).click();
+    await expect(page.getByText("Marca en el mapa dónde está la sede.")).toBeVisible();
+    await expect(page.getByLabel(/^Latitud\*?$/)).toBeFocused();
+  });
+
+  test("las coordenadas pegadas en un campo rellenan los dos", async ({ page }) => {
+    await page.getByLabel(/^Latitud\*?$/).fill("23.139600, -82.383200");
+    await expect(page.getByLabel(/^Latitud\*?$/)).toHaveValue("23.1396");
+    await expect(page.getByLabel(/^Longitud\*?$/)).toHaveValue("-82.3832");
+  });
+
+  test("un punto fuera de Cuba se avisa al salir del campo y se rechaza al enviar", async ({ page }) => {
+    await rellenarDatos(page, codigoUnico(), "PuntoCash Fuera", { ubicacion: false });
+    await page.getByLabel(/^Latitud\*?$/).fill("40.416800");
+    await page.getByLabel(/^Longitud\*?$/).fill("-3.703800");
+    await page.getByLabel(/^Teléfono\*?$/).focus();
+    await expect(page.getByText("Ese punto queda fuera de Cuba.")).toBeVisible();
+    await page.getByRole("button", { name: "Crear la sede" }).click();
+    await expect(page.getByText("Ese punto queda fuera de Cuba.")).toBeVisible();
+    await expect(page.getByLabel(/^Latitud\*?$/)).toBeFocused();
   });
 });
 
 test.describe("ficha de una sede", () => {
+  test("una sede anterior a la ubicación sale «Sin marcar»", async ({ page }) => {
+    await signInAsSuperAdmin(page);
+    await page.goto("/super-admin/sedes/sede-santa-clara");
+    await expect(page.getByText("Sin marcar", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Ver en el mapa/ })).toHaveCount(0);
+  });
+
   test("dice quién la administra: las personas del operador, con el principal marcado", async ({ page }) => {
     await signInAsSuperAdmin(page);
     await page.goto("/super-admin/sedes/sede-vedado");

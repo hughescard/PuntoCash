@@ -18,6 +18,7 @@
  * (`assignments.ts`), y `assignments.ts` ya depende de `sedes.ts`.
  */
 
+import { dentroDeCuba, type Ubicacion } from "@/features/geography/ubicacion";
 import { estaEnAlcance } from "./assignments";
 import { textoDeHorario, validarHorario, type HorarioInvalido, type HorarioSemanal } from "./horario";
 import { requireOperatorScope, type Scope, type ScopeDenial } from "./scope";
@@ -28,6 +29,12 @@ export interface DatosDeContacto {
   locality: string;
   phone: string;
   horario: HorarioSemanal;
+  /**
+   * Dónde está la sede en el mapa. Va con la dirección porque la corrige
+   * quien corrige la dirección: si una cambia y la otra no, dicen cosas
+   * distintas. La pantalla la exige; aquí, si llega, tiene que caer en Cuba.
+   */
+  ubicacion?: Ubicacion;
 }
 
 export type DatosDeContactoDenial =
@@ -38,13 +45,14 @@ export type DatosDeContactoDenial =
   | "direccion-vacia"
   | "municipio-vacio"
   | "telefono-invalido"
-  | "horario-invalido";
+  | "horario-invalido"
+  | "ubicacion-invalida";
 
 export type DatosDeContactoResult =
   | { ok: true; value: { sede: Sede; antes: DatosDeContacto; cambios: readonly CampoDeContacto[] } }
   | { ok: false; reason: DatosDeContactoDenial; horario?: HorarioInvalido };
 
-export type CampoDeContacto = "direccion" | "municipio" | "telefono" | "horario";
+export type CampoDeContacto = "direccion" | "municipio" | "telefono" | "horario" | "ubicacion";
 
 /** Un número con al menos 8 cifras; se admiten «+», espacios y guiones. */
 export function telefonoValido(phone: string): boolean {
@@ -52,7 +60,13 @@ export function telefonoValido(phone: string): boolean {
 }
 
 export function datosDeContacto(sede: Sede): DatosDeContacto {
-  return { address: sede.address, locality: sede.locality, phone: sede.phone, horario: sede.horario };
+  return {
+    address: sede.address,
+    locality: sede.locality,
+    phone: sede.phone,
+    horario: sede.horario,
+    ...(sede.ubicacion ? { ubicacion: sede.ubicacion } : {}),
+  };
 }
 
 export function editarDatosDeContacto(
@@ -77,6 +91,7 @@ export function editarDatosDeContacto(
   if (!telefonoValido(phone)) return { ok: false, reason: "telefono-invalido" };
   const horarioMal = validarHorario(input.horario);
   if (horarioMal) return { ok: false, reason: "horario-invalido", horario: horarioMal };
+  if (input.ubicacion && !dentroDeCuba(input.ubicacion)) return { ok: false, reason: "ubicacion-invalida" };
 
   const antes = datosDeContacto(sede);
   const cambios: CampoDeContacto[] = [];
@@ -84,6 +99,12 @@ export function editarDatosDeContacto(
   if (locality !== antes.locality) cambios.push("municipio");
   if (phone !== antes.phone) cambios.push("telefono");
   if (textoDeHorario(input.horario) !== textoDeHorario(antes.horario)) cambios.push("horario");
+  if (
+    input.ubicacion &&
+    (input.ubicacion.lat !== antes.ubicacion?.lat || input.ubicacion.lng !== antes.ubicacion?.lng)
+  ) {
+    cambios.push("ubicacion");
+  }
 
   /* Mutación en su sitio, como toda escritura de la red: quien ya tiene la
      referencia (la sesión, el kiosco) ve el cambio. */
@@ -92,6 +113,7 @@ export function editarDatosDeContacto(
   sede.phone = phone;
   sede.horario = input.horario;
   sede.hours = textoDeHorario(input.horario);
+  if (input.ubicacion) sede.ubicacion = input.ubicacion;
 
   return { ok: true, value: { sede, antes, cambios } };
 }

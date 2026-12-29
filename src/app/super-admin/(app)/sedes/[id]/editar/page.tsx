@@ -57,6 +57,7 @@ export default async function SuperAdminEditarSedePage({ params }: { params: Pro
           municipio: municipioDeLocalidad(sede.locality),
           telefono: sede.phone,
           horario: sede.horario,
+          ubicacion: sede.ubicacion,
         }}
         contactoEditable={sinAsignar}
         operador={operador}

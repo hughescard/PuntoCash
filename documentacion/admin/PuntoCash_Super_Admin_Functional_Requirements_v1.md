@@ -1,5 +1,5 @@
 # PuntoCash — Super administración
-## Documento de Requisitos Funcionales (FRD) · v7.10
+## Documento de Requisitos Funcionales (FRD) · v7.11
 
 **Alcance:** la consola de PuntoCash sobre su red, `/super-admin`. No cubre la consola del mercante (`/admin`).
 
@@ -31,6 +31,7 @@
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 7.11 | 29/12/2026 | **Ubicación de la sede en el mapa.** Latitud y longitud de cada sede, que Remmitte necesita para cada punto de pago y hasta ahora no se le enviaban. Obligatoria al crear la sede y al editar sus datos sin operador; se marca en un mapa o se escribe, y se valida igual por las dos vías (**FR-SA-SEDE-25**, nuevo). La ficha la muestra, o «Sin marcar» en las sedes anteriores (**FR-SA-SEDE-13**). El backend la envía a Remmitte al crear la sede y cada vez que cambia (**FR-SA-SEDE-26**, nuevo). Códigos `ubicacion-requerida`, `ubicacion-mal-escrita` y `ubicacion-fuera-de-cuba`; la auditoría la incluye (**FR-SA-SEDE-12**). En el mercante, **FR-AD-SEDE-18** |
 | 7.10 | 26/12/2026 | **Campo de fecha** `DD/MM/AAAA`, igual en cualquier equipo, y atajos en los listados con fechas (**FR-SA-STATE-5**; Worker **FR-FMT-9**) |
 | 7.9 | 26/12/2026 | **Listados, notificaciones y carga** (manual de marca v1.5), con las reglas de la consola del mercante (**FR-AD-STATE-9 a 11**). (1) Todos los listados van de **25 en 25**, también Auditoría (**FR-SA-AUD-1**, **FR-SA-AUD-9**). (2) **Notificaciones** que solo se cierran con la X (**FR-SA-STATE-5**, nuevo) |
 | 7.8 | 25/12/2026 | **Manual de marca v1.4.** (1) **Bloqueo por inactividad** a los 10 minutos (**FR-SA-ACC-6**, nuevo). (2) **Fechas** `05/12/2026` y `05/12/2026 14:05` en toda la consola y en los reportes (**FR-SA-FMT-1**). (3) El logotipo de los reportes deja de llevar «CASA DE CAMBIO» |
@@ -274,11 +275,24 @@ Una sede sin operador **no** es una sede suspendida: la suspensión es una sanci
 | Datos | Código | Sí | 2 a 8 letras o números, sin espacios; se guarda en mayúsculas; **único en la red** (**FR-SA-SEDE-7**) |
 | Datos | Nombre | Sí | Viene con «PuntoCash » |
 | Datos | Dirección · Provincia · Municipio | Sí | Provincia de la lista de provincias de Cuba |
+| Datos | Ubicación en el mapa (Latitud · Longitud) | Sí | **FR-SA-SEDE-25** |
 | Datos | Teléfono | Sí | Dígitos, espacios, guiones y «+»; al menos 8 dígitos |
 | Datos | Horario | Sí | Por días: al menos uno abierto; cada día abierto con apertura y cierre, y el cierre después de la apertura. Viene lunes a sábado 09:00–18:00 |
 | Servicios | Servicios habilitados | Al menos uno | Los servicios disponibles del producto (hoy: Cambio de moneda, Remesas, Giros); vienen todos marcados |
 | Asignación inicial | Operador | No | Solo operadores activos, o «Sin asignar por ahora» |
 | Asignación inicial | Motivo de la asignación | Si hay operador | **Motivo** |
+
+**FR-SA-SEDE-25 · Ubicación en el mapa.** Remmitte necesita saber dónde está cada punto de pago; la dirección escrita no basta, porque es texto libre. Va en Datos, entre el municipio y el teléfono.
+
+- **Qué es.** Un mapa (OpenStreetMap) y los campos **Latitud** y **Longitud**, en grados decimales (WGS 84). Lo que se guarda son los dos campos.
+- **Dos vías, el mismo resultado.** Un clic en el mapa, o arrastrar el marcador, escribe los dos campos. Escribir los campos coloca el marcador y acerca el mapa a él. Pegar el par tal como lo copia un mapa web («23.139600, -82.383200») en cualquiera de los dos campos lo reparte entre ambos.
+- **Dónde se abre el mapa.** Con un punto, centrado en él a nivel de calle. Sin punto, en la capital de la provincia de la sede; sin provincia, Cuba entera. Mientras no haya punto, el mapa dice «Haz clic donde está la sede».
+- **Rueda del ratón.** No acerca el mapa: dentro del formulario desplaza la página. Se acerca con + y −, o con doble clic.
+- **Validación.** La misma, se haya rellenado desde el mapa o desde los campos. La pantalla la adelanta al salir de un campo; el servidor la repite al guardar. Válida: dos números (se admite coma o punto decimal) dentro de Cuba, Isla de la Juventud y cayos incluidos (de 19.5 a 23.6 de latitud norte y de 73.9 a 85.2 de longitud oeste). Se guarda con 6 decimales.
+- **Errores.** Se señalan bajo el mapa, con los dos campos en error; el foco va a Latitud.
+- **Sin conexión.** Si el mapa no carga, los dos campos siguen sirviendo solos.
+
+**FR-SA-SEDE-26 · Envío a Remmitte.** El backend envía a Remmitte la latitud y la longitud de la sede, con 6 decimales, **al crearla y cada vez que cambian**, desde esta consola o desde la del mercante (**FR-AD-SEDE-18**). Una sede anterior a este requisito no tiene ubicación y no se envía hasta que alguien la marca.
 
 **FR-SA-SEDE-6 · Datos públicos.** El formulario advierte que los datos de la sede son públicos: se ven en el kiosco, en la pantalla de la sucursal y en el selector de sede de las pantallas.
 
@@ -293,6 +307,9 @@ Una sede sin operador **no** es una sede suspendida: la suspensión es una sanci
 | Código vacío o mal formado | `codigo-invalido` |
 | Código ya usado | `codigo-duplicado` |
 | Nombre, dirección o municipio vacíos; provincia no válida | `campo-requerido` |
+| Ubicación sin marcar, o con uno de los dos campos vacío | `ubicacion-requerida` |
+| Latitud o longitud que no son un número | `ubicacion-mal-escrita` |
+| Punto fuera de Cuba | `ubicacion-fuera-de-cuba` |
 | Teléfono no válido | `telefono-invalido` |
 | Horario sin días, con horas incompletas o cierre antes de apertura | `horario-invalido` (se señala el día) |
 | Ningún servicio | `sin-servicios` |
@@ -301,7 +318,7 @@ Una sede sin operador **no** es una sede suspendida: la suspensión es una sanci
 
 Ante un rechazo, el formulario conserva lo escrito y señala el campo.
 
-**Ver en la demo:** Sedes → Nueva sede, con código «VED» (`codigo-duplicado`).
+**Ver en la demo:** Sedes → Nueva sede, con código «VED» (`codigo-duplicado`). Ubicación: elegir La Habana y hacer clic en el mapa; o pegar «23.139600, -82.383200» en Latitud; o escribir 40.4168 y -3.7038 (`ubicacion-fuera-de-cuba`).
 
 ### 4.3 Ficha de sede — `/super-admin/sedes/[id]`
 
@@ -310,7 +327,7 @@ Ante un rechazo, el formulario conserva lo escrito y señala el campo.
 | Bloque | Contenido | Acciones |
 | --- | --- | --- |
 | Estado | Estado (**FR-SA-SEDE-2**) y, según el estado, aviso: suspendida (motivo, fecha y quién), operador suspendido, sin operador, cerrada | — |
-| Datos de la sede | Código, nombre, dirección, municipio y provincia, teléfono, horario por días, alta en la red | «Editar datos» (no en cerradas) |
+| Datos de la sede | Código, nombre, dirección, municipio y provincia, **ubicación en el mapa** (las coordenadas y «Ver en el mapa», que abre OpenStreetMap en otra pestaña; sin ubicación, «Sin marcar», con «Marcarla en el mapa» si PuntoCash puede editarla: **FR-SA-SEDE-24**), teléfono, horario por días, alta en la red | «Editar datos» (no en cerradas) |
 | Servicios habilitados | Cambio de moneda, Remesas, Giros: habilitado o no | «Cambiar servicios» (no en cerradas) |
 | Asignación vigente | Operador, desde cuándo y cuánto tiempo, motivo; sus **administradores** (principal marcado, identificador, correo enmascarado, teléfono, estado, último acceso) | «Revocar» o «Asignar un operador» (no en cerradas) |
 | Historial de asignaciones | Tramos cerrados, del más reciente: operador, fechas, motivo de inicio y de fin | — |
@@ -325,16 +342,16 @@ Ante un rechazo, el formulario conserva lo escrito y señala el campo.
 
 **FR-SA-SEDE-22 · Nunca se elimina.** Una sede no se borra en ningún caso: se cierra (**FR-SA-SUS-8**).
 
-**Ver en la demo:** Sedes → PuntoCash Trinidad (suspendida, con su historial), PuntoCash Santiago (sin operador), PuntoCash Camagüey (operador suspendido).
+**Ver en la demo:** Sedes → PuntoCash Trinidad (suspendida, con su historial), PuntoCash Santiago (sin operador), PuntoCash Camagüey (operador suspendido). Ubicación: PuntoCash Vedado (marcada), PuntoCash Santa Clara («Sin marcar», con operador), PuntoCash Santiago («Sin marcar», con «Marcarla en el mapa»).
 
 ### 4.4 Editar datos — `/super-admin/sedes/[id]/editar`
 
 **FR-SA-SEDE-14 · Qué edita PuntoCash.** Siempre, el **código** y el **nombre** **[A3]**.
 
-**FR-SA-SEDE-24 · Contacto sin operador.** La **dirección, provincia, municipio, teléfono y horario** los edita PuntoCash **solo mientras la sede no tiene operador vigente** —también si está suspendida—. Con operador los mantiene su mercante (**FR-AD-SEDE-***), y la pantalla lo dice nombrándolo.
+**FR-SA-SEDE-24 · Contacto sin operador.** La **dirección, provincia, municipio, ubicación en el mapa (FR-SA-SEDE-25), teléfono y horario** los edita PuntoCash **solo mientras la sede no tiene operador vigente** —también si está suspendida—. Con operador los mantiene su mercante (**FR-AD-SEDE-***), y la pantalla lo dice nombrándolo.
 
 - Una sede cerrada no se edita: la ruta responde como inexistente.
-- Mismas reglas y rechazos que el alta (**4.2**), más `sede-cerrada`.
+- Mismas reglas y rechazos que el alta (**4.2**), más `sede-cerrada`. La ubicación es obligatoria también aquí: una sede anterior a **FR-SA-SEDE-25** se marca al guardar sus datos.
 - Guardar sin cambios no registra nada.
 
 **Ver en la demo:** PuntoCash Santiago → Editar datos (todo editable); PuntoCash Vedado → Editar datos (solo código y nombre).
@@ -442,8 +459,8 @@ Desde la ficha de la sede («Asignar un operador») o desde la del operador («A
 
 | Acción | Evento | Datos |
 | --- | --- | --- |
-| Crear | `sede.creada` | Autor, sede; después: dirección, localidad, teléfono, horario |
-| Editar (si cambió algo) | `sede.editada` | Autor, sede; antes y después de código, nombre, dirección, teléfono y horario |
+| Crear | `sede.creada` | Autor, sede; después: dirección, localidad, ubicación en el mapa, teléfono, horario |
+| Editar (si cambió algo) | `sede.editada` | Autor, sede; antes y después de código, nombre, dirección, ubicación en el mapa, teléfono y horario |
 | Cambiar servicios | `servicio.habilitado` · `servicio.deshabilitado` | Uno por servicio. Ver **FR-SA-SERV-3** |
 
 **FR-SA-ASG-11**
@@ -1396,6 +1413,7 @@ Todas las cuentas usan la contraseña `puntocash` (salvo las que reciban una cre
 | Sede traspasada | PuntoCash Miramar: Atlántico hasta el 30/06, Caribe después. Hay jornadas y operaciones del 27 al 29 de junio |
 | Operador sin sedes | Cienfuegos Cambio S.R.L. |
 | Sede sin cajas | PuntoCash Cerro; Pinar del Río (solo cajas retiradas) |
+| Sedes con ubicación en el mapa | PuntoCash Vedado, Obispo, Miramar, Matanzas y Cerro. Las demás salen «Sin marcar» |
 | Sede sin Cambio de moneda | PuntoCash Matanzas |
 | Moneda sin rango que esperan sedes | CAD |
 | Monedas con tarifa de giros | CUP, EUR y USD. Las demás no envían giros (Tarifas → Giros) |
@@ -1419,6 +1437,9 @@ La demostración trabaja **en memoria**: los cambios duran hasta reiniciar el se
 | `campo-requerido` | Completa este campo para continuar. (o el texto del campo: «Escribe el nombre de la sede.», «Escribe la dirección.»…) |
 | `codigo-invalido` (sede) | Usa de 2 a 8 letras o números, sin espacios. |
 | `codigo-duplicado` | Ya existe una sede con ese código. |
+| `ubicacion-requerida` | Marca en el mapa dónde está la sede. (Si falta uno de los dos campos: «Faltan la latitud o la longitud. Marca la sede en el mapa.») |
+| `ubicacion-mal-escrita` | Escribe la latitud y la longitud en grados decimales, por ejemplo 23.139600 y -82.383200. |
+| `ubicacion-fuera-de-cuba` | Ese punto queda fuera de Cuba. |
 | `telefono-invalido` | Escribe un teléfono válido, con su prefijo. |
 | `horario-invalido` | Marca al menos un día en que abra. · Completa las horas del {día}. · El {día} cierra antes de abrir. |
 | `sin-servicios` | Habilita al menos un servicio. |
