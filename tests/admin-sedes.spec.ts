@@ -92,6 +92,7 @@ test.describe("ficha", () => {
     await expect(page.getByText("Calle 23 esq. a L, Vedado")).toBeVisible();
     await expect(page.getByText("+53 7 838 1234")).toBeVisible();
     await expect(page.getByText("Lunes a sábado · 8:30 a.m. – 6:00 p.m.")).toBeVisible();
+    await expect(page.getByText("23.139600, -82.383200")).toBeVisible();
 
     /* **FR-AD-SEDE-11**: lo que la pantalla de la sala muestra hoy. */
     const sala = page.getByRole("main");

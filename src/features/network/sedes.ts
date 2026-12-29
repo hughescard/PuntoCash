@@ -32,6 +32,7 @@ import {
   type HorarioSemanal,
 } from "./horario";
 import { isGlobal, type Scope } from "./scope";
+import type { Ubicacion } from "@/features/geography/ubicacion";
 import { almacen } from "./almacen";
 
 /** La cara pública de una sede. Idéntica a la que Kiosco y Pantalla ya leían. */
@@ -86,6 +87,13 @@ export interface Sede extends Branch {
   /** El horario por días (`horario.ts`). `hours` se deriva de aquí. */
   horario: HorarioSemanal;
   createdAt: string;
+  /**
+   * Dónde está la sede en el mapa (`features/geography/ubicacion.ts`).
+   * Remmitte la necesita para cada punto de pago. El alta la exige; las sedes
+   * anteriores a este campo no la tienen hasta que alguien la marca al editar
+   * sus datos, y su ficha lo dice («Sin marcar»).
+   */
+  ubicacion?: Ubicacion;
   /** Vigente solo mientras `status` es `suspendida`. */
   suspension?: SedeSuspension;
 }
@@ -107,6 +115,7 @@ const SEMILLA: Omit<Sede, "hours">[] = [
     status: "activa",
     services: ["cambio-moneda", "remesas", "giros"],
     createdAt: "2026-01-15T09:00:00.000Z",
+    ubicacion: { lat: 23.1396, lng: -82.3832 },
   },
   {
     id: "sede-habana-vieja",
@@ -119,6 +128,7 @@ const SEMILLA: Omit<Sede, "hours">[] = [
     status: "activa",
     services: ["cambio-moneda", "remesas", "giros"],
     createdAt: "2026-01-15T09:00:00.000Z",
+    ubicacion: { lat: 23.1377, lng: -82.353 },
   },
   {
     id: "sede-miramar",
@@ -131,6 +141,7 @@ const SEMILLA: Omit<Sede, "hours">[] = [
     status: "activa",
     services: ["cambio-moneda", "remesas", "giros"],
     createdAt: "2026-02-02T09:00:00.000Z",
+    ubicacion: { lat: 23.1164, lng: -82.4243 },
   },
   {
     id: "sede-matanzas",
@@ -146,6 +157,7 @@ const SEMILLA: Omit<Sede, "hours">[] = [
        remesa se paga en alguna moneda (FR-AD-MON-5, FR-AD-TASA-4). */
     services: ["remesas", "giros"],
     createdAt: "2026-03-10T09:00:00.000Z",
+    ubicacion: { lat: 23.0434, lng: -81.577 },
   },
   {
     id: "sede-santa-clara",
@@ -214,6 +226,7 @@ const SEMILLA: Omit<Sede, "hours">[] = [
     status: "activa",
     services: ["cambio-moneda", "remesas", "giros"],
     createdAt: "2026-09-25T09:00:00.000Z",
+    ubicacion: { lat: 23.1155, lng: -82.3778 },
   },
   {
     /* Recién entrada en la red y todavía sin operador: está «Sin asignar»
@@ -361,6 +374,8 @@ export interface CrearSedeInput {
   horario: HorarioSemanal;
   phone: string;
   services: readonly string[];
+  /** Opcional aquí; la pantalla de alta la exige (`crearSedeAction`). */
+  ubicacion?: Ubicacion;
 }
 
 /**
@@ -391,13 +406,14 @@ export function crearSede(scope: Scope, input: CrearSedeInput, now = new Date())
     status: "activa",
     services: [...input.services],
     createdAt: now.toISOString(),
+    ...(input.ubicacion ? { ubicacion: input.ubicacion } : {}),
   };
   mutableSedes.push(sede);
   return { ok: true, value: sede };
 }
 
 export type EditarSedeInput = Partial<
-  Pick<Sede, "code" | "name" | "address" | "locality" | "horario" | "phone">
+  Pick<Sede, "code" | "name" | "address" | "locality" | "horario" | "phone" | "ubicacion">
 >;
 
 export function editarSede(scope: Scope, sedeId: string, input: EditarSedeInput): SedeWriteResult<Sede> {

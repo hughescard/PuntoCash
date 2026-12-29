@@ -29,6 +29,7 @@ import {
   type SedeWriteDenial,
 } from "@/features/network/sedes";
 import { PROVINCIAS_DE_CUBA } from "@/features/geography/provincias-de-cuba";
+import { leerUbicacion, MENSAJE_DE_UBICACION, textoDeUbicacion, type Ubicacion } from "@/features/geography/ubicacion";
 import { getSuperAdminSession } from "@/features/super-admin/session-server";
 
 /**
@@ -47,6 +48,7 @@ export type CampoDeAlta =
   | "direccion"
   | "provincia"
   | "municipio"
+  | "ubicacion"
   | "telefono"
   | "horario"
   | "servicios"
@@ -99,6 +101,10 @@ export async function crearSedeAction(_previo: ResultadoAltaSede, formData: Form
   if (!valores.direccion) return falla("Escribe la dirección.", "direccion");
   if (!PROVINCIAS_DE_CUBA.includes(valores.provincia)) return falla("Elige la provincia.", "provincia");
   if (!valores.municipio) return falla("Escribe el municipio.", "municipio");
+  /* Obligatoria: Remmitte la necesita para cada punto de pago. Valga igual si
+     se marcó en el mapa o se escribió: lo que llega son los dos campos. */
+  const ubicacion = leerUbicacion(leer("latitud"), leer("longitud"));
+  if (!ubicacion.ok) return falla(MENSAJE_DE_UBICACION[ubicacion.motivo], "ubicacion");
   if (!telefonoValido(valores.telefono)) return falla("Escribe un teléfono válido, con su prefijo.", "telefono");
 
   const horario = horarioDesdeFormulario(formData);
@@ -130,6 +136,7 @@ export async function crearSedeAction(_previo: ResultadoAltaSede, formData: Form
     horario,
     phone: valores.telefono,
     services: valores.servicios,
+    ubicacion: ubicacion.value,
   });
   if (!creada.ok) {
     return creada.reason === "codigo-duplicado"
@@ -145,7 +152,7 @@ export async function crearSedeAction(_previo: ResultadoAltaSede, formData: Form
     type: "sede.creada",
     subject: `${sede.name} (${sede.code})`,
     branchId: sede.id,
-    after: `${sede.address}, ${sede.locality} · ${sede.phone} · ${sede.hours}`,
+    after: `${sede.address}, ${sede.locality} · ${textoDeUbicacion(ubicacion.value)} · ${sede.phone} · ${sede.hours}`,
   });
 
   if (operador) {
@@ -228,6 +235,9 @@ export async function editarSedeAction(_previo: ResultadoEdicionSede, formData: 
     if (!valores.direccion) return falla("Escribe la dirección.", "direccion");
     if (!PROVINCIAS_DE_CUBA.includes(valores.provincia)) return falla("Elige la provincia.", "provincia");
     if (!valores.municipio) return falla("Escribe el municipio.", "municipio");
+    /* Una sede anterior a este campo no la tiene: al editar sus datos se marca. */
+    const ubicacion = leerUbicacion(leer("latitud"), leer("longitud"));
+    if (!ubicacion.ok) return falla(MENSAJE_DE_UBICACION[ubicacion.motivo], "ubicacion");
     if (!telefonoValido(valores.telefono)) return falla("Escribe un teléfono válido, con su prefijo.", "telefono");
     const horario = horarioDesdeFormulario(formData);
     const mal = validarHorario(horario);
@@ -244,6 +254,7 @@ export async function editarSedeAction(_previo: ResultadoEdicionSede, formData: 
       locality: `${valores.municipio}, ${valores.provincia}`,
       phone: valores.telefono,
       horario,
+      ubicacion: ubicacion.value,
     };
   }
 
@@ -269,8 +280,17 @@ export async function editarSedeAction(_previo: ResultadoEdicionSede, formData: 
   redirect(`/super-admin/sedes/${sede.id}?guardado=${antes !== despues ? "1" : "0"}`);
 }
 
-function resumenDeSede(s: { code: string; name: string; address: string; locality: string; phone: string; hours: string }): string {
-  return `${s.code} · ${s.name} · ${s.address}, ${s.locality} · ${s.phone} · ${s.hours}`;
+function resumenDeSede(s: {
+  code: string;
+  name: string;
+  address: string;
+  locality: string;
+  phone: string;
+  hours: string;
+  ubicacion?: Ubicacion | undefined;
+}): string {
+  const mapa = s.ubicacion ? textoDeUbicacion(s.ubicacion) : "sin ubicación en el mapa";
+  return `${s.code} · ${s.name} · ${s.address}, ${s.locality} · ${mapa} · ${s.phone} · ${s.hours}`;
 }
 
 /* -------------------------------------------------------------------------

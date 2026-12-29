@@ -7,7 +7,9 @@ import { Save } from "lucide-react";
 
 import { Alert, Button, Card, CardContent, Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
 import { HorarioEditor } from "@/components/patterns/horario-editor";
+import { SelectorDeUbicacion } from "@/components/patterns/selector-de-ubicacion";
 import { PROVINCIAS_DE_CUBA } from "@/features/geography/provincias-de-cuba";
+import type { Ubicacion } from "@/features/geography/ubicacion";
 import type { HorarioSemanal } from "@/features/network/horario";
 import { enviarSinReiniciar } from "@/lib/enviar-sin-reiniciar";
 import { editarSedeAction, type CampoDeAlta, type ResultadoEdicionSede } from "../../_actions";
@@ -44,6 +46,7 @@ export function EditarSedeForm({
     municipio: string;
     telefono: string;
     horario: HorarioSemanal;
+    ubicacion?: Ubicacion | undefined;
   };
   contactoEditable: boolean;
   operador: string | null;
@@ -53,6 +56,9 @@ export function EditarSedeForm({
   useEnfocarErrorAlResponder(estado, formulario);
   const enviar = enviarSinReiniciar(accion);
   const errorDe = (c: CampoDeAlta) => (estado && estado.campo === c ? estado.error : undefined);
+  const [provincia, setProvincia] = React.useState(
+    PROVINCIAS_DE_CUBA.includes(sede.provincia) ? sede.provincia : "",
+  );
 
   return (
     <form ref={formulario} onSubmit={enviar} className="max-w-form-max" noValidate>
@@ -110,6 +116,7 @@ export function EditarSedeForm({
                     name="provincia"
                     disabled={enviando}
                     defaultValue={PROVINCIAS_DE_CUBA.includes(sede.provincia) ? sede.provincia : ""}
+                    onChange={(e) => setProvincia(e.currentTarget.value)}
                     className={SELECT}
                   >
                     <option value="" disabled>
@@ -131,6 +138,17 @@ export function EditarSedeForm({
                     defaultValue={sede.municipio}
                   />
                 </Field>
+              </div>
+              <div className="border-t border-border pt-6">
+                <SelectorDeUbicacion
+                  idBase="editar-sede"
+                  inicial={sede.ubicacion}
+                  provincia={provincia}
+                  disabled={enviando}
+                  error={errorDe("ubicacion")}
+                />
+              </div>
+              <div className="grid gap-6 border-t border-border pt-6 sm:grid-cols-2">
                 <Field {...TELEFONO} error={errorDe("telefono")}>
                   <Input
                     {...fieldAria({ ...TELEFONO, error: errorDe("telefono") })}
@@ -152,7 +170,7 @@ export function EditarSedeForm({
             </>
           ) : (
             <p className="rounded-card border border-border bg-surface-subtle p-4 text-body-sm text-text-secondary">
-              La dirección, el municipio, el teléfono y el horario los mantiene su operador
+              La dirección, el municipio, la ubicación en el mapa, el teléfono y el horario los mantiene su operador
               {operador ? `, ${operador},` : ""} desde su consola. PuntoCash solo los cambia mientras la sede no tiene
               operador.
             </p>

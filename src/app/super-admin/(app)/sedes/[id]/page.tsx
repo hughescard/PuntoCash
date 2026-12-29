@@ -11,6 +11,7 @@ import { PageHeader, Section } from "@/components/shell/app-shell";
 import { Alert, Badge, Button, Card, CardContent } from "@/components/ui";
 import { CurrencyFlag } from "@/components/patterns/currency-flag";
 import { ElementoDeLista } from "@/components/patterns/elemento-de-lista";
+import { UbicacionDeLaSede } from "@/components/patterns/ubicacion-de-la-sede";
 import { cifraDeTablero, formatAmount, formatDate } from "@/lib/format";
 import { GLOBAL_SCOPE } from "@/features/network/scope";
 import { redEnAlcance } from "@/features/network/scoped-reads";
@@ -151,6 +152,11 @@ export default async function SuperAdminSedePage({
               <Dato etiqueta="Nombre" valor={sede.name} />
               <Dato etiqueta="Dirección" valor={sede.address} />
               <Dato etiqueta="Municipio y provincia" valor={sede.locality} />
+              {/* PuntoCash la marca solo mientras la sede no tiene operador, como la dirección. */}
+              <UbicacionDeLaSede
+                ubicacion={sede.ubicacion}
+                editar={!vigente && !cerrada ? `/super-admin/sedes/${sede.id}/editar` : undefined}
+              />
               <Dato etiqueta="Teléfono" valor={sede.phone} numerico />
               <Dato etiqueta="Horario" valor={lineasDeHorario(sede.horario)} />
               <Dato etiqueta="Alta en la red" valor={formatDate(new Date(sede.createdAt))} />

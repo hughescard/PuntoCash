@@ -460,3 +460,61 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   El mapa de «Ubicación en el mapa» (`components/patterns/selector-de-ubicacion.tsx`).
+   Fuera de capas a propósito: la hoja de Leaflet tampoco está en ninguna, y
+   una regla en capa pierde siempre contra ella.
+   ------------------------------------------------------------------------- */
+
+/* Leaflet apila sus paneles hasta z-index 1000: aislado, el mapa no se monta
+   encima de la cabecera fija ni de un diálogo. */
+.pc-mapa {
+  isolation: isolate;
+}
+
+.pc-mapa .leaflet-container {
+  font-family: inherit;
+  background-color: var(--color-surface-subtle);
+  cursor: crosshair;
+}
+
+.pc-mapa .leaflet-container .leaflet-control-attribution {
+  font-size: 11px;
+  color: var(--color-text-secondary-strong);
+}
+
+/* +/− a 44 px, el mínimo de un control (manual §14), con el radio y el borde de un campo. */
+.pc-mapa .leaflet-bar {
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-control);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.pc-mapa .leaflet-bar a,
+.pc-mapa .leaflet-touch .leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  font-size: 20px;
+  color: var(--color-primary);
+  border-radius: 0;
+}
+
+.pc-mapa .leaflet-bar a:hover {
+  background-color: var(--color-primary-subtle);
+  color: var(--color-primary-hover);
+}
+
+.pc-mapa .leaflet-bar a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+/* El marcador lleva su propio dibujo: sin la caja blanca de `leaflet-div-icon`. */
+.pc-mapa .pc-mapa-pin {
+  background: none;
+  border: 0;
+  cursor: grab;
+}

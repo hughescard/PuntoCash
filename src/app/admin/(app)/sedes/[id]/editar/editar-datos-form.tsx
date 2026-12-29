@@ -15,6 +15,9 @@ import {
   type FieldSpec,
 } from "@/components/ui";
 import { HorarioEditor } from "@/components/patterns/horario-editor";
+import { SelectorDeUbicacion } from "@/components/patterns/selector-de-ubicacion";
+import { provinciaDeLocalidad } from "@/features/geography/provincias-de-cuba";
+import type { Ubicacion } from "@/features/geography/ubicacion";
 import type { HorarioSemanal } from "@/features/network/horario";
 import { editarDatosDeSedeAction, type ResultadoDatosDeSede } from "../../_actions";
 import { useEnfocarErrorAlResponder } from "@/lib/foco";
@@ -41,7 +44,13 @@ export function EditarDatosForm({
   datos,
 }: {
   sede: { id: string; name: string };
-  datos: { direccion: string; municipio: string; telefono: string; horario: HorarioSemanal };
+  datos: {
+    direccion: string;
+    municipio: string;
+    telefono: string;
+    horario: HorarioSemanal;
+    ubicacion?: Ubicacion | undefined;
+  };
 }): React.JSX.Element {
   const [estado, accion, enviando] = React.useActionState<ResultadoDatosDeSede, FormData>(
     editarDatosDeSedeAction,
@@ -54,6 +63,7 @@ export function EditarDatosForm({
   const errorDe = (campo: "direccion" | "municipio" | "telefono") =>
     estado && !estado.ok && estado.campo === campo ? estado.error : undefined;
   const errorHorario = estado && !estado.ok && estado.campo === "horario" ? estado.error : undefined;
+  const errorUbicacion = estado && !estado.ok && estado.campo === "ubicacion" ? estado.error : undefined;
   const diaConError = estado && !estado.ok ? estado.dia : undefined;
 
   return (
@@ -88,6 +98,17 @@ export function EditarDatosForm({
                   defaultValue={previo?.municipio ?? datos.municipio}
                 />
               </Field>
+            </div>
+            <div className="border-t border-border pt-6">
+              <SelectorDeUbicacion
+                idBase="sede"
+                inicial={datos.ubicacion}
+                provincia={provinciaDeLocalidad(datos.municipio)}
+                disabled={enviando}
+                error={errorUbicacion}
+              />
+            </div>
+            <div className="grid gap-6 border-t border-border pt-6 sm:grid-cols-2">
               <Field {...TELEFONO} error={errorDe("telefono")}>
                 <Input
                   {...fieldAria({ ...TELEFONO, error: errorDe("telefono") })}

@@ -7,6 +7,7 @@ import { CircleCheck, Store } from "lucide-react";
 
 import { Alert, Button, Card, CardContent, Field, fieldAria, Input, type FieldSpec } from "@/components/ui";
 import { HorarioEditor } from "@/components/patterns/horario-editor";
+import { SelectorDeUbicacion } from "@/components/patterns/selector-de-ubicacion";
 import { PROVINCIAS_DE_CUBA } from "@/features/geography/provincias-de-cuba";
 import { horarioDe, LUNES_A_SABADO } from "@/features/network/horario";
 import { enviarSinReiniciar } from "@/lib/enviar-sin-reiniciar";
@@ -61,6 +62,9 @@ export function NuevaSedeForm({
   useEnfocarErrorAlResponder(estado, formulario);
   const previo = estado && !estado.ok ? estado.valores : undefined;
   const [operador, setOperador] = React.useState(previo?.operador ?? "");
+  /* Solo para llevar el mapa a la capital de la provincia; el desplegable
+     sigue sin controlar (ver `enviarSinReiniciar`). */
+  const [provincia, setProvincia] = React.useState(previo?.provincia ?? "");
 
   if (estado?.ok) return <SedeCreada resultado={estado} />;
 
@@ -128,6 +132,7 @@ export function NuevaSedeForm({
               name="provincia"
               disabled={enviando}
               defaultValue={previo?.provincia ?? ""}
+              onChange={(e) => setProvincia(e.currentTarget.value)}
               className={SELECT}
             >
               <option value="" disabled>
@@ -149,6 +154,18 @@ export function NuevaSedeForm({
               defaultValue={previo?.municipio}
             />
           </Field>
+        </div>
+
+        <div className="border-t border-border pt-6">
+          <SelectorDeUbicacion
+            idBase="sede"
+            provincia={provincia}
+            disabled={enviando}
+            error={errorDe("ubicacion")}
+          />
+        </div>
+
+        <div className="grid gap-6 border-t border-border pt-6 sm:grid-cols-2">
           <Field {...TELEFONO} error={errorDe("telefono")}>
             <Input
               {...fieldAria({ ...TELEFONO, error: errorDe("telefono") })}
